@@ -52,7 +52,7 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-lg glass-dropdown rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
@@ -210,7 +210,7 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-trackaa-green text-slate-950 font-bold text-xs hover:bg-[#00DDA0] shadow-glow-emerald active:scale-95 transition-all"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Create Startup</span>

@@ -24,12 +24,6 @@ import {
   UserPlus,
   Briefcase,
 } from 'lucide-react';
-import {
-  AbstractHeaderFlourish,
-  IsometricCube,
-  StripedTube,
-  MemphisStickerBadge,
-} from '../components/AbstractArt';
 
 export const Comms: React.FC = () => {
   const {
@@ -183,15 +177,9 @@ export const Comms: React.FC = () => {
         <div>
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                 Comms Hub
               </h1>
-              <div className="hidden sm:block">
-                <AbstractHeaderFlourish />
-              </div>
-              <div className="hidden md:block">
-                <MemphisStickerBadge text="Zero Noise" color="green" className="-rotate-2" />
-              </div>
             </div>
 
             {/* Per-Startup Active Switcher */}
@@ -247,7 +235,7 @@ export const Comms: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsInviteModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
           >
             <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>+ Invite Member</span>
@@ -258,7 +246,7 @@ export const Comms: React.FC = () => {
       {/* Main Glass Workspace Grid */}
       <div className="mt-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 min-h-0">
         {/* Left Sidebar: Channels & Team DMs (Cols 4) */}
-        <div className="md:col-span-4 lg:col-span-4 rounded-3xl glass-panel p-4 flex flex-col justify-between overflow-hidden border border-black/5 dark:border-white/10">
+        <div className="md:col-span-4 lg:col-span-4 rounded-3xl glass-panel p-4 flex flex-col justify-between overflow-hidden border border-[#E9E9E7] dark:border-[#2F2F2F]">
           <div className="flex-1 overflow-y-auto space-y-5 pr-1">
             {/* Search filter for team members */}
             <div className="relative">
@@ -298,7 +286,7 @@ export const Comms: React.FC = () => {
                       onClick={() => handleSelectChannel(chan.id)}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-medium transition-all ${
                         isActive
-                          ? 'bg-trackaa-green text-white font-semibold shadow-sm'
+                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919] font-semibold'
                           : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
                       }`}
                     >
@@ -425,7 +413,7 @@ export const Comms: React.FC = () => {
         </div>
 
         {/* Right Main Chat Area (Cols 8) */}
-        <div className="md:col-span-8 lg:col-span-8 rounded-3xl glass-panel flex flex-col justify-between overflow-hidden border border-black/5 dark:border-white/10 relative">
+        <div className="md:col-span-8 lg:col-span-8 rounded-3xl glass-panel flex flex-col justify-between overflow-hidden border border-[#E9E9E7] dark:border-[#2F2F2F] relative">
           {/* Channel / DM Header */}
           <div className="p-4 border-b border-black/5 dark:border-white/10 flex items-center justify-between bg-black/5 dark:bg-white/5">
             <div className="flex items-center gap-3">
@@ -498,24 +486,16 @@ export const Comms: React.FC = () => {
           {/* Messages Stream */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {currentMessages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-8 relative overflow-hidden">
-                <div className="relative mb-4 flex items-center justify-center">
-                  <div className="animate-float">
-                    <IsometricCube size={56} />
-                  </div>
-                  <div className="absolute -bottom-2 -right-4 animate-float-delayed">
-                    <StripedTube size={36} />
-                  </div>
+              <div className="h-full flex flex-col items-center justify-center text-center p-8">
+                <div className="w-12 h-12 rounded-xl bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#787774] dark:text-[#9B9B9B] flex items-center justify-center mb-4">
+                  <MessageSquare className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   No messages in this thread yet
                 </h3>
                 <p className="text-xs text-slate-500 max-w-sm mt-1">
                   Tag tasks, blockers, receipts, or legal SAFE docs to align your team without meeting fatigue.
                 </p>
-                <div className="mt-3">
-                  <MemphisStickerBadge text="Instant Founder Alignment" color="orange" className="rotate-1" />
-                </div>
               </div>
             ) : (
               currentMessages.map(msg => {
@@ -553,7 +533,7 @@ export const Comms: React.FC = () => {
                         className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
                           isMe
                             ? 'bg-trackaa-navy text-white rounded-tr-none border border-trackaa-green/30'
-                            : 'bg-white/80 dark:bg-white/10 text-slate-800 dark:text-slate-200 rounded-tl-none border border-black/5 dark:border-white/10'
+                            : 'bg-white/80 dark:bg-white/10 text-slate-800 dark:text-slate-200 rounded-tl-none border border-[#E9E9E7] dark:border-[#2F2F2F]'
                         }`}
                       >
                         <p>{msg.text}</p>
@@ -647,7 +627,7 @@ export const Comms: React.FC = () => {
                       onClick={() => setAttachCategory(cat.id as any)}
                       className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-all ${
                         attachCategory === cat.id
-                          ? 'bg-trackaa-green text-white font-bold'
+                          ? 'bg-[#047857] text-white font-semibold'
                           : 'bg-black/5 dark:bg-white/5 text-slate-400 hover:text-white'
                       }`}
                     >
@@ -792,7 +772,7 @@ export const Comms: React.FC = () => {
 
               <button
                 type="submit"
-                className="p-2.5 rounded-2xl bg-trackaa-green text-white font-bold hover:bg-[#059669] shadow-glow-emerald transition-all active:scale-95"
+                className="p-2.5 rounded-2xl bg-[#047857] text-white font-semibold hover:bg-[#065F46] transition-all active:scale-95"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -803,7 +783,7 @@ export const Comms: React.FC = () => {
 
       {/* Modal for Creating Subgroup */}
       {isNewSubgroupOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
           <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-white/15 animate-slide-up">
             <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -859,7 +839,7 @@ export const Comms: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald"
+                  className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
                 >
                   Create Sub-Group
                 </button>

@@ -31,7 +31,7 @@ export const TeamMembers: React.FC = () => {
           return (
             <div
               key={member.id}
-              className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10 shadow-sm flex flex-col justify-between"
+              className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-sm flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start gap-4 mb-4">
@@ -63,7 +63,7 @@ export const TeamMembers: React.FC = () => {
                 </div>
 
                 {/* Capacity & Task Meter */}
-                <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 mb-4">
+                <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] mb-4">
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
                       Workload Capacity

@@ -78,7 +78,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-xl glass-dropdown rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up my-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
           <div className="flex items-center gap-2.5">
@@ -368,7 +368,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+              className="px-5 py-2 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
             >
               Send Onboarding Invitation
             </button>

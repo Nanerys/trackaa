@@ -3,13 +3,6 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { TrackaaLogo } from '../components/TrackaaLogo';
 import {
-  HeroAbstractPiece,
-  IsometricCube,
-  IsometricStairs,
-  StripedTube,
-  MemphisStickerBadge,
-} from '../components/AbstractArt';
-import {
   Mail,
   Lock,
   Eye,
@@ -106,59 +99,58 @@ export const Auth: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0A111E] flex flex-col justify-center items-center p-4 sm:p-6 relative selection:bg-trackaa-green/30 overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-gradient-to-b from-[#047857]/10 via-[#0F1E36]/10 to-transparent blur-[140px] rounded-full" />
-      </div>
-
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#191919] flex flex-col justify-center items-center p-4 sm:p-6 relative">
       <div className="relative z-10 w-full max-w-4xl">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <Link to="/" className="inline-block hover:scale-105 transition-transform">
+          <Link to="/" className="inline-block">
             <TrackaaLogo size="lg" />
           </Link>
         </div>
 
-        {/* 2-Column Split: Abstract Art Brand Story + Auth Form */}
+        {/* 2-Column Split: Brand Story + Auth Form */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          {/* Left Column: Abstract Pop Art Showcase */}
-          <div className="hidden md:flex md:col-span-5 flex-col items-center text-center p-6 rounded-3xl glass-panel border border-black/10 dark:border-white/15 relative overflow-hidden shadow-xl">
-            <div className="flex items-center gap-1.5 mb-3">
-              <MemphisStickerBadge icon="⚡" text="Founder Operating System" color="magenta" />
-            </div>
+          {/* Left Column: Brand Story */}
+          <div className="hidden md:flex md:col-span-5 flex-col items-start text-left p-7 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] font-medium text-[#787774] dark:text-[#9B9B9B]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#047857]" />
+              Founder operating system
+            </span>
 
-            <HeroAbstractPiece size="sm" className="my-2" />
-
-            <h3 className="text-xl font-black text-slate-900 dark:text-white mt-3 leading-snug">
-              From 2 AM Idea to Series A.
+            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-5 leading-snug tracking-tight">
+              From 2 AM idea to Series A.
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
               All your execution, SAFE pitch decks, blocker audits, and real cash runway in one calm home.
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-1.5 justify-center">
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                🌯 Shawarma Scaled
-              </span>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-trackaa-green/15 text-trackaa-green">
-                ✨ Zero Bloat
-              </span>
+            <div className="mt-6 flex flex-col gap-2.5 w-full">
+              {[
+                'Execution & milestone gates',
+                'Asset vault for decks and SAFE notes',
+                'Real-time cash runway',
+                'Isolated comms per startup',
+              ].map(item => (
+                <div key={item} className="flex items-center gap-2 text-xs text-[#37352F] dark:text-[#D4D4D2]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] dark:text-[#6EE7B7] flex-shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Right Column: Main Auth Glass Card */}
-          <div className="md:col-span-7 rounded-3xl glass-dropdown p-7 sm:p-8 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
+          {/* Right Column: Main Auth Card */}
+          <div className="md:col-span-7 rounded-xl bg-white dark:bg-[#202020] p-7 sm:p-8 border border-[#E9E9E7] dark:border-[#2F2F2F] animate-slide-up">
             {/* Mode Switcher Tabs */}
             {mode !== 'forgot' && (
               <>
-                <div className="flex p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 mb-6">
+                <div className="flex p-1 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] mb-6">
                   <button
                     type="button"
                     onClick={() => setMode('signin')}
-                    className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
                       mode === 'signin'
-                        ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm'
+                        ? 'bg-white dark:bg-[#3A3A3A] text-slate-900 dark:text-white shadow-sm'
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -167,9 +159,9 @@ export const Auth: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setMode('signup')}
-                    className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
                       mode === 'signup'
-                        ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm'
+                        ? 'bg-white dark:bg-[#3A3A3A] text-slate-900 dark:text-white shadow-sm'
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -181,7 +173,7 @@ export const Auth: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsGoogleModalOpen(true)}
-                  className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-2xl bg-white dark:bg-white/10 text-slate-800 dark:text-white text-xs font-bold hover:bg-slate-50 dark:hover:bg-white/15 transition-all border border-black/10 dark:border-white/15 shadow-sm active:scale-[0.98] mb-5"
+                  className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg bg-white dark:bg-[#252525] text-slate-800 dark:text-white text-xs font-medium hover:bg-[#F7F7F5] dark:hover:bg-[#2A2A2A] transition-colors border border-[#E9E9E7] dark:border-[#2F2F2F] mb-5"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24">
                     <path
@@ -205,8 +197,8 @@ export const Auth: React.FC = () => {
                 </button>
 
                 <div className="relative flex items-center justify-center mb-5">
-                  <div className="border-t border-black/10 dark:border-white/10 w-full" />
-                  <span className="bg-white dark:bg-[#152033] px-3 text-[11px] text-slate-400 absolute">
+                  <div className="border-t border-[#E9E9E7] dark:border-[#2F2F2F] w-full" />
+                  <span className="bg-white dark:bg-[#202020] px-3 text-[11px] text-slate-400 absolute">
                     or use founder email
                   </span>
                 </div>
@@ -225,7 +217,7 @@ export const Auth: React.FC = () => {
                           placeholder="Trylonofficial@gmail.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
                         <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                       </div>
@@ -254,7 +246,7 @@ export const Auth: React.FC = () => {
                           placeholder="••••••••••••"
                           value={password}
                           onChange={e => setPassword(e.target.value)}
-                          className="w-full pl-9 pr-10 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full pl-9 pr-10 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
                         <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                         <button
@@ -269,7 +261,7 @@ export const Auth: React.FC = () => {
 
                     <button
                       type="submit"
-                      className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] transition-all shadow-glow-emerald active:scale-[0.98]"
+                      className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all active:scale-[0.98]"
                     >
                       <span>Sign In to Workspace</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -291,7 +283,7 @@ export const Auth: React.FC = () => {
                           placeholder="e.g. Triumph Ugoji"
                           value={fullName}
                           onChange={e => setFullName(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
                         <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                       </div>
@@ -308,7 +300,7 @@ export const Auth: React.FC = () => {
                           placeholder="founder@yourstartup.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
                         <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                       </div>
@@ -345,7 +337,7 @@ export const Auth: React.FC = () => {
 
                     <button
                       type="submit"
-                      className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] transition-all shadow-glow-emerald active:scale-[0.98]"
+                      className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all active:scale-[0.98]"
                     >
                       <span>Launch Free Workspace</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -406,7 +398,7 @@ export const Auth: React.FC = () => {
 
                     <button
                       type="submit"
-                      className="w-full py-2.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+                      className="w-full py-2.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
                     >
                       Send Reset Verification
                     </button>
@@ -439,7 +431,7 @@ export const Auth: React.FC = () => {
 
                     <button
                       type="submit"
-                      className="w-full py-2.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+                      className="w-full py-2.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
                     >
                       Update Password & Proceed
                     </button>
@@ -463,7 +455,7 @@ export const Auth: React.FC = () => {
                         setMode('signin');
                         setForgotStep('request');
                       }}
-                      className="w-full py-2.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+                      className="w-full py-2.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
                     >
                       Proceed to Sign In
                     </button>
@@ -496,7 +488,7 @@ export const Auth: React.FC = () => {
 
       {/* Google OAuth Simulation Modal */}
       {isGoogleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/50 animate-fade-in">
           <div className="relative w-full max-w-sm glass-dropdown rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
             <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
               <div className="flex items-center gap-2">

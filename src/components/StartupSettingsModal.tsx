@@ -73,7 +73,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg glass-dropdown rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up my-6 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
@@ -240,7 +240,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
               <button
                 type="submit"
                 disabled={savedSuccess}
-                className="px-4 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all flex items-center gap-1.5"
               >
                 {savedSuccess ? (
                   <>

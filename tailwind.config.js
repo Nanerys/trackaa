@@ -8,28 +8,40 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Notion-inspired neutrals (kept alongside Trackaa's brand palette)
+        ink: {
+          DEFAULT: '#191919',
+          soft: '#37352F',
+          muted: '#787774',
+        },
+        paper: '#FFFFFF',
+        soft: '#F7F7F5',
+        line: '#E9E9E7',
+        'line-dark': '#2F2F2F',
+
         trackaa: {
-          // Darkened, rich emerald & forest greens
+          // Trackaa's chosen brand colours (kept intact)
           green: '#047857', // Rich deep emerald
           'green-dark': '#065F46',
           'green-accent': '#059669',
           'green-light': '#10B981',
-          'green-glow': 'rgba(5, 150, 105, 0.4)',
-          
+          'green-soft': '#EAF4F0',
+          'green-glow': 'rgba(5, 150, 105, 0.25)',
+
           // Rich deep navy blue
           navy: '#0F1E36',
           'navy-deep': '#0B1526',
           'navy-surface': '#15243E',
           'navy-card': '#192C4D',
           'navy-accent': '#1E3A8A',
-          
+
           // Backgrounds
-          'dark-bg': '#111827', // Lightened dark mode background (elevated titanium slate)
-          'dark-surface': '#162032',
-          'dark-card': '#1E293B',
-          
-          'light-bg': '#F8FAFC',
-          'light-grain': '#F1F5F9',
+          'dark-bg': '#191919',
+          'dark-surface': '#202020',
+          'dark-card': '#262626',
+
+          'light-bg': '#FFFFFF',
+          'light-grain': '#F7F7F5',
         },
       },
       fontFamily: {
@@ -44,23 +56,39 @@ export default {
           'sans-serif',
         ],
       },
-      boxShadow: {
-        'glass-sm': '0 2px 10px 0 rgba(0, 0, 0, 0.05)',
-        'glass-md': '0 8px 30px 0 rgba(0, 0, 0, 0.08)',
-        'glass-lg': '0 20px 50px 0 rgba(0, 0, 0, 0.15)',
-        'glow-emerald': '0 0 25px -4px rgba(5, 150, 105, 0.45)',
-        'glow-navy': '0 0 30px -5px rgba(30, 58, 138, 0.35)',
-        'glow-subtle': '0 0 40px -10px rgba(5, 150, 105, 0.2)',
-      },
       borderRadius: {
-        'apple-sm': '10px',
-        'apple-md': '14px',
-        'apple-lg': '20px',
-        'apple-xl': '28px',
+        'apple-sm': '6px',
+        'apple-md': '8px',
+        'apple-lg': '10px',
+        'apple-xl': '14px',
+        // Soften the app-wide radii to Notion-like proportions
+        sm: '4px',
+        DEFAULT: '6px',
+        md: '6px',
+        lg: '8px',
+        xl: '8px',
+        '2xl': '10px',
+        '3xl': '12px',
+      },
+      boxShadow: {
+        // Near-flat, hairline shadows
+        'glass-sm': '0 1px 2px rgba(15, 15, 15, 0.04)',
+        'glass-md': '0 2px 8px rgba(15, 15, 15, 0.05)',
+        'glass-lg': '0 8px 24px rgba(15, 15, 15, 0.08)',
+        'glow-emerald': 'none',
+        'glow-navy': 'none',
+        'glow-subtle': 'none',
+        sm: '0 1px 2px rgba(15, 15, 15, 0.04)',
+        DEFAULT: '0 1px 2px rgba(15, 15, 15, 0.04)',
+        md: '0 2px 8px rgba(15, 15, 15, 0.06)',
+        lg: '0 4px 16px rgba(15, 15, 15, 0.07)',
+        xl: '0 8px 24px rgba(15, 15, 15, 0.08)',
+        '2xl': '0 12px 32px rgba(15, 15, 15, 0.10)',
+        none: 'none',
       },
       animation: {
-        'fade-in': 'fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+        'fade-in': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-up': 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
         fadeIn: {
@@ -68,7 +96,7 @@ export default {
           '100%': { opacity: '1' },
         },
         slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(12px)' },
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
       },

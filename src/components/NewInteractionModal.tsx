@@ -69,7 +69,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg glass-dropdown rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up my-8">
         <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
           <div className="flex items-center gap-2.5">

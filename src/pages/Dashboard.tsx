@@ -7,12 +7,6 @@ import { PriorityBadge } from '../components/PriorityBadge';
 import { StageBadge } from '../components/StageBadge';
 import { NewStartupModal } from '../components/NewStartupModal';
 import {
-  AbstractHeaderFlourish,
-  IsometricCube,
-  IsometricStairs,
-  MemphisStickerBadge,
-} from '../components/AbstractArt';
-import {
   Plus,
   Search,
   AlertOctagon,
@@ -62,12 +56,9 @@ export const Dashboard: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               My startups
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-trackaa-green text-white shadow-sm">
-              {startups.length} Ventures
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#787774] dark:text-[#9B9B9B]">
+              {startups.length} ventures
             </span>
-            <div className="hidden sm:block">
-              <AbstractHeaderFlourish />
-            </div>
           </div>
         </div>
 
@@ -75,10 +66,10 @@ export const Dashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNewStartupOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] transition-all shadow-glow-emerald active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Launch New Startup</span>
+            <span>Launch new startup</span>
           </button>
         </div>
       </div>
@@ -86,7 +77,7 @@ export const Dashboard: React.FC = () => {
       {/* Filter Ribbon: Search + Apple Segmented Stage Controls */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-6">
         {/* Apple Segmented Stage Pills */}
-        <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-x-auto">
           {[
             { id: 'all', label: 'All Stages' },
             { id: 'idea', label: 'Idea' },
@@ -101,7 +92,7 @@ export const Dashboard: React.FC = () => {
               onClick={() => setStageFilter(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 stageFilter === tab.id
-                  ? 'bg-trackaa-green text-white shadow-sm'
+                  ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -134,13 +125,8 @@ export const Dashboard: React.FC = () => {
             <div
               key={startup.id}
               onClick={() => handleCardClick(startup.id)}
-              className="group relative rounded-3xl glass-panel p-6 hover:scale-[1.015] hover:shadow-xl transition-all duration-300 border border-black/5 dark:border-white/10 cursor-pointer flex flex-col justify-between overflow-hidden"
+              className="group relative rounded-xl glass-panel p-6 hover:border-[#D4D4D2] dark:hover:border-[#3A3A3A] transition-colors cursor-pointer flex flex-col justify-between overflow-hidden"
             >
-              {/* Subtle neo-memphis corner hover accent */}
-              <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-15 transition-opacity duration-300 pointer-events-none">
-                <IsometricCube size={60} />
-              </div>
-
               <div>
                 {/* Top: Logo + Dynamic Gradient Status Ladder Badge */}
                 <div className="flex items-start justify-between gap-3 mb-4">
@@ -152,7 +138,7 @@ export const Dashboard: React.FC = () => {
                         className="w-11 h-11 rounded-2xl object-cover ring-1 ring-black/5 dark:ring-white/10 shadow-sm"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-trackaa-green/20 to-trackaa-navy text-trackaa-green font-extrabold text-base flex items-center justify-center border border-trackaa-green/30 shadow-sm">
+                      <div className="w-11 h-11 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] font-semibold text-base flex items-center justify-center border border-[#C9E5DA] dark:border-[#1D5A49]">
                         {startup.name.charAt(0)}
                       </div>
                     )}
@@ -187,7 +173,7 @@ export const Dashboard: React.FC = () => {
                   <div className="w-full h-2 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
                     <div
                       style={{ width: `${progress}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-trackaa-green to-[#059669] transition-all duration-500"
+                      className="h-full rounded-full bg-[#047857] transition-all duration-500"
                     />
                   </div>
                 </div>

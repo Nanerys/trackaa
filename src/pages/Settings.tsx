@@ -75,7 +75,7 @@ export const Settings: React.FC = () => {
 
       <div className="space-y-6">
         {/* Section 1: Admin Profile & Credentials */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-black/5 dark:border-white/10">
+        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E9E9E7] dark:border-[#2F2F2F]">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-8 h-8 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center">
               <User className="w-4 h-4" />
@@ -90,7 +90,7 @@ export const Settings: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
             {/* Account Details */}
-            <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-3">
+            <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-3">
               <div className="flex items-center gap-3">
                 <img
                   src={
@@ -136,7 +136,7 @@ export const Settings: React.FC = () => {
             </div>
 
             {/* Password Reset Card */}
-            <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 dark:text-white">
                   <KeyRound className="w-3.5 h-3.5 text-trackaa-green" />
@@ -190,7 +190,7 @@ export const Settings: React.FC = () => {
                   <div className="pt-1 flex justify-end">
                     <button
                       type="submit"
-                      className="px-3 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+                      className="px-3 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
                     >
                       Update Password
                     </button>
@@ -202,14 +202,14 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* Section 2: Appearance & Theme */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-black/5 dark:border-white/10">
+        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E9E9E7] dark:border-[#2F2F2F]">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] flex items-center justify-center">
               <Palette className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Theme Engine</h2>
-              <p className="text-xs text-slate-500">Choose between Apple Dark Glass or Soft Slate Gray Light</p>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Theme</h2>
+              <p className="text-xs text-slate-500">Choose between clean paper light or calm charcoal dark</p>
             </div>
           </div>
 
@@ -217,49 +217,49 @@ export const Settings: React.FC = () => {
             <button
               type="button"
               onClick={() => theme === 'light' && toggleTheme()}
-              className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
+              className={`p-4 rounded-xl border text-left flex items-center justify-between transition-colors ${
                 theme === 'dark'
-                  ? 'bg-white/10 border-trackaa-green shadow-sm'
-                  : 'bg-black/5 border-transparent text-slate-400 hover:bg-black/10'
+                  ? 'border-[#047857] bg-[#F7F7F5] dark:bg-[#2A2A2A]'
+                  : 'border-[#E9E9E7] dark:border-[#2F2F2F] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#0A111E] text-slate-100 flex items-center justify-center border border-white/10">
-                  <Moon className="w-4 h-4 text-trackaa-green" />
+                <div className="w-8 h-8 rounded-lg bg-[#191919] text-slate-100 flex items-center justify-center border border-white/10">
+                  <Moon className="w-4 h-4 text-[#6EE7B7]" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">Obsidian Dark Glass</div>
-                  <div className="text-[11px] text-slate-400">Deep Navy `#0A111E` + Action Green</div>
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white">Charcoal dark</div>
+                  <div className="text-[11px] text-slate-400">Calm #191919 + emerald accents</div>
                 </div>
               </div>
-              {theme === 'dark' && <Check className="w-4 h-4 text-trackaa-green" />}
+              {theme === 'dark' && <Check className="w-4 h-4 text-[#047857] dark:text-[#6EE7B7]" />}
             </button>
 
             <button
               type="button"
               onClick={() => theme === 'dark' && toggleTheme()}
-              className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
+              className={`p-4 rounded-xl border text-left flex items-center justify-between transition-colors ${
                 theme === 'light'
-                  ? 'bg-black/10 border-trackaa-green shadow-sm'
-                  : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400 hover:bg-white/10'
+                  ? 'border-[#047857] bg-[#F7F7F5] dark:bg-[#2A2A2A]'
+                  : 'border-[#E9E9E7] dark:border-[#2F2F2F] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-slate-200 text-slate-900 flex items-center justify-center border border-black/10">
+                <div className="w-8 h-8 rounded-lg bg-white text-slate-900 flex items-center justify-center border border-[#E9E9E7]">
                   <Sun className="w-4 h-4 text-amber-500" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">Soft Gradient Gray</div>
-                  <div className="text-[11px] text-slate-400">Toned down subtle gray `#EAEFF5` &rarr; `#D9E0E8`</div>
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white">Paper light</div>
+                  <div className="text-[11px] text-slate-400">Clean #FFFFFF + emerald accents</div>
                 </div>
               </div>
-              {theme === 'light' && <Check className="w-4 h-4 text-trackaa-green" />}
+              {theme === 'light' && <Check className="w-4 h-4 text-[#047857] dark:text-[#6EE7B7]" />}
             </button>
           </div>
         </div>
 
         {/* Section 3: Brand Identity Verification */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-black/5 dark:border-white/10">
+        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E9E9E7] dark:border-[#2F2F2F]">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
               <Shield className="w-4 h-4" />
@@ -276,7 +276,7 @@ export const Settings: React.FC = () => {
               <img src="/trackaa-logo-light.png" alt="Trackaa Light" className="h-8 object-contain" />
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#0A111E] border border-white/10 flex flex-col items-center justify-center">
+            <div className="p-4 rounded-2xl bg-[#191919] border border-white/10 flex flex-col items-center justify-center">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Dark Mode Logo</span>
               <img src="/trackaa-logo-dark.png" alt="Trackaa Dark" className="h-8 object-contain" />
             </div>
@@ -284,7 +284,7 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* Section 4: Data Storage */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-black/5 dark:border-white/10">
+        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E9E9E7] dark:border-[#2F2F2F]">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
               <Database className="w-4 h-4" />

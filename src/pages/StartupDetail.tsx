@@ -16,11 +16,6 @@ import { StartupSettingsModal } from '../components/StartupSettingsModal';
 import { AddStatusReportModal } from '../components/AddStatusReportModal';
 import { AssetCategory, Task, RoadmapMilestone, StatusReport } from '../types';
 import {
-  AbstractHeaderFlourish,
-  IsometricCube,
-  MemphisStickerBadge,
-} from '../components/AbstractArt';
-import {
   ArrowLeft,
   CheckCircle2,
   AlertOctagon,
@@ -258,7 +253,7 @@ export const StartupDetail: React.FC = () => {
       </div>
 
       {/* Top Glass Header Card */}
-      <div className="rounded-3xl glass-panel p-6 sm:p-8 mb-6 border border-black/5 dark:border-white/10 shadow-lg">
+      <div className="rounded-3xl glass-panel p-6 sm:p-8 mb-6 border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-lg">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Left: Brand Identity */}
           <div className="flex items-start gap-4 sm:gap-5">
@@ -269,7 +264,7 @@ export const StartupDetail: React.FC = () => {
                 className="w-16 h-16 rounded-2xl object-cover ring-2 ring-black/5 dark:ring-white/10 shadow-md flex-shrink-0"
               />
             ) : (
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-trackaa-green/20 to-trackaa-navy text-trackaa-green font-extrabold text-2xl flex items-center justify-center border border-trackaa-green/30 shadow-md flex-shrink-0">
+              <div className="w-16 h-16 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] font-semibold text-2xl flex items-center justify-center border border-[#C9E5DA] dark:border-[#1D5A49] flex-shrink-0">
                 {startup.name.charAt(0)}
               </div>
             )}
@@ -286,9 +281,6 @@ export const StartupDetail: React.FC = () => {
                 <StageBadge startupId={startup.id} stage={startup.stage} size="md" />
                 {/* 3. Priority Badge with White text */}
                 <PriorityBadge priority={startup.priority} size="md" />
-                <div className="hidden sm:block ml-1">
-                  <AbstractHeaderFlourish />
-                </div>
               </div>
 
               {/* Sub-meta: target launch date & website */}
@@ -346,7 +338,7 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsFinanceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-trackaa-green text-white hover:bg-[#059669] transition-all shadow-glow-emerald"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#047857] text-white hover:bg-[#065F46] transition-all"
             >
               <DollarSign className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>+ Transaction</span>
@@ -357,7 +349,7 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSettingsModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-white/20 transition-all border border-black/5 dark:border-white/10"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-white/20 transition-all border border-[#E9E9E7] dark:border-[#2F2F2F]"
                 title="Startup Settings & Access Delegation"
               >
                 <Settings className="w-3.5 h-3.5" />
@@ -422,7 +414,7 @@ export const StartupDetail: React.FC = () => {
       </div>
 
       {/* Apple-style Translucent Tab Navigation */}
-      <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 mb-6 overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] mb-6 overflow-x-auto">
         {[
           { id: 'overview', label: 'Overview', icon: BarChart3 },
           { id: 'tasks', label: `Tasks (${startupTasks.length})`, icon: CheckSquare },
@@ -442,7 +434,7 @@ export const StartupDetail: React.FC = () => {
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 isActive
-                  ? 'bg-trackaa-green text-white shadow-sm'
+                  ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -459,7 +451,7 @@ export const StartupDetail: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
           <div className="lg:col-span-2 space-y-6">
             {/* Startup Overview Card */}
-            <div className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   Startup Overview
@@ -482,7 +474,7 @@ export const StartupDetail: React.FC = () => {
 
             {/* Next Milestone & On-Track Velocity Card */}
             {nextMilestone && (
-              <div className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10 relative overflow-hidden">
+              <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F] relative overflow-hidden">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center">
@@ -505,7 +497,7 @@ export const StartupDetail: React.FC = () => {
                         <span>Overdue</span>
                       </span>
                     ) : daysUntilMilestone !== null && daysUntilMilestone >= 0 ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-trackaa-green text-white shadow-sm">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#191919] text-white dark:bg-white dark:text-[#191919]">
                         {daysUntilMilestone === 0 ? 'Due Today' : `${daysUntilMilestone} days left`}
                       </span>
                     ) : null}
@@ -525,7 +517,7 @@ export const StartupDetail: React.FC = () => {
                 </p>
 
                 {/* Progress Bar & Conditions Met */}
-                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-3">
+                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
                       Milestone Readiness ({conditionsProgress}%)
@@ -537,7 +529,7 @@ export const StartupDetail: React.FC = () => {
 
                   <div className="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-trackaa-green to-emerald-400 rounded-full transition-all duration-500"
+                      className="h-full bg-[#047857] rounded-full transition-all duration-500"
                       style={{ width: `${conditionsProgress}%` }}
                     />
                   </div>
@@ -583,7 +575,7 @@ export const StartupDetail: React.FC = () => {
             )}
 
             {/* Pinned Status Bulletin (Post-it note corkboard) */}
-            <div className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
@@ -594,7 +586,6 @@ export const StartupDetail: React.FC = () => {
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         Latest Status Bulletin
                       </h3>
-                      <MemphisStickerBadge icon="📌" text="Live Corkboard" color="orange" />
                     </div>
                     <p className="text-[11px] text-slate-400">
                       Tacked memos, standup headlines, and immediate updates
@@ -691,7 +682,7 @@ export const StartupDetail: React.FC = () => {
             </div>
 
             {/* Next Urgent Tasks */}
-            <div className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Next Focus Priorities</h3>
                 <button
@@ -721,7 +712,7 @@ export const StartupDetail: React.FC = () => {
 
           {/* Right Column: Runway Snapshot & Assets Quick Links */}
           <div className="space-y-6">
-            <div className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Runway Health
@@ -755,7 +746,7 @@ export const StartupDetail: React.FC = () => {
             </div>
 
             {/* Quick Comms Action */}
-            <div className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {startup.name} Comms
@@ -768,7 +759,7 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNavigateToComms}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-trackaa-green text-white hover:bg-[#059669] transition-all shadow-glow-emerald"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#047857] text-white hover:bg-[#065F46] transition-all"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Open {startup.name} Common Room</span>
@@ -789,7 +780,7 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsTaskModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Add Task</span>
@@ -820,7 +811,7 @@ export const StartupDetail: React.FC = () => {
           )}
 
           {/* Today Section */}
-          <div className="rounded-3xl glass-panel p-5 border border-black/5 dark:border-white/10">
+          <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F]">
             <div className="flex items-center gap-2 mb-3 text-xs font-bold text-trackaa-green uppercase tracking-wider">
               <CheckSquare className="w-3.5 h-3.5" />
               <span>Today's Execution ({todayTasks.length})</span>
@@ -845,7 +836,7 @@ export const StartupDetail: React.FC = () => {
           </div>
 
           {/* Upcoming Section */}
-          <div className="rounded-3xl glass-panel p-5 border border-black/5 dark:border-white/10">
+          <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F]">
             <div className="flex items-center gap-2 mb-3 text-xs font-bold text-slate-400 uppercase tracking-wider">
               <Calendar className="w-3.5 h-3.5" />
               <span>Upcoming & Completed ({upcomingTasks.length})</span>
@@ -1010,13 +1001,13 @@ export const StartupDetail: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   {/* View Style Switcher */}
-                  <div className="flex items-center p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-xs">
+                  <div className="flex items-center p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs">
                     <button
                       type="button"
                       onClick={() => setMilestoneViewMode('visual')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
                         milestoneViewMode === 'visual'
-                          ? 'bg-trackaa-green text-white shadow-sm'
+                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
                           : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -1029,7 +1020,7 @@ export const StartupDetail: React.FC = () => {
                       onClick={() => setMilestoneViewMode('list')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
                         milestoneViewMode === 'list'
-                          ? 'bg-trackaa-green text-white shadow-sm'
+                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
                           : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -1042,7 +1033,7 @@ export const StartupDetail: React.FC = () => {
                       onClick={() => setMilestoneViewMode('calendar')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
                         milestoneViewMode === 'calendar'
-                          ? 'bg-trackaa-green text-white shadow-sm'
+                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
                           : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -1054,7 +1045,7 @@ export const StartupDetail: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsMilestoneModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Add Milestone</span>
@@ -1083,7 +1074,7 @@ export const StartupDetail: React.FC = () => {
                     return (
                       <div
                         key={m.id}
-                        className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10 space-y-4"
+                        className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-4"
                       >
                         {/* Top Milestone Row */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1166,7 +1157,7 @@ export const StartupDetail: React.FC = () => {
                         </div>
 
                         {/* Conditions Checklist Section */}
-                        <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-3">
+                        <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-3">
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                               <CheckCheck className="w-3.5 h-3.5 text-trackaa-green" />
@@ -1249,7 +1240,7 @@ export const StartupDetail: React.FC = () => {
 
               {/* View 2: List View */}
               {milestoneViewMode === 'list' && (
-                <div className="rounded-3xl glass-panel p-5 border border-black/5 dark:border-white/10 overflow-x-auto">
+                <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-black/5 dark:border-white/10 text-slate-400 uppercase tracking-wider text-[10px]">
@@ -1406,7 +1397,7 @@ export const StartupDetail: React.FC = () => {
 
           <div className="space-y-4">
             {startupInteractions.map(ci => (
-              <div key={ci.id} className="rounded-3xl glass-panel p-6 border border-black/5 dark:border-white/10">
+              <div key={ci.id} className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -1431,7 +1422,7 @@ export const StartupDetail: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 mb-3 text-xs leading-relaxed">
+                <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] mb-3 text-xs leading-relaxed">
                   <span className="font-semibold text-slate-900 dark:text-white block mb-1">Internal Insights:</span>
                   <p className="text-slate-600 dark:text-slate-300">{ci.handler_report}</p>
                 </div>
@@ -1455,7 +1446,7 @@ export const StartupDetail: React.FC = () => {
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-xs font-medium text-slate-700 dark:text-slate-300 border border-black/5 dark:border-white/10"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-xs font-medium text-slate-700 dark:text-slate-300 border border-[#E9E9E7] dark:border-[#2F2F2F]"
                         >
                           <ExternalLink className="w-3 h-3 text-purple-400" />
                           <span>Attachment {idx + 1}</span>
@@ -1492,7 +1483,7 @@ export const StartupDetail: React.FC = () => {
             {filteredAssets.map(asset => (
               <div
                 key={asset.id}
-                className="rounded-3xl glass-panel p-5 border border-black/5 dark:border-white/10 flex flex-col justify-between"
+                className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -1552,14 +1543,14 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsFinanceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Record Transaction</span>
             </button>
           </div>
 
-          <div className="rounded-3xl glass-panel p-5 border border-black/5 dark:border-white/10 overflow-x-auto">
+          <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-black/5 dark:border-white/10 text-slate-400 uppercase tracking-wider text-[10px]">
@@ -1626,7 +1617,7 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNavigateToComms}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-trackaa-green text-white font-bold text-xs hover:bg-[#059669] shadow-glow-emerald"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Open {startup.name} Comms Hub</span>
@@ -1646,7 +1637,7 @@ export const StartupDetail: React.FC = () => {
             {profiles.map(p => (
               <div
                 key={p.id}
-                className="rounded-3xl glass-panel p-5 border border-black/5 dark:border-white/10"
+                className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F]"
               >
                 <div className="flex items-start gap-3.5 mb-3">
                   <div className="relative">
@@ -1673,7 +1664,7 @@ export const StartupDetail: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[10px] font-mono text-slate-400 truncate mb-3">
+                <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] text-[10px] font-mono text-slate-400 truncate mb-3">
                   {p.hierarchy_path || `${p.full_name} > Trackaa > ${p.role}`}
                 </div>
 
@@ -1732,7 +1723,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
   const taggedMembers = profiles.filter(p => task.tagged_member_ids?.includes(p.id));
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 hover:border-trackaa-green/40 transition-all gap-2.5">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] hover:border-trackaa-green/40 transition-all gap-2.5">
       <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
         <button
           type="button"

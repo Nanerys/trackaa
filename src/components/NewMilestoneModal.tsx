@@ -37,7 +37,7 @@ export const NewMilestoneModal: React.FC<NewMilestoneModalProps> = ({ projectId,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
         <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
           <div className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export const NewMilestoneModal: React.FC<NewMilestoneModalProps> = ({ projectId,
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-xl bg-trackaa-green text-slate-950 font-bold text-xs hover:bg-[#00DDA0] shadow-glow-emerald transition-all"
+              className="px-4 py-1.5 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors"
             >
               Add Milestone
             </button>

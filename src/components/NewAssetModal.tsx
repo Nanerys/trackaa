@@ -66,7 +66,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
         <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
           <div className="flex items-center gap-2.5">
@@ -88,7 +88,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
         </div>
 
         {/* Type Toggle: File vs External Link */}
-        <div className="mt-4 flex p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10">
+        <div className="mt-4 flex p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F]">
           <button
             type="button"
             onClick={() => setAssetType('file')}

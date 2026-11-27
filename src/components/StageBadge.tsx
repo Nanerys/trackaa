@@ -26,75 +26,86 @@ export const stageConfig: Record<
   {
     label: string;
     icon: any;
-    bgClass: string;
-    borderClass: string;
+    badgeClass: string;
+    dotClass: string;
   }
 > = {
   idea: {
     label: 'Idea Stage',
     icon: Sparkles,
-    bgClass: 'bg-gradient-to-r from-purple-800 to-indigo-900',
-    borderClass: 'border-purple-400/40',
+    badgeClass:
+      'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE] dark:bg-[#2A2340] dark:text-[#C4B5FD] dark:border-[#3D3358]',
+    dotClass: 'bg-[#7C3AED]',
   },
   validation: {
     label: 'Problem Validation',
     icon: Layers,
-    bgClass: 'bg-gradient-to-r from-violet-800 to-purple-900',
-    borderClass: 'border-violet-400/40',
+    badgeClass:
+      'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE] dark:bg-[#2A2340] dark:text-[#C4B5FD] dark:border-[#3D3358]',
+    dotClass: 'bg-[#8B5CF6]',
   },
   building: {
     label: 'Building MVP',
     icon: Hammer,
-    bgClass: 'bg-gradient-to-r from-cyan-800 to-blue-900',
-    borderClass: 'border-cyan-400/40',
+    badgeClass:
+      'bg-[#ECFEFF] text-[#0E7490] border-[#A5F3FC] dark:bg-[#163038] dark:text-[#67E8F9] dark:border-[#23505C]',
+    dotClass: 'bg-[#0891B2]',
   },
   beta: {
     label: 'Private Beta',
     icon: Beaker,
-    bgClass: 'bg-gradient-to-r from-indigo-800 to-blue-900',
-    borderClass: 'border-indigo-400/40',
+    badgeClass:
+      'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#1B2A44] dark:text-[#93C5FD] dark:border-[#2B4368]',
+    dotClass: 'bg-[#2563EB]',
   },
   public_beta: {
     label: 'Public Beta',
     icon: Beaker,
-    bgClass: 'bg-gradient-to-r from-blue-800 to-teal-900',
-    borderClass: 'border-blue-400/40',
+    badgeClass:
+      'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#1B2A44] dark:text-[#93C5FD] dark:border-[#2B4368]',
+    dotClass: 'bg-[#3B82F6]',
   },
   launched: {
     label: 'Launched & Live',
     icon: Rocket,
-    bgClass: 'bg-gradient-to-r from-emerald-800 to-teal-900',
-    borderClass: 'border-emerald-400/40',
+    badgeClass:
+      'bg-[#EAF4F0] text-[#047857] border-[#C9E5DA] dark:bg-[#123B31] dark:text-[#6EE7B7] dark:border-[#1D5A49]',
+    dotClass: 'bg-[#047857]',
   },
   seed: {
     label: 'Seed Stage',
     icon: Coins,
-    bgClass: 'bg-gradient-to-r from-amber-800 to-orange-900',
-    borderClass: 'border-amber-400/40',
+    badgeClass:
+      'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-[#3A2E18] dark:text-[#FCD34D] dark:border-[#5A482A]',
+    dotClass: 'bg-[#D97706]',
   },
   series_a: {
     label: 'Series A',
     icon: TrendingUp,
-    bgClass: 'bg-gradient-to-r from-emerald-800 to-trackaa-green',
-    borderClass: 'border-emerald-400/40',
+    badgeClass:
+      'bg-[#EAF4F0] text-[#047857] border-[#C9E5DA] dark:bg-[#123B31] dark:text-[#6EE7B7] dark:border-[#1D5A49]',
+    dotClass: 'bg-[#059669]',
   },
   series_b: {
     label: 'Series B',
     icon: Award,
-    bgClass: 'bg-gradient-to-r from-blue-900 to-indigo-900',
-    borderClass: 'border-blue-400/40',
+    badgeClass:
+      'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#1B2A44] dark:text-[#93C5FD] dark:border-[#2B4368]',
+    dotClass: 'bg-[#1D4ED8]',
   },
   series_c: {
     label: 'Series C',
     icon: Building,
-    bgClass: 'bg-gradient-to-r from-slate-800 to-slate-900',
-    borderClass: 'border-slate-400/40',
+    badgeClass:
+      'bg-[#F7F7F5] text-[#37352F] border-[#E9E9E7] dark:bg-[#2A2A2A] dark:text-[#D4D4D2] dark:border-[#3A3A3A]',
+    dotClass: 'bg-[#57534E]',
   },
   series_d: {
     label: 'Series D+',
     icon: Building,
-    bgClass: 'bg-gradient-to-r from-slate-900 to-black',
-    borderClass: 'border-slate-300/40',
+    badgeClass:
+      'bg-[#F7F7F5] text-[#37352F] border-[#E9E9E7] dark:bg-[#2A2A2A] dark:text-[#D4D4D2] dark:border-[#3A3A3A]',
+    dotClass: 'bg-[#191919]',
   },
 };
 
@@ -141,41 +152,35 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
 
   return (
     <div className="relative inline-block" ref={dropdownRef}>
-      {/* Design Rule: Pill text is always crisp WHITE */}
       <button
         type="button"
         onClick={toggleDropdown}
         disabled={!interactive || !startupId}
         title={interactive && startupId ? 'Click to change venture stage' : undefined}
-        className={`inline-flex items-center gap-1.5 font-medium rounded-full border shadow-sm transition-all duration-200 text-white ${
-          config.bgClass
-        } ${config.borderClass} ${
-          size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-3.5 py-1 text-xs'
+        className={`inline-flex items-center gap-1.5 font-medium rounded-full border transition-colors ${config.badgeClass} ${
+          size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
         } ${
           interactive && startupId
-            ? 'hover:scale-[1.03] active:scale-[0.98] cursor-pointer hover:border-white/50'
+            ? 'cursor-pointer hover:opacity-80'
             : 'cursor-default'
         }`}
       >
-        <Icon className="w-3 h-3 text-white fill-white/20" />
-        <span className="text-white font-semibold drop-shadow-sm">{config.label}</span>
+        <span className={`w-1.5 h-1.5 rounded-full ${config.dotClass}`} />
+        <span className="font-medium">{config.label}</span>
         {interactive && startupId && (
           <ChevronDown
-            className={`w-3 h-3 ml-0.5 text-white/80 transition-transform duration-200 ${
-              isOpen ? 'rotate-180' : ''
-            }`}
+            className={`w-3 h-3 opacity-60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />
         )}
       </button>
 
-      {/* Floating Apple-Glass Stage Dropdown */}
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-64 glass-dropdown rounded-2xl p-2 z-50 animate-slide-up shadow-2xl border border-white/15 max-h-72 overflow-y-auto">
-          <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-black/5 dark:border-white/10 mb-1">
-            Startup Lifecycle Stage
+        <div className="absolute left-0 mt-2 w-64 glass-dropdown rounded-lg p-1.5 z-50 animate-slide-up max-h-72 overflow-y-auto">
+          <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#9B9A97] border-b border-[#E9E9E7] dark:border-[#2F2F2F] mb-1">
+            Startup lifecycle stage
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {(Object.keys(stageConfig) as StartupStage[]).map(key => {
               const item = stageConfig[key];
               const ItemIcon = item.icon;
@@ -186,15 +191,16 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
                   key={key}
                   type="button"
                   onClick={e => handleSelect(key, e)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-left text-xs font-medium transition-all ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left text-xs transition-colors ${
                     isSelected
-                      ? `${item.bgClass} text-white shadow-md font-semibold ring-1 ring-white/30`
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+                      ? 'bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#191919] dark:text-white font-medium'
+                      : 'text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
                   }`}
                 >
-                  <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span className={`flex-1 ${isSelected ? 'text-white' : ''}`}>{item.label}</span>
-                  {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  <ItemIcon className="w-3.5 h-3.5 flex-shrink-0 text-[#787774] dark:text-[#9B9B9B]" />
+                  <span className={`w-1.5 h-1.5 rounded-full ${item.dotClass}`} />
+                  <span className="flex-1">{item.label}</span>
+                  {isSelected && <span className="text-[10px] text-[#9B9A97]">Current</span>}
                 </button>
               );
             })}
