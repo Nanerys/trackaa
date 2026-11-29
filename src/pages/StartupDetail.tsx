@@ -47,6 +47,9 @@ import {
   StickyNote,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
+  Pencil,
+  X,
   LayoutGrid,
   List as ListIcon,
   CalendarDays,
@@ -66,6 +69,11 @@ export const StartupDetail: React.FC = () => {
     tasks,
     toggleTask,
     deleteTask,
+    moveTask,
+    taskColumns,
+    addTaskColumn,
+    renameTaskColumn,
+    deleteTaskColumn,
     blockers,
     resolveBlocker,
     deleteBlocker,
@@ -74,6 +82,9 @@ export const StartupDetail: React.FC = () => {
     toggleMilestoneCondition,
     addMilestoneCondition,
     deleteMilestone,
+    roadmapItems,
+    addRoadmapItem,
+    deleteRoadmapItem,
     interactions,
     deleteInteraction,
     assets,
@@ -114,6 +125,32 @@ export const StartupDetail: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatusReportModalOpen, setIsStatusReportModalOpen] = useState(false);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+
+  // Tasks: team vs personal Kanban
+  const [taskScope, setTaskScope] = useState<'team' | 'personal'>('team');
+  const [activeColumnId, setActiveColumnId] = useState('now');
+  const [isAddingColumn, setIsAddingColumn] = useState(false);
+  const [newColumnName, setNewColumnName] = useState('');
+  const [renamingColumnId, setRenamingColumnId] = useState<string | null>(null);
+  const [columnNameDraft, setColumnNameDraft] = useState('');
+
+  // Feedback manager
+  const [expandedInteractionId, setExpandedInteractionId] = useState<string | null>(null);
+  const [feedbackSearch, setFeedbackSearch] = useState('');
+  const [feedbackFilter, setFeedbackFilter] = useState('all');
+  const [isFeedbackFilterOpen, setIsFeedbackFilterOpen] = useState(false);
+
+  // Gantt roadmap
+  const [selectedRoadmapItemId, setSelectedRoadmapItemId] = useState<string | null>(null);
+  const [isRoadmapItemModalOpen, setIsRoadmapItemModalOpen] = useState(false);
+  const [newItemTitle, setNewItemTitle] = useState('');
+  const [newItemColor, setNewItemColor] = useState('#047857');
+  const [newItemStart, setNewItemStart] = useState(new Date().toISOString().split('T')[0]);
+  const [newItemEnd, setNewItemEnd] = useState('');
+  const [newItemMilestones, setNewItemMilestones] = useState<
+    Array<{ title: string; start_date: string; end_date: string }>
+  >([]);
+  const [newMilestoneTitle, setNewMilestoneTitle] = useState('');
 
   // Milestone view options
   const [milestoneViewMode, setMilestoneViewMode] = useState<'visual' | 'list' | 'calendar'>('visual');
@@ -166,6 +203,41 @@ export const StartupDetail: React.FC = () => {
   const todayTasks = startupTasks.filter(t => t.due_date === todayStr);
   const overdueTasks = startupTasks.filter(t => t.due_date < todayStr && !t.completed);
   const upcomingTasks = startupTasks.filter(t => t.due_date > todayStr || (t.due_date < todayStr && t.completed));
+
+  // Kanban: shared team board vs the signed-in founder's personal to-dos
+  const visibleTasks = startupTasks.filter(t => (t.visibility || 'team') === taskScope);
+  const sortedColumns = [...taskColumns].sort((a, b) => a.order - b.order);
+  const columnForTask = (t: Task) =>
+    t.column_id && taskColumns.some(c => c.id === t.column_id)
+      ? t.column_id
+      : t.due_date <= todayStr
+      ? 'now'
+      : t.due_date <= new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0]
+      ? 'next'
+      : 'later';
+
+  // Feedback manager filtering
+  const feedbackTypes = [...new Set(startupInteractions.map(i => i.interaction_type))];
+  const filteredInteractions = startupInteractions.filter(i => {
+    const matchesSearch = [i.customer_name, i.customer_role, i.client_notes, i.handler_report]
+      .join(' ')
+      .toLowerCase()
+      .includes(feedbackSearch.toLowerCase());
+    const matchesType = feedbackFilter === 'all' || i.interaction_type === feedbackFilter;
+    return matchesSearch && matchesType;
+  });
+
+  // Gantt roadmap
+  const startupRoadmapItems = roadmapItems.filter(i => i.project_id === startup.id);
+  const selectedRoadmapItem =
+    startupRoadmapItems.find(i => i.id === selectedRoadmapItemId) || startupRoadmapItems[0];
+  const selectedItemMilestones = milestones.filter(m => m.item_id === selectedRoadmapItem?.id);
+  const ganttStart = Date.now() - 14 * 86400000;
+  const ganttSpan = 56 * 86400000;
+  const ganttPct = (date: string) =>
+    Math.max(0, Math.min(100, ((new Date(date).getTime() - ganttStart) / ganttSpan) * 100));
+  const ganttWidth = (start: string, end: string) =>
+    Math.max(3, ganttPct(end) - ganttPct(start));
 
   // Next Milestone for Overview
   const nextMilestone =
@@ -789,88 +861,178 @@ export const StartupDetail: React.FC = () => {
 
       {/* Tab 2: Tasks */}
       {activeTab === 'tasks' && (
-        <div className="space-y-6 animate-fade-in">
-          <div className="flex items-center justify-between">
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Founder Tasks & Execution</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Intelligent date-segregated boards with collaborator tagging</p>
+              <h2 className="text-lg font-semibold text-[#191919] dark:text-white">Tasks</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Shared team board and your private to-dos
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsTaskModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Add Task</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="segmented flex items-center gap-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setTaskScope('team')}
+                  className={`segment px-3 py-1.5 font-semibold ${
+                    taskScope === 'team'
+                      ? 'segment-active'
+                      : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
+                  }`}
+                >
+                  Team tasks
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTaskScope('personal')}
+                  className={`segment px-3 py-1.5 font-semibold ${
+                    taskScope === 'personal'
+                      ? 'segment-active'
+                      : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
+                  }`}
+                >
+                  Personal
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveColumnId(sortedColumns[0]?.id || 'now');
+                  setIsTaskModalOpen(true);
+                }}
+                className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
+                <span>Add task</span>
+              </button>
+            </div>
           </div>
 
-          {/* Overdue Section */}
-          {overdueTasks.length > 0 && (
-            <div className="rounded-3xl glass-panel p-5 border border-rose-500/20 bg-rose-500/5">
-              <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5] uppercase tracking-wider">
-                <Clock className="w-3.5 h-3.5" />
-                <span>Overdue ({overdueTasks.length})</span>
-              </div>
-              <div className="space-y-2">
-                {overdueTasks.map(t => (
-                  <TaskRow
-                    key={t.id}
-                    task={t}
-                    onToggle={toggleTask}
-                    onEdit={handleOpenEditTask}
-                    onDelete={deleteTask}
-                    profiles={profiles}
-                    milestones={startupMilestones}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="flex items-start gap-4 overflow-x-auto pb-3">
+            {sortedColumns.map(col => {
+              const colTasks = visibleTasks.filter(t => columnForTask(t) === col.id);
+              return (
+                <div key={col.id} className="inset p-3 w-72 flex-shrink-0">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    {renamingColumnId === col.id ? (
+                      <input
+                        autoFocus
+                        value={columnNameDraft}
+                        onChange={e => setColumnNameDraft(e.target.value)}
+                        onBlur={() => {
+                          renameTaskColumn(col.id, columnNameDraft);
+                          setRenamingColumnId(null);
+                        }}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            renameTaskColumn(col.id, columnNameDraft);
+                            setRenamingColumnId(null);
+                          }
+                        }}
+                        className="field flex-1 px-2 py-1 text-xs"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRenamingColumnId(col.id);
+                          setColumnNameDraft(col.name);
+                        }}
+                        className="flex items-center gap-2 text-xs font-semibold text-[#191919] dark:text-white hover:text-[#047857] dark:hover:text-[#34D399]"
+                        title="Rename column"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-[#0F1E36] dark:bg-[#A8C0E0]" />
+                        <span>{col.name}</span>
+                        <span className="text-[#7A7976] font-normal">({colTasks.length})</span>
+                        <Pencil className="w-3 h-3 text-[#7A7976]" />
+                      </button>
+                    )}
+                    {sortedColumns.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => deleteTaskColumn(col.id)}
+                        aria-label={`Delete ${col.name} column`}
+                        className="text-[#7A7976] hover:text-[#B91C1C] p-0.5"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
 
-          {/* Today Section */}
-          <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030]">
-            <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#047857] dark:text-[#34D399] uppercase tracking-wider">
-              <CheckSquare className="w-3.5 h-3.5" />
-              <span>Today's Execution ({todayTasks.length})</span>
-            </div>
-            {todayTasks.length === 0 ? (
-              <p className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] py-3 text-center">No tasks scheduled for today.</p>
-            ) : (
-              <div className="space-y-2">
-                {todayTasks.map(t => (
-                  <TaskRow
-                    key={t.id}
-                    task={t}
-                    onToggle={toggleTask}
-                    onEdit={handleOpenEditTask}
-                    onDelete={deleteTask}
-                    profiles={profiles}
-                    milestones={startupMilestones}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+                  <div className="space-y-2 min-h-[72px]">
+                    {colTasks.map(t => (
+                      <div key={t.id} className="space-y-1">
+                        <select
+                          value={col.id}
+                          onChange={e => moveTask(t.id, e.target.value)}
+                          aria-label={`Move ${t.title} to column`}
+                          className="w-full text-[10px] rounded-md border border-[#E7E7E4] dark:border-[#303030] bg-white dark:bg-[#202020] text-[#5F5E5B] dark:text-[#B8B8B6] px-1.5 py-1"
+                        >
+                          {sortedColumns.map(c => (
+                            <option key={c.id} value={c.id}>
+                              → {c.name}
+                            </option>
+                          ))}
+                        </select>
+                        <TaskRow
+                          task={t}
+                          onToggle={toggleTask}
+                          onEdit={handleOpenEditTask}
+                          onDelete={deleteTask}
+                          profiles={profiles}
+                          milestones={startupMilestones}
+                        />
+                      </div>
+                    ))}
+                    {colTasks.length === 0 && (
+                      <p className="text-[11px] text-[#7A7976] text-center py-4">Nothing here yet</p>
+                    )}
+                  </div>
 
-          {/* Upcoming Section */}
-          <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030]">
-            <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider">
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Upcoming & Completed ({upcomingTasks.length})</span>
-            </div>
-            <div className="space-y-2">
-              {upcomingTasks.map(t => (
-                <TaskRow
-                  key={t.id}
-                  task={t}
-                  onToggle={toggleTask}
-                  onEdit={handleOpenEditTask}
-                  onDelete={deleteTask}
-                  profiles={profiles}
-                  milestones={startupMilestones}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveColumnId(col.id);
+                      setIsTaskModalOpen(true);
+                    }}
+                    className="w-full mt-2 text-[11px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#047857] dark:hover:text-[#34D399] py-1.5 rounded-md hover:bg-white/70 dark:hover:bg-white/5"
+                  >
+                    + Add task
+                  </button>
+                </div>
+              );
+            })}
+
+            <div className="w-48 flex-shrink-0">
+              {isAddingColumn ? (
+                <input
+                  autoFocus
+                  value={newColumnName}
+                  onChange={e => setNewColumnName(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      addTaskColumn(newColumnName);
+                      setNewColumnName('');
+                      setIsAddingColumn(false);
+                    }
+                  }}
+                  onBlur={() => {
+                    if (newColumnName.trim()) addTaskColumn(newColumnName);
+                    setNewColumnName('');
+                    setIsAddingColumn(false);
+                  }}
+                  placeholder="Column name"
+                  className="field w-full px-3 py-2 text-xs"
                 />
-              ))}
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsAddingColumn(true)}
+                  className="w-full py-2 rounded-lg border border-dashed border-[#D6D5D1] dark:border-[#3D3D3D] text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:border-[#047857]/50 hover:text-[#047857] dark:hover:text-[#34D399]"
+                >
+                  + Add column
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -993,488 +1155,528 @@ export const StartupDetail: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 4: Roadmap with Multiple Visualization Styles */}
+      {/* Tab 4: Gantt roadmap */}
       {activeTab === 'roadmap' && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-5 animate-fade-in">
           {!permissions.canViewRoadmap ? (
-            <div className="rounded-3xl glass-panel p-8 text-center border border-amber-500/30">
-              <Lock className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-              <h3 className="text-sm font-bold text-[#191919] dark:text-white">Roadmap View Restricted</h3>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] mt-1">
-                Your role does not have permission to view strategic roadmap milestones. Contact an admin.
+            <div className="glass-panel p-8 text-center">
+              <Lock className="w-8 h-8 text-[#B45309] mx-auto mb-2" />
+              <h3 className="text-sm font-semibold text-[#191919] dark:text-white">Roadmap view restricted</h3>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
+                Your role does not have permission to view the strategic roadmap. Contact an admin.
               </p>
             </div>
           ) : (
             <>
-              {/* Header with Visualization Switcher */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-[#191919] dark:text-white">
-                    Roadmap & Horizon Milestones
+                  <h2 className="text-lg font-semibold text-[#191919] dark:text-white">
+                    Roadmap & Milestones
                   </h2>
                   <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
-                    Track release gates, conditions checklists, and early-beat velocity
+                    Colour-coded workstreams on a timeline — click an item to manage its milestones
                   </p>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  {/* View Style Switcher */}
-                  <div className="flex items-center p-1 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setMilestoneViewMode('visual')}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
-                        milestoneViewMode === 'visual'
-                          ? 'segment-active'
-                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
-                      }`}
-                    >
-                      <LayoutGrid className="w-3.5 h-3.5" />
-                      <span>Visual Horizon</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setMilestoneViewMode('list')}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
-                        milestoneViewMode === 'list'
-                          ? 'segment-active'
-                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
-                      }`}
-                    >
-                      <ListIcon className="w-3.5 h-3.5" />
-                      <span>List View</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setMilestoneViewMode('calendar')}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
-                        milestoneViewMode === 'calendar'
-                          ? 'segment-active'
-                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
-                      }`}
-                    >
-                      <CalendarDays className="w-3.5 h-3.5" />
-                      <span>Calendar</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsMilestoneModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
-                  >
-                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>Add Milestone</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsRoadmapItemModalOpen(true)}
+                  className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
+                >
+                  <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
+                  <span>Add roadmap item</span>
+                </button>
               </div>
 
-              {/* View 1: Visual Horizon (Default) */}
-              {milestoneViewMode === 'visual' && (
-                <div className="space-y-4">
-                  {startupMilestones.map(m => {
-                    const isExpanded = !!expandedMilestones[m.id];
-                    const isAchieved = m.status === 'achieved';
-                    const isOverdue = !isAchieved && todayStr > m.end_date;
-                    const isBeatenEarly =
-                      isAchieved && m.completed_date && m.completed_date <= m.end_date;
-                    const conditions = m.conditions || [];
-                    const completedConditions = conditions.filter(c => c.completed).length;
-                    const pct =
-                      conditions.length > 0
-                        ? Math.round((completedConditions / conditions.length) * 100)
-                        : isAchieved
-                        ? 100
-                        : 25;
+              <div className="glass-panel p-4 sm:p-5 overflow-x-auto">
+                <div className="min-w-[760px]">
+                  <div className="grid grid-cols-[190px_1fr] gap-3 items-center pb-3">
+                    <span className="eyebrow">Workstream</span>
+                    <div className="grid grid-cols-8 text-center">
+                      {Array.from({ length: 8 }).map((_, i) => (
+                        <span key={i} className="text-[10px] font-medium text-[#7A7976]">
+                          {i === 0 ? 'Today' : `Week ${i + 1}`}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
 
+                  {startupRoadmapItems.map(item => {
+                    const itemMilestones = milestones.filter(m => m.item_id === item.id);
+                    const isSelected = selectedRoadmapItem?.id === item.id;
                     return (
-                      <div
-                        key={m.id}
-                        className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030] space-y-4"
-                      >
-                        {/* Top Milestone Row */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="flex items-center gap-2.5">
-                            <div
-                              className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                                isAchieved
-                                  ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399]'
-                                  : isOverdue
-                                  ? 'bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5]'
-                                  : 'bg-black/5 dark:bg-white/10 text-[#5F5E5B] dark:text-[#9B9B99]'
-                              }`}
-                            >
-                              <Flag className="w-4 h-4" />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-sm font-bold text-[#191919] dark:text-white">
-                                  {m.title}
-                                </h3>
-                                {/* Status tags with pure white text */}
-                                {isBeatenEarly && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-sm">
-                                    Beaten Early ({m.completed_date})
-                                  </span>
-                                )}
-                                {isOverdue && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white shadow-sm">
-                                    Overdue Gate
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] font-mono mt-0.5">
-                                Set: {m.start_date} &rarr; Target: {m.end_date}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <select
-                              value={m.status}
-                              onChange={e => updateMilestoneStatus(m.id, e.target.value as any)}
-                              className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[#191919] dark:text-white capitalize"
-                            >
-                              <option value="planned">Planned</option>
-                              <option value="in_progress">In Progress</option>
-                              <option value="achieved">Achieved</option>
-                              <option value="delayed">Delayed</option>
-                            </select>
-
-                            <button
-                              type="button"
-                              onClick={() => deleteMilestone(m.id)}
-                              className="p-1 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Expandable Description */}
-                        <div>
-                          <p
-                            className={`text-xs text-[#37352F] dark:text-[#C4C4C2] leading-relaxed ${
-                              !isExpanded ? 'line-clamp-2' : ''
-                            }`}
+                      <div key={item.id} className="border-t border-[#E7E7E4] dark:border-[#303030]">
+                        <div className="grid grid-cols-[190px_1fr] gap-3 items-center py-3">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedRoadmapItemId(item.id)}
+                            className="text-left min-w-0"
                           >
-                            {m.description}
-                          </p>
-                          {m.description.length > 90 && (
-                            <button
-                              type="button"
-                              onClick={() => toggleMilestoneExpand(m.id)}
-                              className="mt-1 text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
-                            >
-                              <span>{isExpanded ? 'View less' : 'View more'}</span>
-                              {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                            </button>
-                          )}
-                        </div>
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                style={{ background: item.color }}
+                              />
+                              <span className="text-xs font-semibold text-[#191919] dark:text-white truncate">
+                                {item.title}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-[#7A7976] mt-0.5 pl-4.5">
+                              {itemMilestones.length} milestone{itemMilestones.length === 1 ? '' : 's'}
+                            </div>
+                          </button>
 
-                        {/* Conditions Checklist Section */}
-                        <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-3">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-[#191919] dark:text-[#D4D4D2] flex items-center gap-1.5">
-                              <CheckCheck className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
-                              <span>Checklist Conditions to Meet Milestone ({pct}%)</span>
-                            </span>
-                            <span className="text-[11px] font-mono text-[#5F5E5B] dark:text-[#9B9B99]">
-                              {completedConditions}/{conditions.length} completed
-                            </span>
-                          </div>
-
-                          <div className="w-full h-1.5 rounded-full bg-[#E7E7E4] dark:bg-[#333333] overflow-hidden">
-                            <div
-                              className="h-full bg-[#047857] rounded-full transition-all duration-300"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-
-                          {/* Conditions items */}
-                          <div className="space-y-2 pt-1">
-                            {conditions.map(cond => (
-                              <div
-                                key={cond.id}
-                                onClick={() => toggleMilestoneCondition(m.id, cond.id)}
-                                className="flex items-center gap-2.5 cursor-pointer group p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                              >
-                                <div
-                                  className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
-                                    cond.completed
-                                      ? 'bg-[#047857] border-trackaa-green text-white'
-                                      : 'border-slate-400 group-hover:border-trackaa-green'
-                                  }`}
-                                >
-                                  {cond.completed && <Check className="w-3 h-3 stroke-[3]" />}
-                                </div>
-                                <span
-                                  className={`text-xs ${
-                                    cond.completed
-                                      ? 'line-through text-[#5F5E5B] dark:text-[#9B9B99]'
-                                      : 'text-[#191919] dark:text-[#D4D4D2]'
-                                  }`}
-                                >
-                                  {cond.text}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-
-                          {/* Add Condition Input */}
-                          <div className="flex items-center gap-2 pt-2 border-t border-[#E7E7E4] dark:border-[#303030]">
-                            <input
-                              type="text"
-                              placeholder="Add a required condition (e.g. Conduct 5 customer trials)..."
-                              value={newConditionInputs[m.id] || ''}
-                              onChange={e =>
-                                setNewConditionInputs(prev => ({ ...prev, [m.id]: e.target.value }))
-                              }
-                              onKeyDown={e => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault();
-                                  handleAddCondition(m.id);
-                                }
+                          <button
+                            type="button"
+                            onClick={() => setSelectedRoadmapItemId(item.id)}
+                            className="relative h-7 rounded-lg bg-[#F1F1EF] dark:bg-[#262626] block text-left"
+                            title={`${item.title}: ${item.start_date} → ${item.end_date}`}
+                          >
+                            <div className="absolute inset-0 grid grid-cols-8">
+                              {Array.from({ length: 8 }).map((_, i) => (
+                                <div key={i} className="border-r border-[#E7E7E4] dark:border-[#303030] last:border-0" />
+                              ))}
+                            </div>
+                            <span
+                              className="absolute top-0 h-7 rounded-lg flex items-center px-2 text-[10px] font-semibold text-white shadow-sm"
+                              style={{
+                                left: `${ganttPct(item.start_date)}%`,
+                                width: `${ganttWidth(item.start_date, item.end_date)}%`,
+                                background: item.color,
                               }}
-                              className="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-[#262626] border border-[#D6D5D1] dark:border-[#3D3D3D] text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleAddCondition(m.id)}
-                              className="px-3 py-1.5 rounded-xl bg-[#E7E7E4] dark:bg-[#333333] hover:bg-black/15 text-xs font-semibold text-[#191919] dark:text-[#D4D4D2] flex items-center gap-1"
                             >
-                              <Plus className="w-3 h-3" />
-                              <span>Add</span>
-                            </button>
-                          </div>
+                              {item.title}
+                            </span>
+                            {itemMilestones.map(m => (
+                              <span
+                                key={m.id}
+                                title={m.title}
+                                className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white ring-1 ring-black/30"
+                                style={{ left: `${ganttPct(m.end_date)}%` }}
+                              />
+                            ))}
+                          </button>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
 
-              {/* View 2: List View */}
-              {milestoneViewMode === 'list' && (
-                <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider text-[10px]">
-                        <th className="pb-3 font-semibold">Milestone</th>
-                        <th className="pb-3 font-semibold">Start & Target</th>
-                        <th className="pb-3 font-semibold">Conditions Met</th>
-                        <th className="pb-3 font-semibold">Status / Velocity</th>
-                        <th className="pb-3 font-semibold text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-black/5 dark:divide-white/5">
-                      {startupMilestones.map(m => {
-                        const isAchieved = m.status === 'achieved';
-                        const isOverdue = !isAchieved && todayStr > m.end_date;
-                        const isBeatenEarly =
-                          isAchieved && m.completed_date && m.completed_date <= m.end_date;
-                        const conds = m.conditions || [];
-                        const done = conds.filter(c => c.completed).length;
-
-                        return (
-                          <tr key={m.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                            <td className="py-3 pr-4 font-semibold text-[#191919] dark:text-white max-w-xs truncate">
-                              <div>{m.title}</div>
-                              <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] font-normal truncate">
-                                {m.description}
+                        {isSelected && (
+                          <div className="pb-3">
+                            <div className="inset p-3 space-y-2 ml-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-[#191919] dark:text-white">
+                                  Milestones · {item.title}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    deleteRoadmapItem(item.id);
+                                    setSelectedRoadmapItemId(null);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5] hover:underline"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  Delete item
+                                </button>
                               </div>
-                            </td>
-                            <td className="py-3 pr-4 font-mono text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] whitespace-nowrap">
-                              {m.start_date} &rarr; {m.end_date}
-                            </td>
-                            <td className="py-3 pr-4 whitespace-nowrap">
-                              <span className="font-semibold text-[#191919] dark:text-[#D4D4D2]">
-                                {done}/{conds.length}
-                              </span>{' '}
-                              <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">fulfilled</span>
-                            </td>
-                            <td className="py-3 pr-4 whitespace-nowrap">
-                              {isBeatenEarly ? (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">
-                                  Beaten Early
-                                </span>
-                              ) : isOverdue ? (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">
-                                  Overdue
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-white capitalize">
-                                  {m.status.replace('_', ' ')}
-                                </span>
+
+                              {itemMilestones.length === 0 && (
+                                <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                                  No milestones yet — add one below.
+                                </p>
                               )}
-                            </td>
-                            <td className="py-3 text-right whitespace-nowrap">
+
+                              {itemMilestones.map(m => (
+                                <div
+                                  key={m.id}
+                                  className="flex items-center justify-between gap-3 text-xs px-2 py-1.5 rounded-md bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030]"
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                                        m.status === 'achieved' ? 'bg-[#047857]' : 'bg-[#0F1E36] dark:bg-[#A8C0E0]'
+                                      }`}
+                                    />
+                                    <span className="truncate text-[#37352F] dark:text-[#D4D4D2]">{m.title}</span>
+                                  </span>
+                                  <span className="text-[10px] text-[#7A7976] whitespace-nowrap">
+                                    {m.end_date}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateMilestoneStatus(
+                                        m.id,
+                                        m.status === 'achieved' ? 'planned' : 'achieved'
+                                      )
+                                    }
+                                    className="text-[10px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
+                                  >
+                                    {m.status === 'achieved' ? 'Reopen' : 'Complete'}
+                                  </button>
+                                </div>
+                              ))}
+
                               <button
                                 type="button"
-                                onClick={() => deleteMilestone(m.id)}
-                                className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400 p-1"
+                                onClick={() => setIsMilestoneModalOpen(true)}
+                                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Plus className="w-3 h-3" />
+                                Add milestone
                               </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* View 3: Calendar Format */}
-              {milestoneViewMode === 'calendar' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {startupMilestones.map(m => {
-                    const isAchieved = m.status === 'achieved';
-                    const isOverdue = !isAchieved && todayStr > m.end_date;
-                    const isBeatenEarly =
-                      isAchieved && m.completed_date && m.completed_date <= m.end_date;
-                    const conds = m.conditions || [];
-                    const done = conds.filter(c => c.completed).length;
-
-                    return (
-                      <div
-                        key={m.id}
-                        className={`rounded-3xl glass-panel p-5 border flex flex-col justify-between ${
-                          isAchieved
-                            ? 'border-emerald-500/30'
-                            : isOverdue
-                            ? 'border-rose-500/30'
-                            : 'border-[#E7E7E4] dark:border-[#303030]'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-[10px] font-mono text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[#047857] dark:text-[#34D399]" />
-                              <span>Deadline: {m.end_date}</span>
-                            </span>
-
-                            {isBeatenEarly ? (
-                              <span className="px-2 py-0.2 rounded-full text-[9px] font-bold bg-emerald-600 text-white">
-                                Beaten Early
-                              </span>
-                            ) : isOverdue ? (
-                              <span className="px-2 py-0.2 rounded-full text-[9px] font-bold bg-rose-600 text-white">
-                                Overdue
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.2 rounded-full text-[9px] font-bold bg-slate-700 text-white capitalize">
-                                {m.status}
-                              </span>
-                            )}
+                            </div>
                           </div>
-
-                          <h3 className="text-sm font-bold text-[#191919] dark:text-white mb-1">
-                            {m.title}
-                          </h3>
-                          <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] line-clamp-3 mb-3">{m.description}</p>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs">
-                          <span className="text-[#5F5E5B] dark:text-[#9B9B99] text-[11px]">
-                            {done}/{conds.length} conditions
-                          </span>
-                          <span className="font-mono text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
-                            Set: {m.start_date}
-                          </span>
-                        </div>
+                        )}
                       </div>
                     );
                   })}
+
+                  {startupRoadmapItems.length === 0 && (
+                    <div className="py-12 text-center">
+                      <p className="text-sm font-medium text-[#37352F] dark:text-[#D4D4D2]">
+                        Your roadmap is empty
+                      </p>
+                      <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
+                        Add a colour-coded item and its milestones to begin.
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </>
           )}
         </div>
       )}
 
+      {/* Add roadmap item with milestones */}
+      {isRoadmapItemModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
+          <div className="relative w-full max-w-lg glass-dropdown p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
+              <div>
+                <h2 className="text-sm font-semibold text-[#191919] dark:text-white">New roadmap item</h2>
+                <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-0.5">
+                  Add milestones now so the workstream has a plan
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRoadmapItemModalOpen(false)}
+                aria-label="Close"
+                className="text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 mt-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                  Item name
+                </label>
+                <input
+                  value={newItemTitle}
+                  onChange={e => setNewItemTitle(e.target.value)}
+                  placeholder="e.g., Public launch"
+                  className="field w-full px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                  Colour
+                </span>
+                <div className="flex items-center gap-2">
+                  {['#047857', '#0F1E36', '#B45309', '#B91C1C', '#6D28D9'].map(color => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setNewItemColor(color)}
+                      aria-label={`Use colour ${color}`}
+                      className={`w-7 h-7 rounded-lg border-2 ${
+                        newItemColor === color ? 'border-[#191919] dark:border-white' : 'border-transparent'
+                      }`}
+                      style={{ background: color }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                    Start
+                  </label>
+                  <input
+                    type="date"
+                    value={newItemStart}
+                    onChange={e => setNewItemStart(e.target.value)}
+                    className="field w-full px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                    End
+                  </label>
+                  <input
+                    type="date"
+                    value={newItemEnd}
+                    onChange={e => setNewItemEnd(e.target.value)}
+                    className="field w-full px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+                <span className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-2">
+                  Milestones ({newItemMilestones.length})
+                </span>
+                {newItemMilestones.map((m, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-md inset mb-1.5"
+                  >
+                    <span className="truncate">{m.title}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNewItemMilestones(prev => prev.filter((_, i) => i !== index))
+                      }
+                      className="text-[#7A7976] hover:text-[#B91C1C]"
+                      aria-label={`Remove ${m.title}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <input
+                    value={newMilestoneTitle}
+                    onChange={e => setNewMilestoneTitle(e.target.value)}
+                    placeholder="Milestone name"
+                    className="field px-3 py-2 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newMilestoneTitle.trim()) return;
+                      setNewItemMilestones(prev => [
+                        ...prev,
+                        {
+                          title: newMilestoneTitle.trim(),
+                          start_date: newItemStart,
+                          end_date: newItemEnd || newItemStart,
+                        },
+                      ]);
+                      setNewMilestoneTitle('');
+                    }}
+                    className="btn-press px-3 py-2 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] border border-[#E7E7E4] dark:border-[#303030]"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-[#E7E7E4] dark:border-[#303030]">
+              <button
+                type="button"
+                onClick={() => setIsRoadmapItemModalOpen(false)}
+                className="px-3.5 py-2 text-xs text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newItemTitle.trim() || !newItemEnd) return;
+                  addRoadmapItem(
+                    {
+                      project_id: startup.id,
+                      title: newItemTitle.trim(),
+                      color: newItemColor,
+                      start_date: newItemStart,
+                      end_date: newItemEnd,
+                    },
+                    newItemMilestones
+                  );
+                  setNewItemTitle('');
+                  setNewItemEnd('');
+                  setNewItemMilestones([]);
+                  setNewMilestoneTitle('');
+                  setIsRoadmapItemModalOpen(false);
+                }}
+                className="btn-press px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46]"
+              >
+                Create item
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Tab 5: Customer Feedback */}
       {activeTab === 'interactions' && (
-        <div className="space-y-6 animate-fade-in">
-          <div className="flex items-center justify-between">
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Customer Discovery & Feedback</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Transcripts, quotes, handler notes, and multi-file evidence</p>
+              <h2 className="text-lg font-semibold text-[#191919] dark:text-white">Feedback Manager</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Compact sessions — click any row to read quotes, notes and evidence
+              </p>
             </div>
             <button
               type="button"
               onClick={() => setIsInteractionModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 text-white font-bold text-xs hover:bg-purple-700 shadow-md"
+              className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Log Session</span>
+              <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
+              <span>Log session</span>
             </button>
           </div>
 
-          <div className="space-y-4">
-            {startupInteractions.map(ci => (
-              <div key={ci.id} className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-[#191919] dark:text-white">{ci.customer_name}</h3>
-                      <span className="text-xs text-[#5F5E5B] dark:text-[#9B9B99]">({ci.customer_role})</span>
-                    </div>
-                    <div className="flex items-center gap-3 mt-1 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
-                      <span>{ci.date}</span>
-                      <span>•</span>
-                      <span className="font-semibold text-[#2F4D7A] dark:text-[#A8C0E0]">{ci.interaction_type}</span>
-                      <span>•</span>
-                      <span className="text-slate-300">Handled by: {ci.handler_name}</span>
-                    </div>
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search customers, quotes or notes..."
+                value={feedbackSearch}
+                onChange={e => setFeedbackSearch(e.target.value)}
+                className="field w-full pl-8 pr-3 py-2 text-xs"
+              />
+            </div>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsFeedbackFilterOpen(prev => !prev)}
+                aria-label="Filter feedback"
+                aria-expanded={isFeedbackFilterOpen}
+                className={`btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg border ${
+                  feedbackFilter !== 'all'
+                    ? 'bg-[#0F1E36] text-white border-[#0F1E36] dark:bg-[#A8C0E0] dark:text-[#0F1E36]'
+                    : 'glass-pill text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
+                }`}
+              >
+                <Filter className="w-4 h-4" />
+              </button>
+              {isFeedbackFilterOpen && (
+                <div className="absolute right-0 mt-2 w-52 glass-dropdown p-1.5 z-30 animate-slide-up">
+                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
+                    Filter by type
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => deleteInteraction(ci.id)}
-                    className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {['all', ...feedbackTypes].map(type => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => {
+                        setFeedbackFilter(type);
+                        setIsFeedbackFilterOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-left text-xs ${
+                        feedbackFilter === type
+                          ? 'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#0F1E36] dark:text-[#A8C0E0] font-semibold'
+                          : 'text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
+                      }`}
+                    >
+                      <span className="capitalize">{type === 'all' ? 'All feedback' : type}</span>
+                      {feedbackFilter === type && <Check className="w-3.5 h-3.5" />}
+                    </button>
+                  ))}
                 </div>
+              )}
+            </div>
+          </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] mb-3 text-xs leading-relaxed">
-                  <span className="font-semibold text-[#191919] dark:text-white block mb-1">Internal Insights:</span>
-                  <p className="text-[#37352F] dark:text-[#C4C4C2]">{ci.handler_report}</p>
+          <div className="space-y-2">
+            {filteredInteractions.map(ci => {
+              const isExpanded = expandedInteractionId === ci.id;
+              return (
+                <div key={ci.id} className="glass-panel overflow-hidden">
+                  <div className="flex items-start">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedInteractionId(isExpanded ? null : ci.id)}
+                      aria-expanded={isExpanded}
+                      className="flex-1 min-w-0 flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F7F7F5] dark:hover:bg-[#252525] transition-colors"
+                    >
+                      <ChevronRight
+                        className={`w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] flex-shrink-0 transition-transform ${
+                          isExpanded ? 'rotate-90' : ''
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-[#191919] dark:text-white">
+                            {ci.customer_name}
+                          </span>
+                          <span className="text-[11px] text-[#5F5E5B] dark:text-[#9B9B99]">
+                            ({ci.customer_role})
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold navy-soft text-[#2F4D7A] dark:text-[#A8C0E0]">
+                            {ci.interaction_type}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] truncate mt-0.5">
+                          {ci.client_notes || ci.handler_report}
+                        </p>
+                      </div>
+                      <span className="text-[11px] text-[#7A7976] flex-shrink-0">{ci.date}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteInteraction(ci.id)}
+                      aria-label={`Delete ${ci.customer_name} feedback`}
+                      className="m-3 ml-0 p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#B91C1C] flex-shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="px-4 pb-4 pt-1 border-t border-[#E7E7E4] dark:border-[#303030] space-y-3">
+                      <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                        Handled by {ci.handler_name}
+                      </div>
+                      <div className="inset p-3 text-xs leading-relaxed">
+                        <span className="eyebrow block mb-1.5">Internal insights</span>
+                        <p className="text-[#37352F] dark:text-[#D4D4D2]">{ci.handler_report}</p>
+                      </div>
+                      {ci.client_notes && (
+                        <blockquote className="p-3 rounded-lg bg-[#EAF0F8] dark:bg-[#1B2B45] border-l-2 border-[#0F1E36] dark:border-[#A8C0E0] text-sm italic text-black dark:text-[#EDEDEC] leading-relaxed">
+                          “{ci.client_notes}”
+                        </blockquote>
+                      )}
+                      {ci.attachment_urls && ci.attachment_urls.length > 0 && (
+                        <div>
+                          <div className="eyebrow mb-2 flex items-center gap-1.5">
+                            <Paperclip className="w-3 h-3" />
+                            <span>Attached artifacts ({ci.attachment_urls.length})</span>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {ci.attachment_urls.map((url, idx) => (
+                              <a
+                                key={idx}
+                                href={url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg inset text-xs font-medium text-[#37352F] dark:text-[#C4C4C2]"
+                              >
+                                <ExternalLink className="w-3 h-3 text-[#2F4D7A] dark:text-[#A8C0E0]" />
+                                <span>Attachment {idx + 1}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-
-                {ci.client_notes && (
-                  <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-200 italic mb-3">
-                    {ci.client_notes}
-                  </div>
-                )}
-
-                {ci.attachment_urls && ci.attachment_urls.length > 0 && (
-                  <div>
-                    <div className="eyebrow mb-2 flex items-center gap-1.5">
-                      <Paperclip className="w-3 h-3" />
-                      <span>Attached Artifacts ({ci.attachment_urls.length})</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {ci.attachment_urls.map((url, idx) => (
-                        <a
-                          key={idx}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] hover:bg-black/10 text-xs font-medium text-[#37352F] dark:text-[#C4C4C2] border border-[#E7E7E4] dark:border-[#303030]"
-                        >
-                          <ExternalLink className="w-3 h-3 text-[#2F4D7A] dark:text-[#A8C0E0]" />
-                          <span>Attachment {idx + 1}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
+            {filteredInteractions.length === 0 && (
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] text-center py-8">
+                No feedback matches your search.
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -1555,8 +1757,10 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Startup Finances & Burn Ledger</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Track capital in, expenses, net cash, and runway trajectory</p>
+              <h2 className="text-lg font-semibold text-[#191919] dark:text-white">Finances</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Live running balance, capital in, burn and runway
+              </p>
             </div>
             <button
               type="button"
@@ -1568,7 +1772,33 @@ export const StartupDetail: React.FC = () => {
             </button>
           </div>
 
-          <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] overflow-x-auto">
+          <div className="glass-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div>
+              <div className="eyebrow">Current balance</div>
+              <div className="metric text-3xl font-semibold text-[#0F1E36] dark:text-[#A8C0E0] mt-1">
+                ${netCash.toLocaleString()}
+              </div>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
+                Up to date from {startupFinances.length} transactions · {runwayMonths} months runway
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-xs">
+              <div>
+                <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Capital in</div>
+                <div className="metric font-semibold text-[#047857] dark:text-[#34D399] mt-0.5">
+                  ${totalIn.toLocaleString()}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Total burn</div>
+                <div className="metric font-semibold text-[#B91C1C] dark:text-[#FCA5A5] mt-0.5">
+                  ${totalBurn.toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass-panel p-5 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider text-[10px]">
@@ -1704,7 +1934,13 @@ export const StartupDetail: React.FC = () => {
       )}
 
       {/* Modals */}
-      <NewTaskModal projectId={startup.id} isOpen={isTaskModalOpen} onClose={() => setIsTaskModalOpen(false)} />
+      <NewTaskModal
+        projectId={startup.id}
+        isOpen={isTaskModalOpen}
+        onClose={() => setIsTaskModalOpen(false)}
+        visibility={taskScope}
+        columnId={activeColumnId}
+      />
       <EditTaskModal task={editingTask} isOpen={isEditTaskModalOpen} onClose={() => setIsEditTaskModalOpen(false)} />
       <NewBlockerModal projectId={startup.id} isOpen={isBlockerModalOpen} onClose={() => setIsBlockerModalOpen(false)} />
       <NewMilestoneModal projectId={startup.id} isOpen={isMilestoneModalOpen} onClose={() => setIsMilestoneModalOpen(false)} />

@@ -18,10 +18,18 @@ interface NewTaskModalProps {
   projectId: string;
   isOpen: boolean;
   onClose: () => void;
+  visibility?: 'team' | 'personal';
+  columnId?: string;
 }
 
-export const NewTaskModal: React.FC<NewTaskModalProps> = ({ projectId, isOpen, onClose }) => {
-  const { addTask, profiles, milestones } = useApp();
+export const NewTaskModal: React.FC<NewTaskModalProps> = ({
+  projectId,
+  isOpen,
+  onClose,
+  visibility = 'team',
+  columnId,
+}) => {
+  const { addTask, profiles, milestones, currentUser } = useApp();
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
   const [priority, setPriority] = useState<PriorityLevel>('medium');
@@ -71,11 +79,13 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ projectId, isOpen, o
       due_date: dueDate,
       completed: false,
       priority,
-      assigned_to: assignedTo || undefined,
+      assigned_to: visibility === 'personal' ? currentUser.id : assignedTo || undefined,
       tagged_member_ids: taggedMembers.length > 0 ? taggedMembers : undefined,
       milestone_id: milestoneId || undefined,
       milestone_condition_id: milestoneConditionId || undefined,
       attachments: attachments.length > 0 ? attachments : undefined,
+      visibility,
+      column_id: columnId,
     });
 
     setTitle('');

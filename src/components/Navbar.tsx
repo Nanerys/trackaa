@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { TrackaaLogo } from './TrackaaLogo';
 import {
   Plus,
+  Bell,
   Sun,
   Moon,
   ChevronDown,
@@ -20,6 +21,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const {
     startups,
+    tasks,
     currentStartupId,
     setCurrentStartupId,
     currentStartup,
@@ -40,6 +42,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const totalUnread = profiles.reduce((sum, p) => sum + (p.unread_count || 0), 0);
+  const assignedTasks = tasks.filter(
+    t =>
+      !t.completed &&
+      (t.assigned_to === currentUser.id ||
+        (t.visibility === 'personal' && t.project_id === currentStartupId))
+  ).length;
+  const hasNotifications = totalUnread > 0 || assignedTasks > 0;
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -200,6 +209,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
 
         {/* Right: Actions, Theme, & User Profile */}
         <div className="flex items-center gap-2">
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => navigate('/comms')}
+              aria-label="Notifications"
+              title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s)`}
+              className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
+            >
+              <Bell className={`w-4 h-4 ${hasNotifications ? 'text-[#047857] dark:text-[#34D399]' : ''}`} />
+              {hasNotifications && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#B91C1C] ring-2 ring-white dark:ring-[#191919]" />
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={toggleTheme}

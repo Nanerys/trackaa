@@ -2,8 +2,10 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
   Startup,
   Task,
+  TaskColumn,
   Blocker,
   RoadmapMilestone,
+  RoadmapItem,
   CustomerInteraction,
   StartupAsset,
   StartupFinance,
@@ -46,6 +48,8 @@ interface AppContextType {
   channels: ChatChannel[];
   messages: ChatMessage[];
   statusReports: StatusReport[];
+  roadmapItems: RoadmapItem[];
+  taskColumns: TaskColumn[];
   
   // Active selection
   currentStartupId: string;
@@ -85,6 +89,10 @@ interface AppContextType {
   updateTask: (id: string, updates: Partial<Task>) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
+  moveTask: (id: string, columnId: string) => void;
+  addTaskColumn: (name: string) => void;
+  renameTaskColumn: (id: string, name: string) => void;
+  deleteTaskColumn: (id: string) => void;
 
   // Blocker Actions
   addBlocker: (blocker: Omit<Blocker, 'id' | 'created_at'>) => void;
@@ -98,6 +106,13 @@ interface AppContextType {
   toggleMilestoneCondition: (milestoneId: string, conditionId: string) => void;
   addMilestoneCondition: (milestoneId: string, text: string) => void;
   deleteMilestone: (id: string) => void;
+
+  // Gantt roadmap items
+  addRoadmapItem: (
+    data: Omit<RoadmapItem, 'id' | 'created_at'>,
+    milestones: Array<{ title: string; start_date: string; end_date: string }>
+  ) => string;
+  deleteRoadmapItem: (id: string) => void;
 
   // Status Bulletin Reports (Post-it notes)
   addStatusReport: (content: string, color?: StatusReport['color'], startupId?: string) => void;
@@ -170,6 +185,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [statusReports, setStatusReports] = useState<StatusReport[]>(() => {
     const saved = localStorage.getItem('trackaa_status_reports_v3');
     return saved ? JSON.parse(saved) : initialStatusReports;
+  });
+
+  const [roadmapItems, setRoadmapItems] = useState<RoadmapItem[]>(() => {
+    const saved = localStorage.getItem('trackaa_roadmap_items_v3');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  const [taskColumns, setTaskColumns] = useState<TaskColumn[]>(() => {
+    const saved = localStorage.getItem('trackaa_task_columns_v3');
+    return saved
+      ? JSON.parse(saved)
+      : [
+          { id: 'now', name: 'Now', order: 0 },
+          { id: 'next', name: 'Next', order: 1 },
+          { id: 'later', name: 'Later', order: 2 },
+        ];
   });
 
   const [interactions, setInteractions] = useState<CustomerInteraction[]>(() => {
@@ -278,6 +309,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('trackaa_status_reports_v3', JSON.stringify(statusReports));
   }, [statusReports]);
+
+  useEffect(() => {
+    localStorage.setItem('trackaa_roadmap_items_v3', JSON.stringify(roadmapItems));
+  }, [roadmapItems]);
+
+  useEffect(() => {
+    localStorage.setItem('trackaa_task_columns_v3', JSON.stringify(taskColumns));
+  }, [taskColumns]);
 
   useEffect(() => {
     localStorage.setItem('trackaa_profiles_v3', JSON.stringify(profiles));
@@ -426,6 +465,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTasks(prev => prev.filter(t => t.id !== id));
   };
 
+  const moveTask = (id: string, columnId: string) => {
+    setTasks(prev => prev.map(t => (t.id === id ? { ...t, column_id: columnId } : t)));
+  };
+
+  const addTaskColumn = (name: string) => {
+    if (!name.trim()) return;
+    setTaskColumns(prev => [
+      ...prev,
+      { id: `column-${Date.now()}`, name: name.trim(), order: prev.length },
+    ]);
+  };
+
+  const renameTaskColumn = (id: string, name: string) => {
+    if (!name.trim()) return;
+    setTaskColumns(prev => prev.map(c => (c.id === id ? { ...c, name: name.trim() } : c)));
+  };
+
+  const deleteTaskColumn = (id: string) => {
+    const fallback = taskColumns.find(c => c.id !== id);
+    setTaskColumns(prev => prev.filter(c => c.id !== id));
+    setTasks(prev =>
+      prev.map(t => (t.column_id === id && fallback ? { ...t, column_id: fallback.id } : t))
+    );
+  };
+
   // Blocker actions
   const addBlocker = (data: Omit<Blocker, 'id' | 'created_at'>) => {
     const newBlocker: Blocker = {
@@ -521,6 +585,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteMilestone = (id: string) => {
     setMilestones(prev => prev.filter(m => m.id !== id));
+  };
+
+  const addRoadmapItem = (
+    data: Omit<RoadmapItem, 'id' | 'created_at'>,
+    newMilestones: Array<{ title: string; start_date: string; end_date: string }>
+  ) => {
+    const id = `roadmap-${Date.now()}`;
+    setRoadmapItems(prev => [
+      ...prev,
+      { ...data, id, created_at: new Date().toISOString() },
+    ]);
+    if (newMilestones.length > 0) {
+      setMilestones(prev => [
+        ...prev,
+        ...newMilestones.map((m, index) => ({
+          id: `milestone-${Date.now()}-${index}`,
+          project_id: data.project_id,
+          title: m.title,
+          description: '',
+          start_date: m.start_date,
+          end_date: m.end_date,
+          status: 'planned' as const,
+          item_id: id,
+        })),
+      ]);
+    }
+    return id;
+  };
+
+  const deleteRoadmapItem = (id: string) => {
+    setRoadmapItems(prev => prev.filter(item => item.id !== id));
+    setMilestones(prev => prev.filter(m => m.item_id !== id));
   };
 
   // Status Bulletin Reports (Post-it notes)
@@ -736,6 +832,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         channels,
         messages,
         statusReports,
+        roadmapItems,
+        taskColumns,
         currentStartupId,
         setCurrentStartupId,
         currentStartup,
@@ -758,6 +856,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateTask,
         toggleTask,
         deleteTask,
+        moveTask,
+        addTaskColumn,
+        renameTaskColumn,
+        deleteTaskColumn,
         addBlocker,
         resolveBlocker,
         deleteBlocker,
@@ -767,6 +869,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleMilestoneCondition,
         addMilestoneCondition,
         deleteMilestone,
+        addRoadmapItem,
+        deleteRoadmapItem,
         addStatusReport,
         deleteStatusReport,
         addInteraction,

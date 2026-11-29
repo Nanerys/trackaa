@@ -104,7 +104,15 @@ export interface Task {
   attachments?: TaskAttachment[]; // Links and documents attached directly
   milestone_id?: string; // Attached milestone
   milestone_condition_id?: string; // Specific milestone condition fulfilled
+  column_id?: string; // Kanban column
+  visibility?: 'team' | 'personal'; // Personal to-dos vs shared team tasks
   created_at: string;
+}
+
+export interface TaskColumn {
+  id: string;
+  name: string;
+  order: number;
 }
 
 export interface Blocker {
@@ -134,6 +142,17 @@ export interface RoadmapMilestone {
   completed_date?: string; // Date milestone was achieved to show if beaten early or overdue
   status: 'planned' | 'in_progress' | 'achieved' | 'delayed';
   conditions?: MilestoneCondition[]; // Checklist of conditions needed to meet this milestone
+  item_id?: string; // Parent Gantt roadmap item
+}
+
+export interface RoadmapItem {
+  id: string;
+  project_id: string;
+  title: string;
+  color: string;
+  start_date: string;
+  end_date: string;
+  created_at: string;
 }
 
 export interface CustomerInteraction {

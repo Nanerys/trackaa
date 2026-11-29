@@ -16,6 +16,17 @@ export const NewFinanceModal: React.FC<NewFinanceModalProps> = ({ projectId, isO
   const [category, setCategory] = useState<FinanceCategory>('payroll');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState('USD');
+
+  const formatAmount = (value: string) => {
+    const [whole, decimal] = value.replace(/,/g, '').split('.');
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimal === undefined ? grouped : `${grouped}.${decimal}`;
+  };
+
+  const handleAmountChange = (value: string) => {
+    const cleaned = value.replace(/[^\d.]/g, '');
+    setAmount(formatAmount(cleaned));
+  };
   const [transactionDate, setTransactionDate] = useState(new Date().toISOString().split('T')[0]);
   const [description, setDescription] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
@@ -35,7 +46,7 @@ export const NewFinanceModal: React.FC<NewFinanceModalProps> = ({ projectId, isO
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsedAmount = parseFloat(amount);
+    const parsedAmount = parseFloat(amount.replace(/,/g, ''));
     if (isNaN(parsedAmount) || parsedAmount <= 0 || !description.trim()) return;
 
     addFinance({
@@ -120,12 +131,12 @@ export const NewFinanceModal: React.FC<NewFinanceModalProps> = ({ projectId, isO
               </label>
               <div className="relative">
                 <input
-                  type="number"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   required
-                  placeholder="e.g., 25000.00"
+                  placeholder="e.g., 1,000,000"
                   value={amount}
-                  onChange={e => setAmount(e.target.value)}
+                  onChange={e => handleAmountChange(e.target.value)}
                   className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30 font-mono"
                 />
                 <DollarSign className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
