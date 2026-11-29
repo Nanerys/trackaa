@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { StageBadge } from '../components/StageBadge';
 import { NewTaskModal } from '../components/NewTaskModal';
@@ -114,6 +113,7 @@ export const StartupDetail: React.FC = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatusReportModalOpen, setIsStatusReportModalOpen] = useState(false);
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
 
   // Milestone view options
   const [milestoneViewMode, setMilestoneViewMode] = useState<'visual' | 'list' | 'calendar'>('visual');
@@ -270,16 +270,10 @@ export const StartupDetail: React.FC = () => {
             )}
 
             <div>
-              {/* Three Header Tags with White Text: Dynamic Ladder + Interactive Stage + Priority */}
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#191919] dark:text-white tracking-[-0.03em]">
                   {startup.name}
                 </h1>
-                {/* 1. Dynamic Status Ladder with Gradient & White text */}
-                <StatusBadge startupId={startup.id} status={startup.status} size="md" />
-                {/* 2. Interactive Stage Dropdown from Idea to Series D+ with White text */}
-                <StageBadge startupId={startup.id} stage={startup.stage} size="md" />
-                {/* 3. Priority Badge with White text */}
                 <PriorityBadge priority={startup.priority} size="md" />
               </div>
 
@@ -306,56 +300,80 @@ export const StartupDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Quick Action Buttons & Startup Settings */}
+          {/* Right: add menu, settings, lifecycle stage */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsTaskModalOpen(true)}
-              className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold inset text-[#37352F] dark:text-[#D4D4D2] hover:border-[#047857]/40"
+            <div
+              className="relative"
+              onMouseEnter={() => setIsAddMenuOpen(true)}
+              onMouseLeave={() => setIsAddMenuOpen(false)}
             >
-              <CheckSquare className="w-3.5 h-3.5" />
-              <span>+ Task</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setIsAddMenuOpen(prev => !prev)}
+                aria-label="Add task, blocker, asset or transaction"
+                aria-expanded={isAddMenuOpen}
+                className="btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#047857] text-white hover:bg-[#065F46]"
+              >
+                <Plus className="w-4 h-4 stroke-[2.25]" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setIsBlockerModalOpen(true)}
-              className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5] border border-[#FECACA] dark:border-[#5A2A2A] hover:bg-[#FEE2E2] dark:hover:bg-[#472323]"
-            >
-              <AlertOctagon className="w-3.5 h-3.5" />
-              <span>+ Blocker</span>
-            </button>
+              {isAddMenuOpen && (
+                <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-56 glass-dropdown p-1.5 z-30 animate-slide-up">
+                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
+                    Add to this venture
+                  </div>
+                  {[
+                    {
+                      label: 'Task',
+                      icon: CheckSquare,
+                      action: () => setIsTaskModalOpen(true),
+                    },
+                    {
+                      label: 'Blocker',
+                      icon: AlertOctagon,
+                      action: () => setIsBlockerModalOpen(true),
+                    },
+                    {
+                      label: 'Asset',
+                      icon: FolderLock,
+                      action: () => setIsAssetModalOpen(true),
+                    },
+                    {
+                      label: 'Transaction',
+                      icon: DollarSign,
+                      action: () => setIsFinanceModalOpen(true),
+                    },
+                  ].map(({ label, icon: Icon, action }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => {
+                        setIsAddMenuOpen(false);
+                        action();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-medium text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#2A2A2A] transition-colors"
+                    >
+                      <Icon className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#B8B8B6]" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setIsAssetModalOpen(true)}
-              className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold navy-soft text-[#2F4D7A] dark:text-[#A8C0E0] border border-[#CBD6E6] dark:border-[#2B4368] hover:bg-[#DDE7F5] dark:hover:bg-[#22365A]"
-            >
-              <FolderLock className="w-3.5 h-3.5" />
-              <span>+ Asset</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsFinanceModalOpen(true)}
-              className="btn-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#047857] text-white hover:bg-[#065F46]"
-            >
-              <DollarSign className="w-3.5 h-3.5 stroke-[2.25]" />
-              <span>+ Transaction</span>
-            </button>
-
-            {/* Startup Settings button (with access delegation check) */}
             {canManageSettings && (
               <button
                 type="button"
                 onClick={() => setIsSettingsModalOpen(true)}
-                className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#E7E7E4] dark:hover:bg-[#333333] border border-[#E7E7E4] dark:border-[#303030]"
+                className="btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#E7E7E4] dark:hover:bg-[#333333] border border-[#E7E7E4] dark:border-[#303030]"
                 title="Startup Settings & Access Delegation"
+                aria-label="Startup settings"
               >
-                <Settings className="w-3.5 h-3.5" />
-                <span>Settings</span>
+                <Settings className="w-4 h-4" />
               </button>
             )}
+
+            <StageBadge startupId={startup.id} stage={startup.stage} size="md" alignRight />
           </div>
         </div>
 
@@ -419,11 +437,11 @@ export const StartupDetail: React.FC = () => {
           { id: 'overview', label: 'Overview', icon: BarChart3 },
           { id: 'tasks', label: `Tasks (${startupTasks.length})`, icon: CheckSquare },
           { id: 'blockers', label: `Blockers (${startupBlockers.length})`, icon: AlertOctagon },
-          { id: 'roadmap', label: `Roadmap (${startupMilestones.length})`, icon: Flag, restricted: !permissions.canViewRoadmap },
+          { id: 'roadmap', label: 'Roadmap', icon: Flag, restricted: !permissions.canViewRoadmap },
           { id: 'interactions', label: `Feedback (${startupInteractions.length})`, icon: MessageSquare, restricted: !permissions.canViewFeedback },
           { id: 'assets', label: `Asset Vault (${startupAssets.length})`, icon: FolderLock, restricted: !permissions.canViewVault },
-          { id: 'finances', label: 'Finance & Runway', icon: DollarSign, restricted: !permissions.canViewFinances },
-          { id: 'comms_team', label: `Comms & Team (${profiles.length})`, icon: MessageSquare },
+          { id: 'finances', label: 'Finance', icon: DollarSign, restricted: !permissions.canViewFinances },
+          { id: 'comms_team', label: 'Team', icon: MessageSquare },
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

@@ -19,6 +19,7 @@ interface StageBadgeProps {
   stage: StartupStage;
   size?: 'sm' | 'md';
   interactive?: boolean;
+  alignRight?: boolean;
 }
 
 const NAVY_BADGE = 'bg-[#EAF0F8] text-[#2F4D7A] border-[#CBD6E6] dark:bg-[#1B2B45] dark:text-[#A8C0E0] dark:border-[#2B4368]';
@@ -107,6 +108,7 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
   stage,
   size = 'sm',
   interactive = true,
+  alignRight = false,
 }) => {
   const { updateStartupStage } = useApp();
   const [isOpen, setIsOpen] = useState(false);
@@ -168,7 +170,7 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-64 glass-dropdown rounded-lg p-1.5 z-50 animate-slide-up max-h-72 overflow-y-auto">
+        <div className={`absolute ${alignRight ? 'left-0 lg:left-auto lg:right-0' : 'left-0'} mt-2 w-64 glass-dropdown rounded-lg p-1.5 z-50 animate-slide-up max-h-72 overflow-y-auto`}>
           <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6] border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
             Startup lifecycle stage
           </div>
