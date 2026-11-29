@@ -509,6 +509,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               resolved: true,
               resolution,
               resolved_at: new Date().toISOString(),
+              resolved_by: currentUser.id,
             }
           : b
       )

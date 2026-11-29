@@ -1192,7 +1192,7 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Impediment & Blocker Log</h2>
+              <h2 className="text-lg font-semibold text-[#191919] dark:text-white">Blockers</h2>
               <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Document roadblocks and capture permanent institutional resolution narratives</p>
             </div>
             <button
@@ -1205,11 +1205,11 @@ export const StartupDetail: React.FC = () => {
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="max-w-3xl space-y-3">
             {startupBlockers.map(b => (
               <div
                 key={b.id}
-                className={`rounded-2xl p-5 border transition-all ${
+                className={`rounded-xl p-4 border transition-all ${
                   b.resolved
                     ? 'bg-emerald-500/5 border-emerald-500/20'
                     : 'bg-rose-500/5 border-rose-500/20'
@@ -1232,6 +1232,37 @@ export const StartupDetail: React.FC = () => {
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white">
                           {b.severity}
                         </span>
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                        <span>
+                          Logged{' '}
+                          {new Date(b.created_at).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                        </span>
+                        {b.resolved && (
+                          <>
+                            <span>
+                              Resolved{' '}
+                              {b.resolved_at
+                                ? new Date(b.resolved_at).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                  })
+                                : '—'}
+                            </span>
+                            <span>
+                              By{' '}
+                              {b.resolved_by
+                                ? profiles.find(p => p.id === b.resolved_by)?.full_name || b.resolved_by
+                                : 'Unrecorded'}
+                            </span>
+                          </>
+                        )}
                       </div>
 
                       {b.resolved && b.resolution && (
@@ -2145,7 +2176,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
   const taggedMembers = profiles.filter(p => task.tagged_member_ids?.includes(p.id));
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030] shadow-sm hover:border-[#047857]/40 hover:shadow-md transition-all gap-2.5">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-[#F1F1EF] dark:bg-[#2A2A2A] border border-[#E7E7E4] dark:border-[#3A3A3A] shadow-sm hover:border-[#047857]/40 hover:shadow-md transition-all gap-2.5">
       <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
         <button
           type="button"
