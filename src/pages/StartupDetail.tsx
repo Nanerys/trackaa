@@ -1011,7 +1011,31 @@ export const StartupDetail: React.FC = () => {
             {sortedColumns.map(col => {
               const colTasks = visibleTasks.filter(t => columnForTask(t) === col.id);
               return (
-                <div key={col.id} className="inset p-3 w-72 flex-shrink-0">
+                <div
+                  key={col.id}
+                  onDragOver={e => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    setDragOverColumnId(col.id);
+                  }}
+                  onDragLeave={e => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                      setDragOverColumnId(null);
+                    }
+                  }}
+                  onDrop={e => {
+                    e.preventDefault();
+                    const taskId = e.dataTransfer.getData('text/plain') || draggedTaskId;
+                    if (taskId) moveTask(taskId, col.id);
+                    setDraggedTaskId(null);
+                    setDragOverColumnId(null);
+                  }}
+                  className={`w-72 flex-shrink-0 rounded-xl p-3 -m-3 min-h-[140px] transition-colors ${
+                    dragOverColumnId === col.id
+                      ? 'bg-[#EAF4F0] dark:bg-[#123B31] ring-2 ring-[#047857]/40'
+                      : ''
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2 mb-3">
                     {renamingColumnId === col.id ? (
                       <input
@@ -1058,30 +1082,7 @@ export const StartupDetail: React.FC = () => {
                     )}
                   </div>
 
-                  <div
-                    onDragOver={e => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      setDragOverColumnId(col.id);
-                    }}
-                    onDragLeave={e => {
-                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                        setDragOverColumnId(null);
-                      }
-                    }}
-                    onDrop={e => {
-                      e.preventDefault();
-                      const taskId = e.dataTransfer.getData('text/plain') || draggedTaskId;
-                      if (taskId) moveTask(taskId, col.id);
-                      setDraggedTaskId(null);
-                      setDragOverColumnId(null);
-                    }}
-                    className={`space-y-2 min-h-[72px] rounded-lg p-1 -m-1 transition-colors ${
-                      dragOverColumnId === col.id
-                        ? 'ring-2 ring-[#047857]/40 bg-[#EAF4F0] dark:bg-[#123B31]'
-                        : ''
-                    }`}
-                  >
+                  <div className="space-y-2">
                     {colTasks.map(t => (
                       <div
                         key={t.id}
@@ -1100,9 +1101,8 @@ export const StartupDetail: React.FC = () => {
                           draggedTaskId === t.id ? 'opacity-50' : ''
                         }`}
                       >
-                        <div className="flex items-center gap-1 px-1.5 pt-1 text-[#9B9B99]">
+                        <div className="flex items-center justify-end px-1.5 pt-0.5 text-[#9B9B99]">
                           <GripVertical className="w-3 h-3" />
-                          <span className="text-[9px] uppercase tracking-wider">Drag</span>
                         </div>
                         <TaskRow
                           task={t}
@@ -2126,7 +2126,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
   const taggedMembers = profiles.filter(p => task.tagged_member_ids?.includes(p.id));
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] hover:border-[#047857]/40 transition-all gap-2.5">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030] shadow-sm hover:border-[#047857]/40 hover:shadow-md transition-all gap-2.5">
       <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
         <button
           type="button"
