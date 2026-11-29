@@ -110,8 +110,14 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
               <CheckSquare className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Create Founder Task</h2>
-              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Tag collaborators, attach links/docs, and link to milestones</p>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">
+                {visibility === 'personal' ? 'Create Personal To-do' : 'Create Founder Task'}
+              </h2>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                {visibility === 'personal'
+                  ? 'Your private to-do — attach links/docs and link to milestones'
+                  : 'Tag collaborators, attach links/docs, and link to milestones'}
+              </p>
             </div>
           </div>
           <button
@@ -171,6 +177,8 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
             </div>
           </div>
 
+          {visibility === 'team' && (
+          <>
           <div>
             <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Primary Assignee
@@ -221,6 +229,8 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
               })}
             </div>
           </div>
+          </>
+          )}
 
           {/* Link to Roadmap Milestone */}
           <div className="p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-2.5">

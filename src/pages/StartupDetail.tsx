@@ -49,6 +49,7 @@ import {
   ChevronUp,
   ChevronRight,
   Pencil,
+  GripVertical,
   X,
   LayoutGrid,
   List as ListIcon,
@@ -133,6 +134,8 @@ export const StartupDetail: React.FC = () => {
   const [newColumnName, setNewColumnName] = useState('');
   const [renamingColumnId, setRenamingColumnId] = useState<string | null>(null);
   const [columnNameDraft, setColumnNameDraft] = useState('');
+  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+  const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
 
   // Feedback manager
   const [expandedInteractionId, setExpandedInteractionId] = useState<string | null>(null);
@@ -1055,21 +1058,52 @@ export const StartupDetail: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="space-y-2 min-h-[72px]">
+                  <div
+                    onDragOver={e => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      setDragOverColumnId(col.id);
+                    }}
+                    onDragLeave={e => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        setDragOverColumnId(null);
+                      }
+                    }}
+                    onDrop={e => {
+                      e.preventDefault();
+                      const taskId = e.dataTransfer.getData('text/plain') || draggedTaskId;
+                      if (taskId) moveTask(taskId, col.id);
+                      setDraggedTaskId(null);
+                      setDragOverColumnId(null);
+                    }}
+                    className={`space-y-2 min-h-[72px] rounded-lg p-1 -m-1 transition-colors ${
+                      dragOverColumnId === col.id
+                        ? 'ring-2 ring-[#047857]/40 bg-[#EAF4F0] dark:bg-[#123B31]'
+                        : ''
+                    }`}
+                  >
                     {colTasks.map(t => (
-                      <div key={t.id} className="space-y-1">
-                        <select
-                          value={col.id}
-                          onChange={e => moveTask(t.id, e.target.value)}
-                          aria-label={`Move ${t.title} to column`}
-                          className="w-full text-[10px] rounded-md border border-[#E7E7E4] dark:border-[#303030] bg-white dark:bg-[#202020] text-[#5F5E5B] dark:text-[#B8B8B6] px-1.5 py-1"
-                        >
-                          {sortedColumns.map(c => (
-                            <option key={c.id} value={c.id}>
-                              → {c.name}
-                            </option>
-                          ))}
-                        </select>
+                      <div
+                        key={t.id}
+                        draggable
+                        onDragStart={e => {
+                          setDraggedTaskId(t.id);
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.dataTransfer.setData('text/plain', t.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedTaskId(null);
+                          setDragOverColumnId(null);
+                        }}
+                        title="Drag to move this task"
+                        className={`cursor-grab active:cursor-grab select-none ${
+                          draggedTaskId === t.id ? 'opacity-50' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-1 px-1.5 pt-1 text-[#9B9B99]">
+                          <GripVertical className="w-3 h-3" />
+                          <span className="text-[9px] uppercase tracking-wider">Drag</span>
+                        </div>
                         <TaskRow
                           task={t}
                           onToggle={toggleTask}
@@ -1081,7 +1115,7 @@ export const StartupDetail: React.FC = () => {
                       </div>
                     ))}
                     {colTasks.length === 0 && (
-                      <p className="text-[11px] text-[#7A7976] text-center py-4">Nothing here yet</p>
+                      <p className="text-[11px] text-[#7A7976] text-center py-4">Drop tasks here</p>
                     )}
                   </div>
 
