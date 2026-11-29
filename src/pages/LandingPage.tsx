@@ -52,6 +52,11 @@ export const LandingPage: React.FC = () => {
     'seed', 'series A', 'demo', 'ship it', 'feedback', 'insights', 'decisions', 'weekly',
     'sync', 'dashboard', 'ledger', 'milestones', 'kanban', 'calendar', 'stories', 'proof',
     'trust', 'hiring', 'culture', 'scaling', 'vision', 'goals', 'metrics', 'wins', 'lessons', 'next',
+    'sprint', 'network', 'angel', 'venture', 'stable', 'iterate', 'validate', 'discover', 'listen',
+    'retain', 'convert', 'margin', 'profit', 'cash', 'budget', 'forecast', 'invoice', 'receipt',
+    'audit', 'compliance', 'onboard', 'delegate', 'access', 'roles', 'security', 'privacy', 'docs',
+    'wiki', 'search', 'filter', 'archive', 'draft', 'publish', 'release', 'beta', 'waitlist',
+    'press', 'community', 'partners', 'support', 'quality', 'speed', 'balance', 'rhythm', 'pace',
   ].map((word, i) => ({
     word,
     x: (i * 29 + 7) % 96 + 2,
@@ -716,7 +721,7 @@ export const LandingPage: React.FC = () => {
 
       {/* Oversized faded wordmark */}
       <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden px-2">
-        <span className="block text-center text-[24vw] leading-[0.78] font-black tracking-[-0.085em] text-[#191919]/[0.035] dark:text-white/[0.04]">
+        <span className="block text-center text-[clamp(40px,12vw,160px)] leading-[0.85] font-black tracking-[-0.06em] text-[#191919]/[0.045] dark:text-white/[0.05]">
           TRACKAA
         </span>
       </div>
@@ -726,7 +731,7 @@ export const LandingPage: React.FC = () => {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
           <div className="flex items-center gap-3">
             <TrackaaLogo size="sm" />
-            <span>© 2026 Trackaa Technologies Inc.</span>
+            <span>© 2026 Mahesi Digital</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-6">
             <button
