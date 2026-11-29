@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { StatusBadge } from '../components/StatusBadge';
 import { StageBadge } from '../components/StageBadge';
 import { NewStartupModal } from '../components/NewStartupModal';
-import { Plus, Search, AlertOctagon, Flame, ArrowUpRight } from 'lucide-react';
+import { Plus, Search, Filter, Check, AlertOctagon, Flame, ArrowUpRight } from 'lucide-react';
 
 export const Dashboard: React.FC = () => {
   const {
@@ -18,6 +17,7 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [stageFilter, setStageFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isNewStartupOpen, setIsNewStartupOpen] = useState(false);
 
   const filteredStartups = startups.filter(s => {
@@ -37,14 +37,9 @@ export const Dashboard: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 animate-fade-in">
       {/* Page title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
-            My startups
-          </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#5F5E5B] dark:text-[#B8B8B6]">
-            {startups.length} ventures
-          </span>
-        </div>
+        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
+          My startups
+        </h1>
 
         <button
           type="button"
@@ -56,33 +51,58 @@ export const Dashboard: React.FC = () => {
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-6">
-        <div className="segmented flex items-center gap-0.5 overflow-x-auto">
-          {[
-            { id: 'all', label: 'All Stages' },
-            { id: 'idea', label: 'Idea' },
-            { id: 'validation', label: 'Validation' },
-            { id: 'building', label: 'Building MVP' },
-            { id: 'beta', label: 'Beta' },
-            { id: 'series_a', label: 'Series A' },
-          ].map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setStageFilter(tab.id)}
-              className={`segment px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                stageFilter === tab.id
-                  ? 'segment-active'
-                  : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/5'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+      {/* Search + stage filter */}
+      <div className="flex items-center justify-end gap-2 mb-6">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen(prev => !prev)}
+            aria-label="Filter by stage"
+            aria-expanded={isFilterOpen}
+            className={`btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg border transition-colors ${
+              stageFilter !== 'all'
+                ? 'bg-[#0F1E36] text-white border-[#0F1E36] dark:bg-[#A8C0E0] dark:text-[#0F1E36] dark:border-[#A8C0E0]'
+                : 'glass-pill text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
+            }`}
+          >
+            <Filter className="w-4 h-4" />
+          </button>
+
+          {isFilterOpen && (
+            <div className="absolute right-0 mt-2 w-48 glass-dropdown p-1.5 z-30 animate-slide-up">
+              <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
+                Filter by stage
+              </div>
+              {[
+                { id: 'all', label: 'All stages' },
+                { id: 'idea', label: 'Idea' },
+                { id: 'validation', label: 'Validation' },
+                { id: 'building', label: 'Building MVP' },
+                { id: 'beta', label: 'Beta' },
+                { id: 'series_a', label: 'Series A' },
+              ].map(option => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => {
+                    setStageFilter(option.id);
+                    setIsFilterOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-left text-xs transition-colors ${
+                    stageFilter === option.id
+                      ? 'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#0F1E36] dark:text-[#A8C0E0] font-semibold'
+                      : 'text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
+                  }`}
+                >
+                  <span>{option.label}</span>
+                  {stageFilter === option.id && <Check className="w-3.5 h-3.5" />}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="relative min-w-[220px]">
+        <div className="relative w-full sm:w-64">
           <Search className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -126,14 +146,11 @@ export const Dashboard: React.FC = () => {
                         <span className="truncate">{startup.name}</span>
                         <ArrowUpRight className="w-3.5 h-3.5 text-[#047857] opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                       </h3>
-                      <div className="mt-1.5">
-                        <StageBadge startupId={startup.id} stage={startup.stage} size="sm" />
-                      </div>
                     </div>
                   </div>
 
                   <div onClick={e => e.stopPropagation()} className="flex-shrink-0">
-                    <StatusBadge startupId={startup.id} status={startup.status} size="sm" />
+                    <StageBadge startupId={startup.id} stage={startup.stage} size="sm" alignRight />
                   </div>
                 </div>
 

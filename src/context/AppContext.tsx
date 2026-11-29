@@ -54,11 +54,13 @@ interface AppContextType {
 
   // Theme & Auth
   theme: 'dark' | 'light';
+  themeMode: 'system' | 'dark' | 'light';
   toggleTheme: () => void;
   isAuthenticated: boolean;
   currentUser: Profile;
   login: (email: string, name?: string) => void;
   logout: () => void;
+  updateProfile: (updates: Partial<Profile>) => void;
   resetAdminPassword: (newPass: string) => void;
 
   // Startup Actions
@@ -209,12 +211,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return localStorage.getItem('trackaa_auth') === 'true';
   });
 
-  const [currentUser, setCurrentUser] = useState<Profile>(initialProfiles[0]);
+  const [currentUser, setCurrentUser] = useState<Profile>(() => {
+    const saved = localStorage.getItem('trackaa_current_user_v3');
+    return saved ? JSON.parse(saved) : initialProfiles[0];
+  });
 
-  // Theme State
+  // Theme follows the operating system until the user overrides it with the header toggle
+  const prefersDark = () =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  const [themeMode, setThemeMode] = useState<'system' | 'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('trackaa_theme_mode');
+    return saved === 'dark' || saved === 'light' ? saved : 'system';
+  });
+
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    const saved = localStorage.getItem('trackaa_theme');
-    return (saved as 'dark' | 'light') || 'light';
+    const savedMode = localStorage.getItem('trackaa_theme_mode');
+    if (savedMode === 'dark' || savedMode === 'light') return savedMode;
+    return prefersDark() ? 'dark' : 'light';
   });
 
   useEffect(() => {
@@ -228,6 +242,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     localStorage.setItem('trackaa_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('trackaa_theme_mode', themeMode);
+    if (themeMode !== 'system') return;
+
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => setTheme(mq.matches ? 'dark' : 'light');
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [themeMode]);
+
+  useEffect(() => {
+    localStorage.setItem('trackaa_current_user_v3', JSON.stringify(currentUser));
+  }, [currentUser]);
 
   // Sync to local storage
   useEffect(() => {
@@ -263,7 +292,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [messages]);
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setThemeMode(next);
+    setTheme(next);
+  };
+
+  const updateProfile = (updates: Partial<Profile>) => {
+    setCurrentUser(prev => ({ ...prev, ...updates }));
+    setProfiles(prev =>
+      prev.map(p => (p.id === currentUser.id ? { ...p, ...updates } : p))
+    );
   };
 
   const login = (email: string, name?: string) => {
@@ -702,11 +740,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCurrentStartupId,
         currentStartup,
         theme,
+        themeMode,
         toggleTheme,
         isAuthenticated,
         currentUser,
         login,
         logout,
+        updateProfile,
         resetAdminPassword,
         addStartup,
         updateStartup,

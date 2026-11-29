@@ -215,9 +215,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                 <button
                   type="button"
                   onClick={onOpenNewStartup}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors"
+                  className="btn-press hidden sm:inline-flex h-9 items-center justify-center gap-2 px-3.5 ml-1 shrink-0 whitespace-nowrap rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46]"
                 >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <Plus className="w-4 h-4 stroke-[2.25]" />
                   <span>New startup</span>
                 </button>
               )}

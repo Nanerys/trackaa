@@ -19,6 +19,7 @@ import {
   UserPlus,
   Briefcase,
   ChevronDown,
+  PanelLeft,
 } from 'lucide-react';
 
 export const Comms: React.FC = () => {
@@ -74,6 +75,7 @@ export const Comms: React.FC = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [searchMember, setSearchMember] = useState('');
   const [isDmListOpen, setIsDmListOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -228,7 +230,7 @@ export const Comms: React.FC = () => {
       {/* Workspace */}
       <div className="mt-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 min-h-0">
         {/* Sidebar */}
-        <div className="md:col-span-4 lg:col-span-4 glass-panel p-3.5 flex flex-col justify-between overflow-hidden">
+        <div className={`${isSidebarOpen ? 'md:col-span-4 lg:col-span-4' : 'hidden'} glass-panel p-3.5 flex flex-col justify-between overflow-hidden`}>
           <div className="flex-1 overflow-y-auto space-y-5 pr-1">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -383,9 +385,19 @@ export const Comms: React.FC = () => {
         </div>
 
         {/* Chat area */}
-        <div className="md:col-span-8 lg:col-span-8 glass-panel flex flex-col justify-between overflow-hidden">
+        <div className={`${isSidebarOpen ? 'md:col-span-8 lg:col-span-8' : 'md:col-span-12'} glass-panel flex flex-col justify-between overflow-hidden`}>
           <div className="py-2.5 px-3 border-b border-[#E7E7E4] dark:border-[#303030] flex items-center inset rounded-none border-x-0 border-t-0">
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(prev => !prev)}
+                aria-label={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                aria-expanded={isSidebarOpen}
+                title={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                className="btn-press w-8 h-8 flex items-center justify-center rounded-lg text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-white/70 dark:hover:bg-white/10 shrink-0"
+              >
+                <PanelLeft className="w-4 h-4" />
+              </button>
               {activeDmUser ? (
                 <>
                   <div className="relative">

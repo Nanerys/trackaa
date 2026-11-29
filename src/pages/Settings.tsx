@@ -1,12 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { TrackaaLogo } from '../components/TrackaaLogo';
 import {
-  Sun,
-  Moon,
   RotateCcw,
   Shield,
-  Palette,
   Database,
   Check,
   User,
@@ -16,17 +12,24 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
+  Camera,
 } from 'lucide-react';
 
 export const Settings: React.FC = () => {
-  const { theme, toggleTheme, resetAllData, currentUser, resetAdminPassword } = useApp();
+  const { resetAllData, currentUser, updateProfile, resetAdminPassword } = useApp();
 
-  // Password reset state
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
+
+  const [emailDraft, setEmailDraft] = useState(currentUser.email || '');
+  const [emailMessage, setEmailMessage] = useState('');
+  const [googleConnected, setGoogleConnected] = useState(
+    () => localStorage.getItem('trackaa_google_connected') === 'true'
+  );
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const handleResetPassword = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,22 +40,52 @@ export const Settings: React.FC = () => {
       setPasswordError('Please enter a new password.');
       return;
     }
-
     if (newPassword.length < 6) {
       setPasswordError('Password must be at least 6 characters.');
       return;
     }
-
     if (newPassword !== confirmPassword) {
       setPasswordError('Passwords do not match.');
       return;
     }
 
     resetAdminPassword(newPassword);
-    setPasswordSuccess('Admin password updated successfully.');
+    setPasswordSuccess('Password updated successfully.');
     setNewPassword('');
     setConfirmPassword('');
     setTimeout(() => setPasswordSuccess(''), 4000);
+  };
+
+  const handleEmailSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailMessage('');
+    const value = emailDraft.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setEmailMessage('Enter a valid email address.');
+      return;
+    }
+    updateProfile({ email: value });
+    setEmailMessage('Email updated successfully.');
+    setTimeout(() => setEmailMessage(''), 4000);
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateProfile({ avatar_url: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleGoogleConnect = () => {
+    const next = !googleConnected;
+    setGoogleConnected(next);
+    localStorage.setItem('trackaa_google_connected', String(next));
   };
 
   const handleReset = () => {
@@ -65,248 +98,238 @@ export const Settings: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-semibold text-[#191919] dark:text-white tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#191919] dark:text-white tracking-[-0.03em]">
           System Settings & Preferences
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-[#5F5E5B] dark:text-[#B8B8B6]">
-          Manage your administrator profile, security credentials, branding, and theme engine
+          Manage your administrator profile, sign-in methods and workspace data
         </p>
       </div>
 
       <div className="space-y-6">
-        {/* Section 1: Admin Profile & Credentials */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E7E7E4] dark:border-[#303030]">
+        {/* Profile & account */}
+        <div className="glass-panel p-6 sm:p-7">
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-8 h-8 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Admin Profile & Security</h2>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Profile & Account</h2>
               <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
-                Primary administrator account details and password management
+                Your photo, email address and connected sign-in methods
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-            {/* Account Details */}
-            <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Identity */}
+            <div className="inset p-4 space-y-4">
               <div className="flex items-center gap-3">
-                <img
-                  src={
-                    currentUser.avatar_url ||
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80'
-                  }
-                  alt={currentUser.full_name}
-                  className="w-12 h-12 rounded-2xl object-cover ring-2 ring-[#047857]/30"
-                />
-                <div>
-                  <div className="text-sm font-bold text-[#191919] dark:text-white">
+                <div className="relative flex-shrink-0">
+                  <img
+                    src={
+                      currentUser.avatar_url ||
+                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80'
+                    }
+                    alt={currentUser.full_name}
+                    className="w-14 h-14 rounded-xl object-cover ring-2 ring-[#047857]/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    title="Change profile picture"
+                    aria-label="Change profile picture"
+                    className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#047857] text-white flex items-center justify-center border-2 border-white dark:border-[#262626] hover:bg-[#065F46]"
+                  >
+                    <Camera className="w-3 h-3" />
+                  </button>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAvatarChange}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-[#191919] dark:text-white truncate">
                     {currentUser.full_name}
                   </div>
-                  <div className="text-xs text-[#047857] dark:text-[#34D399] font-semibold">
-                    {currentUser.role}
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#047857] text-white">
+                      Admin
+                    </span>
+                    <span className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">admin</span>
                   </div>
-                  <span className="inline-block mt-0.5 px-2 py-0.2 rounded-full text-[9px] font-bold bg-[#047857] text-white">
-                    Superadmin
-                  </span>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E7E7E4] dark:border-[#303030] space-y-1.5 text-xs">
-                <div className="flex items-center justify-between text-[#5F5E5B] dark:text-[#B8B8B6]">
-                  <span className="flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99]" />
-                    <span>Admin Email:</span>
-                  </span>
-                  <span className="font-mono font-semibold text-[#191919] dark:text-white">
-                    {currentUser.email || 'Trylonofficial@gmail.com'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[#5F5E5B] dark:text-[#B8B8B6]">
-                  <span className="flex items-center gap-1.5">
-                    <Shield className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99]" />
-                    <span>Role Access:</span>
-                  </span>
-                  <span className="text-[#191919] dark:text-[#D4D4D2] font-medium">
-                    Unrestricted OS Control
-                  </span>
-                </div>
+              <div className="flex items-center justify-between pt-3 border-t border-[#E7E7E4] dark:border-[#303030] text-xs">
+                <span className="flex items-center gap-1.5 text-[#5F5E5B] dark:text-[#B8B8B6]">
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Role access</span>
+                </span>
+                <span className="font-medium text-[#0F1E36] dark:text-[#A8C0E0]">admin</span>
               </div>
             </div>
 
-            {/* Password Reset Card */}
-            <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-2 text-xs font-bold text-[#191919] dark:text-white">
-                  <KeyRound className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
-                  <span>Password Reset</span>
+            {/* Email + Google */}
+            <div className="inset p-4 space-y-4">
+              <form onSubmit={handleEmailSave}>
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                  Email address
+                </label>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Mail className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      value={emailDraft}
+                      onChange={e => setEmailDraft(e.target.value)}
+                      placeholder="you@company.com"
+                      className="field w-full pl-8 pr-3 py-2 text-xs"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="btn-press px-3 py-2 rounded-lg bg-[#0F1E36] dark:bg-[#A8C0E0] text-white dark:text-[#0F1E36] text-xs font-semibold hover:bg-[#182B4A] dark:hover:bg-white whitespace-nowrap"
+                  >
+                    Save
+                  </button>
                 </div>
-                <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mb-3">
-                  Update your founder password to keep your startup operations secure
-                </p>
+                {emailMessage && (
+                  <p className="mt-1.5 text-[11px] font-medium text-[#047857] dark:text-[#34D399] flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {emailMessage}
+                  </p>
+                )}
+              </form>
 
-                <form onSubmit={handleResetPassword} className="space-y-2.5">
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="New password (min 6 chars)"
-                      value={newPassword}
-                      onChange={e => setNewPassword(e.target.value)}
-                      className="w-full pl-8 pr-8 py-1.5 rounded-xl text-xs bg-white dark:bg-[#262626] border border-[#D6D5D1] dark:border-[#3D3D3D] text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
-                    />
-                    <Lock className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-2.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#37352F] dark:hover:text-white"
-                    >
-                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="Confirm new password"
-                      value={confirmPassword}
-                      onChange={e => setConfirmPassword(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white dark:bg-[#262626] border border-[#D6D5D1] dark:border-[#3D3D3D] text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
-                    />
-                    <Lock className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
-                  </div>
-
-                  {passwordError && (
-                    <p className="text-[10px] text-rose-500 font-semibold">{passwordError}</p>
-                  )}
-
-                  {passwordSuccess && (
-                    <div className="flex items-center gap-1.5 text-[10px] text-emerald-500 font-semibold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{passwordSuccess}</span>
+              <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2]">
+                      Google account
                     </div>
-                  )}
-
-                  <div className="pt-1 flex justify-end">
-                    <button
-                      type="submit"
-                      className="px-3 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
-                    >
-                      Update Password
-                    </button>
+                    <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-0.5 truncate">
+                      {googleConnected ? `Linked to ${emailDraft || currentUser.email}` : 'Connect Google for one-click sign in'}
+                    </p>
                   </div>
-                </form>
+                  <button
+                    type="button"
+                    onClick={handleGoogleConnect}
+                    className={`btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
+                      googleConnected
+                        ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] border border-[#C9E5DA] dark:border-[#1D5A49]'
+                        : 'bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] border border-[#E7E7E4] dark:border-[#303030] hover:bg-[#E7E7E4] dark:hover:bg-[#333333]'
+                    }`}
+                  >
+                    {googleConnected ? <Check className="w-3.5 h-3.5" /> : null}
+                    <span>{googleConnected ? 'Connected' : 'Connect'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Section 2: Appearance & Theme */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E7E7E4] dark:border-[#303030]">
+        {/* Password */}
+        <div className="glass-panel p-6 sm:p-7">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] flex items-center justify-center">
-              <Palette className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0] flex items-center justify-center">
+              <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Theme</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Choose between clean paper light or calm charcoal dark</p>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Password</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Update your administrator password
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button
-              type="button"
-              onClick={() => theme === 'light' && toggleTheme()}
-              className={`p-4 rounded-xl border text-left flex items-center justify-between transition-colors ${
-                theme === 'dark'
-                  ? 'border-[#047857] bg-[#F7F7F5] dark:bg-[#2A2A2A]'
-                  : 'border-[#E7E7E4] dark:border-[#303030] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#191919] text-slate-100 flex items-center justify-center border border-white/10">
-                  <Moon className="w-4 h-4 text-[#6EE7B7]" />
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-[#191919] dark:text-white">Charcoal dark</div>
-                  <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Calm #191919 + emerald accents</div>
-                </div>
-              </div>
-              {theme === 'dark' && <Check className="w-4 h-4 text-[#047857] dark:text-[#6EE7B7]" />}
-            </button>
+          <form onSubmit={handleResetPassword} className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="New password (min 6 chars)"
+                value={newPassword}
+                onChange={e => setNewPassword(e.target.value)}
+                className="field w-full pl-8 pr-8 py-2 text-xs"
+              />
+              <Lock className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-1/2 -translate-y-1/2" />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
+                aria-label="Toggle password visibility"
+              >
+                {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => theme === 'dark' && toggleTheme()}
-              className={`p-4 rounded-xl border text-left flex items-center justify-between transition-colors ${
-                theme === 'light'
-                  ? 'border-[#047857] bg-[#F7F7F5] dark:bg-[#2A2A2A]'
-                  : 'border-[#E7E7E4] dark:border-[#303030] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white text-[#191919] dark:text-white flex items-center justify-center border border-[#E9E9E7]">
-                  <Sun className="w-4 h-4 text-amber-500" />
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-[#191919] dark:text-white">Paper light</div>
-                  <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Clean #FFFFFF + emerald accents</div>
-                </div>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Confirm new password"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                className="field w-full pl-8 pr-3 py-2 text-xs"
+              />
+              <Lock className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-1/2 -translate-y-1/2" />
+            </div>
+
+            <div className="sm:col-span-2 flex items-center justify-between gap-3">
+              <div>
+                {passwordError && (
+                  <p className="text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5]">{passwordError}</p>
+                )}
+                {passwordSuccess && (
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#047857] dark:text-[#34D399]">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{passwordSuccess}</span>
+                  </div>
+                )}
               </div>
-              {theme === 'light' && <Check className="w-4 h-4 text-[#047857] dark:text-[#6EE7B7]" />}
-            </button>
-          </div>
+              <button
+                type="submit"
+                className="btn-press px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46] whitespace-nowrap"
+              >
+                Update password
+              </button>
+            </div>
+          </form>
         </div>
 
-        {/* Section 3: Brand Identity Verification */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E7E7E4] dark:border-[#303030]">
+        {/* Data */}
+        <div className="glass-panel p-6 sm:p-7">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
-              <Shield className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Trackaa Official Brand Mark</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Official vector assets in active light and dark modes</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col items-center justify-center">
-              <span className="text-[10px] font-semibold text-[#191919] uppercase tracking-wider mb-2">Light Mode Logo</span>
-              <img src="/trackaa-logo-light.png" alt="Trackaa Light" className="h-8 object-contain" />
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#191919] border border-white/10 flex flex-col items-center justify-center">
-              <span className="text-[10px] font-semibold text-white/90 uppercase tracking-wider mb-2">Dark Mode Logo</span>
-              <img src="/trackaa-logo-dark.png" alt="Trackaa Dark" className="h-8 object-contain" />
-            </div>
-          </div>
-        </div>
-
-        {/* Section 4: Data Storage */}
-        <div className="rounded-3xl glass-panel p-6 sm:p-7 border border-[#E7E7E4] dark:border-[#303030]">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5] flex items-center justify-center">
               <Database className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-[#191919] dark:text-white">Data Storage & Reset</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Local persistent founder storage & cache management</p>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Local persistent founder storage & cache management
+              </p>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2">
             <div>
-              <div className="text-xs font-semibold text-[#191919] dark:text-white">Restore Initial Demo Dataset</div>
-              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Reset tasks, blockers, and financial ledger to clean state</p>
+              <div className="text-xs font-semibold text-[#191919] dark:text-white">
+                Restore initial demo dataset
+              </div>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Reset tasks, blockers and the financial ledger to a clean state
+              </p>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition-colors"
+              className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#3A1D1D] hover:bg-[#FEE2E2] dark:hover:bg-[#472323] whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Data</span>
+              <span>Reset data</span>
             </button>
           </div>
         </div>
