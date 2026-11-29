@@ -33,6 +33,29 @@ export const LandingPage: React.FC = () => {
     { id: 3, text: 'Ship beta build & review 5 customer clips', done: false, tag: 'Product' },
   ]);
 
+  // Faint background words that pop when tapped
+  const [poppedWords, setPoppedWords] = useState<Record<number, boolean>>({});
+  const floatingWords = [
+    'trackaa', 'momentum', 'growth', 'ship', 'runway', 'blockers', 'customers', 'investors',
+    'roadmap', 'finance', 'clarity', 'focus', 'velocity', 'founders', 'product', 'decks',
+    'SAFE', 'burn', 'team', 'launch', 'iterate', 'traction', 'calm', 'vault', 'tasks',
+    'notes', 'pitch', 'equity', 'hustle', 'build',
+  ].map((word, i) => ({
+    word,
+    x: (i * 29 + 7) % 92 + 2,
+    y: (i * 17 + 11) % 88 + 4,
+    size: 9 + (i % 5) * 2,
+    delay: (i % 7) * -2.3,
+    duration: 11 + (i % 6) * 2.5,
+  }));
+
+  const popWord = (index: number) => {
+    setPoppedWords(prev => ({ ...prev, [index]: true }));
+    window.setTimeout(() => {
+      setPoppedWords(prev => ({ ...prev, [index]: false }));
+    }, 700);
+  };
+
   // Interactive pricing slider state
   const [teamSize, setTeamSize] = useState<number>(1);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
@@ -59,7 +82,36 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#191919] text-[#191919] dark:text-[#EDEDEC] transition-colors duration-200">
+    <div className="relative min-h-screen bg-white dark:bg-[#191919] text-[#191919] dark:text-[#EDEDEC] transition-colors duration-200">
+      {/* Faint drifting founder words — hidden on small screens for a clean mobile view */}
+      <div className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden sm:block">
+        {floatingWords.map((w, i) => (
+          <button
+            key={`${w.word}-${i}`}
+            type="button"
+            onClick={() => popWord(i)}
+            aria-hidden="true"
+            tabIndex={-1}
+            className={`float-word pointer-events-auto whitespace-nowrap font-semibold uppercase tracking-widest text-[#0F1E36]/[0.055] hover:text-[#047857]/30 dark:text-[#A8C0E0]/[0.07] ${
+              poppedWords[i] ? 'word-pop' : ''
+            }`}
+            style={{
+              left: `${w.x}%`,
+              top: `${w.y}%`,
+              fontSize: `${w.size}px`,
+              animationDelay: `${w.delay}s`,
+              animationDuration: `${w.duration}s`,
+            }}
+          >
+            {w.word}
+            {poppedWords[i] && (
+              <span className="absolute -right-3 -top-3 text-sm">💥</span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div className="relative z-10">
       {/* Quiet top navigation */}
       <nav className="sticky top-0 z-40 bg-white/90 dark:bg-[#191919]/90 backdrop-blur border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
@@ -119,27 +171,20 @@ export const LandingPage: React.FC = () => {
       {/* Hero */}
       <section className="relative px-5 sm:px-8 pt-20 sm:pt-28 pb-16 text-center">
         <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#047857]" />
-            Trackaa OS 2.0
-            <span className="text-[#D4D4D2] dark:text-[#3A3A3A]">·</span>
-            The calm operating system for founders
-          </div>
-
           <h1 className="text-5xl sm:text-7xl lg:text-[84px] font-bold tracking-[-0.045em] leading-[1.03] text-[#191919] dark:text-white">
             Build your first startup
             <br />
-            <span className="inline-flex items-center gap-3 mt-2">
-              <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#047857] flex-shrink-0" />
-              <span className="px-4 sm:px-6 py-1 rounded-full bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]">
+            <span className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-2">
+              <span className="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-[#047857] flex-shrink-0" />
+              <span className="px-3 py-1 sm:px-6 rounded-full bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] text-[0.78em] sm:text-base">
                 without the chaos.
               </span>
             </span>
           </h1>
 
           <p className="mt-7 text-base sm:text-lg text-[#5F5E5B] dark:text-[#B8B8B6] max-w-2xl mx-auto leading-relaxed">
-            Capture tasks, blockers, runway, customer notes, and investor assets in one calm
-            workspace — so you can stop juggling tabs and get back to building.
+            Capture tasks, blockers, roadmap, finances, customer notes, and files in one workspace
+            so you can stop juggling tabs and get back to building.
           </p>
 
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -163,7 +208,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
             <ShieldCheck className="w-4 h-4 text-[#047857]" />
-            <span>No credit card required · Instant founder sandbox · Ready in seconds</span>
+            <span>No credit card required · Ready in seconds</span>
           </div>
         </div>
 
@@ -183,7 +228,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsTourOpen(true)}
-                className="text-xs font-medium text-[#047857] dark:text-[#6EE7B7] hover:underline inline-flex items-center gap-1"
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#047857] dark:text-[#6EE7B7] hover:underline"
               >
                 Open walkthrough
                 <ArrowRight className="w-3 h-3" />
@@ -292,7 +337,7 @@ export const LandingPage: React.FC = () => {
           <p className="text-xs uppercase tracking-widest text-[#5F5E5B] dark:text-[#B8B8B6] mb-5">
             Built for founders from
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-4 text-sm font-semibold text-[#5F5E5B] dark:text-[#B8B8B6]">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-9 gap-y-4 text-sm font-semibold text-[#5F5E5B] dark:text-[#B8B8B6]">
             <span>Y Combinator</span>
             <span>Techstars</span>
             <span>Antler</span>
@@ -307,10 +352,7 @@ export const LandingPage: React.FC = () => {
       <section id="how-it-works" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
         <div className="max-w-5xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7]">
-              Clarity over clutter
-            </span>
-            <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
               What building your startup feels like with Trackaa
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#5F5E5B] dark:text-[#B8B8B6]">
@@ -374,10 +416,7 @@ export const LandingPage: React.FC = () => {
       <section className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7]">
-              The complete OS stack
-            </span>
-            <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
               Built for velocity, not enterprise meetings
             </h2>
           </div>
@@ -428,10 +467,7 @@ export const LandingPage: React.FC = () => {
       <section id="pricing" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
         <div className="max-w-4xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7]">
-              Honest pricing
-            </span>
-            <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
               Pricing scaled for early-stage founders
             </h2>
             <p className="mt-3 text-sm text-[#5F5E5B] dark:text-[#B8B8B6]">
@@ -439,11 +475,11 @@ export const LandingPage: React.FC = () => {
               slider to see your exact rate.
             </p>
 
-            <div className="mt-6 inline-flex p-1 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-xs">
+            <div className="mt-6 inline-flex w-full max-w-sm justify-center p-1 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-xs">
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`px-4 py-1.5 rounded-md font-medium transition-colors ${
+                className={`px-3 py-1.5 sm:px-4 rounded-md font-medium transition-colors ${
                   billingCycle === 'monthly'
                     ? 'bg-white dark:bg-[#3A3A3A] text-[#191919] dark:text-white shadow-sm'
                     : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
@@ -454,7 +490,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setBillingCycle('yearly')}
-                className={`px-4 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 sm:px-4 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
                   billingCycle === 'yearly'
                     ? 'bg-white dark:bg-[#3A3A3A] text-[#191919] dark:text-white shadow-sm'
                     : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
@@ -546,10 +582,7 @@ export const LandingPage: React.FC = () => {
       {/* Vision */}
       <section id="vision" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
         <div className="max-w-2xl mx-auto text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7]">
-            Our promise to founders
-          </span>
-          <p className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight text-[#191919] dark:text-white leading-tight">
+          <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#191919] dark:text-white leading-tight">
             You don't need another enterprise tool with 200 knobs. You need momentum.
           </p>
           <p className="mt-4 text-sm sm:text-base text-[#5F5E5B] dark:text-[#B8B8B6] leading-relaxed">
@@ -560,30 +593,82 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Testimonial */}
-      <section className="pb-20 px-5 sm:px-8">
-        <div className="max-w-3xl mx-auto p-7 sm:p-10 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-[#F7F7F5] dark:bg-[#1C1C1C]">
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7]">
-            Founder story
-          </span>
-          <blockquote className="mt-4 text-lg sm:text-xl font-medium text-[#191919] dark:text-white leading-relaxed">
-            "Trackaa eliminated the four hours I used to waste every Monday reconciling Slack
-            updates and Notion tables. My co-founder and I can see our cash runway, active
-            blockers, and customer feedback in 30 seconds."
-          </blockquote>
-          <div className="mt-6 flex items-center gap-3">
-            <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80"
-              alt="Triumph Ugoji"
-              className="w-9 h-9 rounded-full object-cover"
-            />
-            <div>
-              <div className="text-sm font-semibold text-[#191919] dark:text-white">Triumph Ugoji</div>
-              <div className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Managing Founder, Trackaa</div>
-            </div>
+      {/* Founder stories */}
+      <section className="pb-12 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-center mb-8">
+            Founder stories
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              {
+                quote:
+                  'Trackaa eliminated the four hours I used to waste every Monday reconciling Slack updates and Notion tables. My co-founder and I can see our cash runway, active blockers, and customer feedback in 30 seconds.',
+                name: 'Triumph Ugoji',
+                role: 'Managing Founder, Trackaa',
+                avatar: 'photo-1534528741775-53994a69daeb',
+              },
+              {
+                quote:
+                  'We stopped hunting for the latest deck in Slack. Our runway, blockers, and customer clips finally live in one place, and our weekly sync dropped from an hour to fifteen minutes.',
+                name: 'Mirabel Kalu',
+                role: 'Product Lead, Solava CleanTech',
+                avatar: 'photo-1531123897727-8f129e1688ce',
+              },
+              {
+                quote:
+                  'The kanban board and milestone gates made our pre-seed quarter feel manageable for the first time. I can see what matters today without opening five different tools.',
+                name: 'Amara Vance',
+                role: 'Head of Product, Kake APIs',
+                avatar: 'photo-1500648767791-00dcc994a43e',
+              },
+              {
+                quote:
+                  'The feedback manager turned thirty scattered interviews into a searchable library. We shipped the feature customers actually asked for instead of the one we guessed.',
+                name: 'Marcus Chen',
+                role: 'Tech Lead, Momentum Labs',
+                avatar: 'photo-1507003211169-0a1dd7228f2d',
+              },
+              {
+                quote:
+                  'Logging a blocker takes seconds and the audit trail means we always know who unblocked what. Our investors love how quickly we can show real progress.',
+                name: 'Sofia Reyes',
+                role: 'Co-founder, Northstar Health',
+                avatar: 'photo-1544005313-94ddf0286df2',
+              },
+            ].map(story => (
+              <div
+                key={story.name}
+                className="p-6 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-[#F7F7F5] dark:bg-[#1C1C1C]"
+              >
+                <p className="text-sm text-[#191919] dark:text-[#EDEDEC] leading-relaxed">
+                  “{story.quote}”
+                </p>
+                <div className="mt-5 flex items-center gap-3">
+                  <img
+                    src={`https://images.unsplash.com/${story.avatar}?auto=format&fit=crop&w=96&q=80`}
+                    alt={story.name}
+                    className="w-9 h-9 rounded-full object-cover"
+                  />
+                  <div>
+                    <div className="text-sm font-semibold text-[#191919] dark:text-white">
+                      {story.name}
+                    </div>
+                    <div className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">{story.role}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* Oversized faded wordmark */}
+      <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden px-2">
+        <span className="block text-center text-[24vw] leading-[0.78] font-black tracking-[-0.085em] text-[#191919]/[0.035] dark:text-white/[0.04]">
+          TRACKAA
+        </span>
+      </div>
 
       {/* Footer */}
       <footer className="border-t border-[#E9E9E7] dark:border-[#2F2F2F] py-10 px-5 sm:px-8">
@@ -592,7 +677,7 @@ export const LandingPage: React.FC = () => {
             <TrackaaLogo size="sm" />
             <span>© 2026 Trackaa Technologies Inc.</span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-6">
             <button
               type="button"
               onClick={() => setIsTourOpen(true)}
@@ -618,6 +703,7 @@ export const LandingPage: React.FC = () => {
       </footer>
 
       <InteractiveTourModal isOpen={isTourOpen} onClose={() => setIsTourOpen(false)} />
+      </div>
     </div>
   );
 };
