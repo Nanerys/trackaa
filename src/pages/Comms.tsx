@@ -18,6 +18,7 @@ import {
   Sparkles,
   UserPlus,
   Briefcase,
+  ChevronDown,
 } from 'lucide-react';
 
 export const Comms: React.FC = () => {
@@ -72,6 +73,7 @@ export const Comms: React.FC = () => {
   const [newSubgroupDesc, setNewSubgroupDesc] = useState('');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [searchMember, setSearchMember] = useState('');
+  const [isDmListOpen, setIsDmListOpen] = useState(true);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -168,7 +170,7 @@ export const Comms: React.FC = () => {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
-              Comms Hub
+              Comms
             </h1>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg navy-soft border border-[#CBD6E6] dark:border-[#2B4368]">
               <Briefcase className="w-3.5 h-3.5 text-[#2F4D7A] dark:text-[#A8C0E0]" />
@@ -240,8 +242,7 @@ export const Comms: React.FC = () => {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="eyebrow">{activeStartup?.name} town hall</span>
+              <div className="flex items-center justify-end mb-2">
                 <button
                   type="button"
                   onClick={() => setIsNewSubgroupOpen(true)}
@@ -273,27 +274,37 @@ export const Comms: React.FC = () => {
                       ) : (
                         <Hash className={`w-4 h-4 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#5F5E5B] dark:text-[#9B9B99]'}`} />
                       )}
-                      <span className="flex-1 truncate">{chan.name}</span>
-                      {chan.is_common_room && (
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${isActive ? 'bg-white/15 text-white dark:bg-[#0F1E36]/10 dark:text-[#0F1E36]' : 'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0]'}`}>
-                          Town Hall
-                        </span>
-                      )}
+                      <span className="flex-1 truncate">
+                        {chan.is_common_room ? 'Common Room' : chan.name}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
+            <div className="inset overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setIsDmListOpen(prev => !prev)}
+                aria-expanded={isDmListOpen}
+                className="w-full flex items-center justify-between px-3 py-2 hover:bg-white/60 dark:hover:bg-white/5 transition-colors"
+              >
                 <span className="eyebrow">Direct messages</span>
-                <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
-                  {profiles.filter(p => p.active_status === 'online').length} online
+                <span className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                    {profiles.filter(p => p.active_status === 'online').length} online
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#B8B8B6] transition-transform duration-200 ${
+                      isDmListOpen ? '' : '-rotate-90'
+                    }`}
+                  />
                 </span>
-              </div>
+              </button>
 
-              <div className="space-y-0.5">
+              {isDmListOpen && (
+              <div className="space-y-0.5 px-1 pb-1">
                 {filteredProfiles.map(member => {
                   const isActive = activeDmUserId === member.id;
                   const unreadCount = member.unread_count || 0;
@@ -343,6 +354,7 @@ export const Comms: React.FC = () => {
                   );
                 })}
               </div>
+              )}
             </div>
           </div>
 
@@ -372,8 +384,8 @@ export const Comms: React.FC = () => {
 
         {/* Chat area */}
         <div className="md:col-span-8 lg:col-span-8 glass-panel flex flex-col justify-between overflow-hidden">
-          <div className="p-4 border-b border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between inset rounded-none border-x-0 border-t-0">
-            <div className="flex items-center gap-3">
+          <div className="py-2.5 px-3 border-b border-[#E7E7E4] dark:border-[#303030] flex items-center inset rounded-none border-x-0 border-t-0">
+            <div className="flex items-center gap-2.5">
               {activeDmUser ? (
                 <>
                   <div className="relative">
@@ -383,12 +395,12 @@ export const Comms: React.FC = () => {
                         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80'
                       }
                       alt={activeDmUser.full_name}
-                      className="w-9 h-9 rounded-lg object-cover ring-1 ring-[#E7E7E4] dark:ring-white/10"
+                      className="w-8 h-8 rounded-lg object-cover ring-1 ring-[#E7E7E4] dark:ring-white/10"
                     />
                     <div className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#202020] ${presenceDot(activeDmUser.active_status)}`} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-[#191919] dark:text-white flex items-center gap-2">
+                    <h2 className="text-[13px] font-semibold text-[#191919] dark:text-white flex items-center gap-2">
                       <span>{activeDmUser.full_name}</span>
                       <span className="text-[10px] font-normal text-[#5F5E5B] dark:text-[#9B9B99]">({activeDmUser.email})</span>
                     </h2>
@@ -399,7 +411,7 @@ export const Comms: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <div className="w-9 h-9 rounded-lg navy-soft flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg navy-soft flex items-center justify-center">
                     {activeChannel?.is_common_room ? (
                       <Users className="w-4 h-4 text-[#2F4D7A] dark:text-[#A8C0E0]" />
                     ) : (
@@ -407,28 +419,15 @@ export const Comms: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
-                        {activeChannel?.name || 'Common Room'}
-                      </h2>
-                      {activeChannel?.is_common_room && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#047857] text-white">
-                          Town Hall
-                        </span>
-                      )}
-                    </div>
+                    <h2 className="text-[13px] font-semibold text-[#191919] dark:text-white">
+                      {activeChannel?.is_common_room ? 'Common Room' : activeChannel?.name || 'Common Room'}
+                    </h2>
                     <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                       {activeChannel?.description || 'All startup members have automated access.'}
                     </p>
                   </div>
                 </>
               )}
-            </div>
-
-            <div className="text-right">
-              <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] block">
-                {activeStartup?.name} OS Scope
-              </span>
             </div>
           </div>
 
