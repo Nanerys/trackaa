@@ -13,7 +13,7 @@ import { NewFinanceModal } from '../components/NewFinanceModal';
 import { InviteMemberModal } from '../components/InviteMemberModal';
 import { StartupSettingsModal } from '../components/StartupSettingsModal';
 import { AddStatusReportModal } from '../components/AddStatusReportModal';
-import { AssetCategory, Task, RoadmapMilestone, StatusReport } from '../types';
+import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StatusReport } from '../types';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -140,7 +140,8 @@ export const StartupDetail: React.FC = () => {
   const [feedbackFilter, setFeedbackFilter] = useState('all');
   const [isFeedbackFilterOpen, setIsFeedbackFilterOpen] = useState(false);
 
-  // Gantt roadmap
+  // Roadmap
+  const [roadmapView, setRoadmapView] = useState<'calendar' | 'list'>('calendar');
   const [selectedRoadmapItemId, setSelectedRoadmapItemId] = useState<string | null>(null);
   const [isRoadmapItemModalOpen, setIsRoadmapItemModalOpen] = useState(false);
   const [newItemTitle, setNewItemTitle] = useState('');
@@ -232,12 +233,42 @@ export const StartupDetail: React.FC = () => {
   const selectedRoadmapItem =
     startupRoadmapItems.find(i => i.id === selectedRoadmapItemId) || startupRoadmapItems[0];
   const selectedItemMilestones = milestones.filter(m => m.item_id === selectedRoadmapItem?.id);
-  const ganttStart = Date.now() - 14 * 86400000;
-  const ganttSpan = 56 * 86400000;
-  const ganttPct = (date: string) =>
-    Math.max(0, Math.min(100, ((new Date(date).getTime() - ganttStart) / ganttSpan) * 100));
-  const ganttWidth = (start: string, end: string) =>
-    Math.max(3, ganttPct(end) - ganttPct(start));
+  // Calendar timeline derives its range from the actual items
+  const sortedRoadmapItems = [...startupRoadmapItems].sort((a, b) =>
+    a.start_date.localeCompare(b.start_date)
+  );
+  const earliest = sortedRoadmapItems.length
+    ? Math.min(...sortedRoadmapItems.map(i => new Date(i.start_date).getTime()))
+    : Date.now() - 14 * 86400000;
+  const latest = sortedRoadmapItems.length
+    ? Math.max(...sortedRoadmapItems.map(i => new Date(i.end_date).getTime()))
+    : Date.now() + 45 * 86400000;
+  const timelineStart = earliest - 7 * 86400000;
+  const timelineEnd = latest + 7 * 86400000;
+  const dayWidth = 28;
+  const timelineWidth = Math.max(
+    760,
+    (Math.ceil((timelineEnd - timelineStart) / 86400000) + 1) * dayWidth
+  );
+  const dayOffset = (date: string) =>
+    Math.max(0, ((new Date(date).getTime() - timelineStart) / 86400000) * dayWidth);
+  const barWidth = (start: string, end: string) =>
+    Math.max(dayWidth, ((new Date(end).getTime() - new Date(start).getTime()) / 86400000 + 1) * dayWidth);
+  const monthSegments: Array<{ label: string; left: number; width: number }> = [];
+  const monthCursor = new Date(timelineStart);
+  monthCursor.setDate(1);
+  while (monthCursor.getTime() <= timelineEnd) {
+    const next = new Date(monthCursor);
+    next.setMonth(next.getMonth() + 1);
+    const segStart = Math.max(monthCursor.getTime(), timelineStart);
+    const segEnd = Math.min(next.getTime(), timelineEnd);
+    monthSegments.push({
+      label: monthCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      left: ((segStart - timelineStart) / 86400000) * dayWidth,
+      width: ((segEnd - segStart) / 86400000) * dayWidth,
+    });
+    monthCursor.setTime(next.getTime());
+  }
 
   // Next Milestone for Overview
   const nextMilestone =
@@ -309,6 +340,71 @@ export const StartupDetail: React.FC = () => {
   const handleNavigateToComms = () => {
     setCurrentStartupId(startup.id);
     navigate('/comms');
+  };
+
+  const renderMilestonePanel = (item: RoadmapItem) => {
+    const itemMilestones = milestones.filter(m => m.item_id === item.id);
+    return (
+      <div className="inset p-3 space-y-2 mt-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#191919] dark:text-white">
+            Milestones · {item.title}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              deleteRoadmapItem(item.id);
+              setSelectedRoadmapItemId(null);
+            }}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5] hover:underline"
+          >
+            <Trash2 className="w-3 h-3" />
+            Delete item
+          </button>
+        </div>
+
+        {itemMilestones.length === 0 && (
+          <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+            No milestones yet — add one below.
+          </p>
+        )}
+
+        {itemMilestones.map(m => (
+          <div
+            key={m.id}
+            className="flex items-center justify-between gap-3 text-xs px-2 py-1.5 rounded-md bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030]"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                  m.status === 'achieved' ? 'bg-[#047857]' : 'bg-[#0F1E36] dark:bg-[#A8C0E0]'
+                }`}
+              />
+              <span className="truncate text-[#37352F] dark:text-[#D4D4D2]">{m.title}</span>
+            </span>
+            <span className="text-[10px] text-[#7A7976] whitespace-nowrap">{m.end_date}</span>
+            <button
+              type="button"
+              onClick={() =>
+                updateMilestoneStatus(m.id, m.status === 'achieved' ? 'planned' : 'achieved')
+              }
+              className="text-[10px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
+            >
+              {m.status === 'achieved' ? 'Reopen' : 'Complete'}
+            </button>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          onClick={() => setIsMilestoneModalOpen(true)}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
+        >
+          <Plus className="w-3 h-3" />
+          Add milestone
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -1155,7 +1251,7 @@ export const StartupDetail: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 4: Gantt roadmap */}
+      {/* Tab 4: Roadmap & Milestones */}
       {activeTab === 'roadmap' && (
         <div className="space-y-5 animate-fade-in">
           {!permissions.canViewRoadmap ? (
@@ -1174,173 +1270,192 @@ export const StartupDetail: React.FC = () => {
                     Roadmap & Milestones
                   </h2>
                   <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
-                    Colour-coded workstreams on a timeline — click an item to manage its milestones
+                    Colour-coded items on a calendar timeline — click an item to manage its milestones
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsRoadmapItemModalOpen(true)}
-                  className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
-                  <span>Add roadmap item</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <div className="segmented flex items-center gap-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setRoadmapView('calendar')}
+                      className={`segment flex items-center gap-1.5 px-3 py-1.5 font-semibold ${
+                        roadmapView === 'calendar'
+                          ? 'segment-active'
+                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
+                      }`}
+                    >
+                      <CalendarDays className="w-3.5 h-3.5" />
+                      Calendar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRoadmapView('list')}
+                      className={`segment flex items-center gap-1.5 px-3 py-1.5 font-semibold ${
+                        roadmapView === 'list'
+                          ? 'segment-active'
+                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
+                      }`}
+                    >
+                      <ListIcon className="w-3.5 h-3.5" />
+                      List
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsRoadmapItemModalOpen(true)}
+                    className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
+                  >
+                    <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
+                    <span>Add roadmap item</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="glass-panel p-4 sm:p-5 overflow-x-auto">
-                <div className="min-w-[760px]">
-                  <div className="grid grid-cols-[190px_1fr] gap-3 items-center pb-3">
-                    <span className="eyebrow">Workstream</span>
-                    <div className="grid grid-cols-8 text-center">
-                      {Array.from({ length: 8 }).map((_, i) => (
-                        <span key={i} className="text-[10px] font-medium text-[#7A7976]">
-                          {i === 0 ? 'Today' : `Week ${i + 1}`}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {startupRoadmapItems.map(item => {
-                    const itemMilestones = milestones.filter(m => m.item_id === item.id);
-                    const isSelected = selectedRoadmapItem?.id === item.id;
-                    return (
-                      <div key={item.id} className="border-t border-[#E7E7E4] dark:border-[#303030]">
-                        <div className="grid grid-cols-[190px_1fr] gap-3 items-center py-3">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedRoadmapItemId(item.id)}
-                            className="text-left min-w-0"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span
-                                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                                style={{ background: item.color }}
-                              />
-                              <span className="text-xs font-semibold text-[#191919] dark:text-white truncate">
-                                {item.title}
+              {sortedRoadmapItems.length === 0 ? (
+                <div className="glass-panel p-12 text-center">
+                  <p className="text-sm font-medium text-[#37352F] dark:text-[#D4D4D2]">
+                    Your roadmap is empty
+                  </p>
+                  <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
+                    Add a colour-coded item and its milestones to begin.
+                  </p>
+                </div>
+              ) : roadmapView === 'calendar' ? (
+                <div className="glass-panel overflow-hidden">
+                  <div className="max-h-[560px] overflow-auto">
+                    <div style={{ width: timelineWidth + 192 }}>
+                      {/* Month ruler */}
+                      <div className="flex sticky top-0 z-20 bg-white dark:bg-[#202020] border-b border-[#E7E7E4] dark:border-[#303030]">
+                        <div className="w-48 flex-shrink-0 sticky left-0 z-30 bg-white dark:bg-[#202020] border-r border-[#E7E7E4] dark:border-[#303030] px-3 py-2 eyebrow">
+                          Workstream
+                        </div>
+                        <div className="relative h-10" style={{ width: timelineWidth }}>
+                          {monthSegments.map(segment => (
+                            <div
+                              key={segment.label}
+                              className="absolute top-0 h-10 border-l border-[#E7E7E4] dark:border-[#303030] px-2 flex items-center"
+                              style={{ left: segment.left, width: segment.width }}
+                            >
+                              <span className="text-[11px] font-semibold text-[#5F5E5B] dark:text-[#B8B8B6] truncate">
+                                {segment.label}
                               </span>
                             </div>
-                            <div className="text-[10px] text-[#7A7976] mt-0.5 pl-4.5">
-                              {itemMilestones.length} milestone{itemMilestones.length === 1 ? '' : 's'}
-                            </div>
-                          </button>
+                          ))}
+                        </div>
+                      </div>
 
-                          <button
-                            type="button"
-                            onClick={() => setSelectedRoadmapItemId(item.id)}
-                            className="relative h-7 rounded-lg bg-[#F1F1EF] dark:bg-[#262626] block text-left"
-                            title={`${item.title}: ${item.start_date} → ${item.end_date}`}
+                      {sortedRoadmapItems.map(item => {
+                        const itemMilestones = milestones.filter(m => m.item_id === item.id);
+                        const isSelected = selectedRoadmapItem?.id === item.id;
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex border-b border-[#E7E7E4] dark:border-[#303030] last:border-0"
                           >
-                            <div className="absolute inset-0 grid grid-cols-8">
-                              {Array.from({ length: 8 }).map((_, i) => (
-                                <div key={i} className="border-r border-[#E7E7E4] dark:border-[#303030] last:border-0" />
-                              ))}
-                            </div>
-                            <span
-                              className="absolute top-0 h-7 rounded-lg flex items-center px-2 text-[10px] font-semibold text-white shadow-sm"
+                            <button
+                              type="button"
+                              onClick={() => setSelectedRoadmapItemId(item.id)}
+                              className={`w-48 flex-shrink-0 sticky left-0 z-10 text-left px-3 py-3 border-r border-[#E7E7E4] dark:border-[#303030] ${
+                                isSelected
+                                  ? 'bg-[#F7F7F5] dark:bg-[#252525]'
+                                  : 'bg-white dark:bg-[#202020] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                  style={{ background: item.color }}
+                                />
+                                <span className="text-xs font-semibold text-[#191919] dark:text-white truncate">
+                                  {item.title}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-[#7A7976] mt-1 pl-4.5">
+                                {item.start_date} → {item.end_date}
+                              </div>
+                            </button>
+
+                            <div
+                              className="relative h-14"
                               style={{
-                                left: `${ganttPct(item.start_date)}%`,
-                                width: `${ganttWidth(item.start_date, item.end_date)}%`,
-                                background: item.color,
+                                width: timelineWidth,
+                                backgroundImage:
+                                  'repeating-linear-gradient(to right, transparent 0, transparent 27px, var(--border-subtle) 27px, var(--border-subtle) 28px)',
                               }}
                             >
-                              {item.title}
-                            </span>
-                            {itemMilestones.map(m => (
-                              <span
-                                key={m.id}
-                                title={m.title}
-                                className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white ring-1 ring-black/30"
-                                style={{ left: `${ganttPct(m.end_date)}%` }}
-                              />
-                            ))}
-                          </button>
-                        </div>
-
-                        {isSelected && (
-                          <div className="pb-3">
-                            <div className="inset p-3 space-y-2 ml-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-[#191919] dark:text-white">
-                                  Milestones · {item.title}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    deleteRoadmapItem(item.id);
-                                    setSelectedRoadmapItemId(null);
-                                  }}
-                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5] hover:underline"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                  Delete item
-                                </button>
-                              </div>
-
-                              {itemMilestones.length === 0 && (
-                                <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
-                                  No milestones yet — add one below.
-                                </p>
-                              )}
-
-                              {itemMilestones.map(m => (
-                                <div
-                                  key={m.id}
-                                  className="flex items-center justify-between gap-3 text-xs px-2 py-1.5 rounded-md bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030]"
-                                >
-                                  <span className="flex items-center gap-2 min-w-0">
-                                    <span
-                                      className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                                        m.status === 'achieved' ? 'bg-[#047857]' : 'bg-[#0F1E36] dark:bg-[#A8C0E0]'
-                                      }`}
-                                    />
-                                    <span className="truncate text-[#37352F] dark:text-[#D4D4D2]">{m.title}</span>
-                                  </span>
-                                  <span className="text-[10px] text-[#7A7976] whitespace-nowrap">
-                                    {m.end_date}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateMilestoneStatus(
-                                        m.id,
-                                        m.status === 'achieved' ? 'planned' : 'achieved'
-                                      )
-                                    }
-                                    className="text-[10px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
-                                  >
-                                    {m.status === 'achieved' ? 'Reopen' : 'Complete'}
-                                  </button>
-                                </div>
-                              ))}
-
                               <button
                                 type="button"
-                                onClick={() => setIsMilestoneModalOpen(true)}
-                                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
+                                onClick={() => setSelectedRoadmapItemId(item.id)}
+                                title={`${item.title}: ${item.start_date} → ${item.end_date}`}
+                                className="absolute top-3 h-8 rounded-lg flex items-center px-2.5 text-[11px] font-semibold text-white shadow-sm overflow-hidden whitespace-nowrap"
+                                style={{
+                                  left: dayOffset(item.start_date),
+                                  width: barWidth(item.start_date, item.end_date),
+                                  background: item.color,
+                                }}
                               >
-                                <Plus className="w-3 h-3" />
-                                Add milestone
+                                {item.title}
                               </button>
+                              {itemMilestones.map(m => (
+                                <span
+                                  key={m.id}
+                                  title={m.title}
+                                  className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white ring-1 ring-black/30"
+                                  style={{ left: dayOffset(m.end_date) }}
+                                />
+                              ))}
                             </div>
                           </div>
+                        );
+                      })}
+
+                      {selectedRoadmapItem && (
+                        <div className="px-4 py-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+                          {renderMilestonePanel(selectedRoadmapItem)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="glass-panel divide-y divide-[#E7E7E4] dark:divide-[#303030]">
+                  {sortedRoadmapItems.map(item => {
+                    const isSelected = selectedRoadmapItem?.id === item.id;
+                    const count = milestones.filter(m => m.item_id === item.id).length;
+                    return (
+                      <div key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedRoadmapItemId(item.id)}
+                          className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                        >
+                          <span
+                            className="w-3 h-3 rounded-full flex-shrink-0"
+                            style={{ background: item.color }}
+                          />
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-semibold text-[#191919] dark:text-white truncate">
+                              {item.title}
+                            </span>
+                            <span className="block text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-0.5">
+                              {item.start_date} → {item.end_date} · {count} milestone
+                              {count === 1 ? '' : 's'}
+                            </span>
+                          </span>
+                          <ChevronRight
+                            className={`w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] transition-transform ${
+                              isSelected ? 'rotate-90' : ''
+                            }`}
+                          />
+                        </button>
+                        {isSelected && (
+                          <div className="px-4 pb-3">{renderMilestonePanel(item)}</div>
                         )}
                       </div>
                     );
                   })}
-
-                  {startupRoadmapItems.length === 0 && (
-                    <div className="py-12 text-center">
-                      <p className="text-sm font-medium text-[#37352F] dark:text-[#D4D4D2]">
-                        Your roadmap is empty
-                      </p>
-                      <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
-                        Add a colour-coded item and its milestones to begin.
-                      </p>
-                    </div>
-                  )}
                 </div>
-              </div>
+              )}
             </>
           )}
         </div>
