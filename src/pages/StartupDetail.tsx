@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { PriorityBadge } from '../components/PriorityBadge';
@@ -126,6 +126,25 @@ export const StartupDetail: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatusReportModalOpen, setIsStatusReportModalOpen] = useState(false);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const addMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isAddMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (addMenuRef.current && !addMenuRef.current.contains(e.target as Node)) {
+        setIsAddMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsAddMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isAddMenuOpen]);
 
   // Tasks: team vs personal Kanban
   const [taskScope, setTaskScope] = useState<'team' | 'personal'>('team');
@@ -474,13 +493,13 @@ export const StartupDetail: React.FC = () => {
           {/* Right: add menu, settings, lifecycle stage */}
           <div className="flex flex-wrap items-center gap-2">
             <div
+              ref={addMenuRef}
               className="relative"
               onMouseEnter={() => setIsAddMenuOpen(true)}
-              onMouseLeave={() => setIsAddMenuOpen(false)}
             >
               <button
                 type="button"
-                onClick={() => setIsAddMenuOpen(prev => !prev)}
+                onClick={() => setIsAddMenuOpen(true)}
                 aria-label="Add task, blocker, asset or transaction"
                 aria-expanded={isAddMenuOpen}
                 className="btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#047857] text-white hover:bg-[#065F46]"
@@ -489,7 +508,7 @@ export const StartupDetail: React.FC = () => {
               </button>
 
               {isAddMenuOpen && (
-                <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-56 glass-dropdown p-1.5 z-30 animate-slide-up">
+                <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-56 glass-dropdown p-1.5 z-30 animate-slide-up before:absolute before:-top-2 before:left-0 before:right-0 before:h-2 before:content-['']">
                   <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
                     Add to this venture
                   </div>
