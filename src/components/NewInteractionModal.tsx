@@ -71,20 +71,20 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg glass-dropdown rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up my-8">
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center">
               <MessageSquare className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Log Customer Interaction</h2>
-              <p className="text-[11px] text-slate-400">Capture founder discoveries, quotes, and artifacts</p>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Log Customer Interaction</h2>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Capture founder discoveries, quotes, and artifacts</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -93,7 +93,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Customer / Stakeholder *
               </label>
               <input
@@ -102,12 +102,12 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
                 placeholder="e.g., Sarah Jenkins"
                 value={customerName}
                 onChange={e => setCustomerName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Role / Title
               </label>
               <input
@@ -115,32 +115,32 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
                 placeholder="e.g., VP Product, Solo Founder"
                 value={customerRole}
                 onChange={e => setCustomerRole(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Interaction Date
               </label>
               <input
                 type="date"
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-2.5 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Session Format
               </label>
               <select
                 value={interactionType}
                 onChange={e => setInteractionType(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-2.5 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               >
                 <option value="User Interview">User Interview</option>
                 <option value="Demo & Pitch">Demo & Pitch</option>
@@ -151,13 +151,13 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Handled By
               </label>
               <select
                 value={handlerId}
                 onChange={e => setHandlerId(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-2.5 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               >
                 {profiles.map(p => (
                   <option key={p.id} value={p.id}>
@@ -169,7 +169,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Founder & Handler Insights *
             </label>
             <textarea
@@ -178,12 +178,12 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
               placeholder="What were key takeaways, problem validations, or feature objections?"
               value={handlerReport}
               onChange={e => setHandlerReport(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Direct Customer Quotes / Verbatim Notes
             </label>
             <textarea
@@ -191,17 +191,17 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
               placeholder='e.g., "If you could automate our weekly sync, we would pay $200/mo."'
               value={clientNotes}
               onChange={e => setClientNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
             />
           </div>
 
           {/* Multi-File Uploader (Up to 5 files) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2]">
                 Attachments & Screenshots ({attachments.length}/5)
               </label>
-              <span className="text-[11px] text-slate-400">Images or PDF docs</span>
+              <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Images or PDF docs</span>
             </div>
 
             <div className="space-y-2">
@@ -224,7 +224,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
               )}
 
               {attachments.length < 5 && (
-                <label className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-trackaa-green/60 bg-black/5 dark:bg-white/5 cursor-pointer text-xs text-slate-500 hover:text-trackaa-green transition-all">
+                <label className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-trackaa-green/60 bg-[#F1F1EF] dark:bg-[#262626] cursor-pointer text-xs text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#047857] dark:text-[#34D399] transition-all">
                   <Upload className="w-4 h-4" />
                   <span>Attach screenshot or document ({5 - attachments.length} remaining)</span>
                   <input
@@ -239,11 +239,11 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/5 dark:border-white/10">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-white transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-white transition-colors"
             >
               Cancel
             </button>

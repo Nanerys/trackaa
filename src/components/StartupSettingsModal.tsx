@@ -76,16 +76,16 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg glass-dropdown rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up my-6 max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
               <Settings className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">
                 Startup Settings: {startup.name}
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                 Configure venture profile and delegate settings permissions
               </p>
             </div>
@@ -93,7 +93,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -102,7 +102,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Section 1: Core Details */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Startup Name *
             </label>
             <input
@@ -110,25 +110,25 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
               required
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+              className="w-full px-3.5 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Startup Overview / Description
             </label>
             <textarea
               rows={3}
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white resize-none focus:outline-none focus:ring-2 focus:ring-trackaa-green/40 leading-relaxed"
+              className="w-full px-3.5 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white resize-none focus:outline-none focus:ring-2 focus:ring-[#047857]/30 leading-relaxed"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Website URL
               </label>
               <div className="relative">
@@ -137,14 +137,14 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
                   placeholder="https://example.com"
                   value={websiteUrl}
                   onChange={e => setWebsiteUrl(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                 />
-                <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <Globe className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Logo Image URL
               </label>
               <div className="relative">
@@ -153,9 +153,9 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
                   placeholder="https://..."
                   value={logoUrl}
                   onChange={e => setLogoUrl(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                 />
-                <ImageIcon className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <ImageIcon className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
               </div>
             </div>
           </div>
@@ -163,12 +163,12 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
           {/* Section 2: Team Member Settings Access Delegation */}
           <div className="pt-2">
             <div className="flex items-center gap-2 mb-1.5">
-              <Shield className="w-4 h-4 text-trackaa-green" />
-              <label className="text-xs font-bold text-slate-900 dark:text-white">
+              <Shield className="w-4 h-4 text-[#047857] dark:text-[#34D399]" />
+              <label className="text-xs font-bold text-[#191919] dark:text-white">
                 Delegate Settings Access
               </label>
             </div>
-            <p className="text-[11px] text-slate-400 mb-3">
+            <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mb-3">
               Select team members who are permitted to edit this startup's name, overview, and configurations:
             </p>
 
@@ -183,8 +183,8 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
                     onClick={() => handleToggleMemberAccess(member.id)}
                     className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all ${
                       hasAccess
-                        ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                        : 'bg-black/5 dark:bg-white/5 border-black/5 dark:border-white/10 text-slate-500 hover:bg-black/10'
+                        ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                        : 'bg-[#F1F1EF] dark:bg-[#262626] border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-black/10'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -197,22 +197,22 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
                         <div className="text-xs font-semibold flex items-center gap-1.5">
                           <span>{member.full_name}</span>
                           {isCurrent && (
-                            <span className="text-[10px] text-trackaa-green font-bold">(You)</span>
+                            <span className="text-[10px] text-[#047857] dark:text-[#34D399] font-bold">(You)</span>
                           )}
                           {member.is_admin && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-white/10 text-[#37352F] dark:text-[#C4C4C2]">
                               Admin
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-slate-400">{member.role}</div>
+                        <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">{member.role}</div>
                       </div>
                     </div>
 
                     <div
                       className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all ${
                         hasAccess
-                          ? 'bg-trackaa-green border-trackaa-green text-white'
+                          ? 'bg-[#047857] border-trackaa-green text-white'
                           : 'border-slate-400'
                       }`}
                     >
@@ -225,15 +225,15 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-between pt-4 border-t border-black/5 dark:border-white/10">
-            <span className="text-[11px] text-slate-400">
+          <div className="flex items-center justify-between pt-4 border-t border-[#E7E7E4] dark:border-[#303030]">
+            <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
               {settingsAccessIds.length} member{settingsAccessIds.length === 1 ? '' : 's'} with settings access
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#37352F] dark:hover:text-white transition-colors"
               >
                 Cancel
               </button>

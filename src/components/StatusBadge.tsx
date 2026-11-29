@@ -49,8 +49,8 @@ export const statusLadderConfig: Record<
     shortLabel: 'On track',
     description: 'Meeting weekly targets consistently',
     badgeClass:
-      'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#1B2A44] dark:text-[#93C5FD] dark:border-[#2B4368]',
-    dotClass: 'bg-[#2563EB]',
+      'bg-[#EAF0F8] text-[#2F4D7A] border-[#CBD6E6] dark:bg-[#1B2B45] dark:text-[#A8C0E0] dark:border-[#2B4368]',
+    dotClass: 'bg-[#2F4D7A]',
     icon: CheckCircle2,
   },
   velocity: {
@@ -147,7 +147,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
       {isOpen && (
         <div className="absolute left-0 mt-2 w-72 glass-dropdown rounded-lg p-1.5 z-50 animate-slide-up">
-          <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#9B9A97] border-b border-[#E9E9E7] dark:border-[#2F2F2F] mb-1 flex items-center justify-between">
+          <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6] border-b border-[#E7E7E4] dark:border-[#303030] mb-1 flex items-center justify-between">
             <span>Momentum ladder</span>
             <span className="text-[10px] normal-case text-[#047857] dark:text-[#6EE7B7]">Admin adjustable</span>
           </div>
@@ -169,7 +169,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
                       : 'text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
                   }`}
                 >
-                  <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 text-[#787774] dark:text-[#9B9B9B]">
+                  <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 text-[#5F5E5B] dark:text-[#B8B8B6]">
                     <RungIcon className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -177,9 +177,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
                       <span className={`w-1.5 h-1.5 rounded-full ${rungItem.dotClass}`} />
                       <span>{rungItem.label}</span>
                     </div>
-                    <div className="text-[10px] truncate text-[#9B9A97]">{rungItem.description}</div>
+                    <div className="text-[10px] truncate text-[#5F5E5B] dark:text-[#B8B8B6]">{rungItem.description}</div>
                   </div>
-                  {isSelected && <span className="text-[10px] text-[#9B9A97]">Rung {rungItem.rung}</span>}
+                  {isSelected && <span className="text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">Rung {rungItem.rung}</span>}
                 </button>
               );
             })}

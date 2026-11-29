@@ -197,23 +197,23 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-5xl glass-dropdown rounded-2xl p-6 sm:p-8 shadow-xl border border-[#E9E9E7] dark:border-[#2F2F2F] animate-slide-up my-auto max-h-[94vh] flex flex-col justify-between overflow-hidden">
+      <div className="relative w-full max-w-5xl glass-dropdown rounded-2xl p-6 sm:p-8 shadow-xl border border-[#E7E7E4] dark:border-[#303030] animate-slide-up my-auto max-h-[94vh] flex flex-col justify-between overflow-hidden">
         {/* Top Header & Close */}
-        <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-4 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-2xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center font-bold">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                <span className="text-sm font-semibold text-[#191919] dark:text-white">
                   Trackaa Interactive Tour
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]">
                   Live clickable walkthrough
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                 Explore every workflow inside your startup operating system
               </p>
             </div>
@@ -222,14 +222,14 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#191919] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Clickable Step Pills Bar */}
-        <div className="py-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-black/5 dark:border-white/10">
+        <div className="py-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-[#E7E7E4] dark:border-[#303030]">
           {slides.map((s, idx) => {
             const Icon = s.icon;
             const isActive = currentSlide === idx;
@@ -240,8 +240,8 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                 onClick={() => setCurrentSlide(idx)}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919] scale-105'
-                    : 'bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'segment-active scale-105'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] text-[#37352F] dark:text-[#9B9B99] hover:text-[#191919] dark:hover:text-white'
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : ''}`} />
@@ -255,41 +255,41 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
         <div className="py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1 min-h-[360px]">
           {/* Left Column: Narrative & Gen-Z Founder Relatable Takeaway */}
           <div className="lg:col-span-5 space-y-4 text-left">
-            <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-trackaa-navy/10 dark:bg-white/10 text-trackaa-green uppercase tracking-wider">
+            <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-trackaa-navy/10 dark:bg-white/10 text-[#047857] dark:text-[#34D399] uppercase tracking-wider">
               {activeSlideData.badge}
             </span>
 
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
+            <h3 className="text-2xl sm:text-3xl font-semibold text-[#191919] dark:text-white leading-tight">
               {activeSlideData.title}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#37352F] dark:text-[#C4C4C2] leading-relaxed">
               {activeSlideData.description}
             </p>
 
-            <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs font-medium text-slate-700 dark:text-slate-200">
+            <div className="p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-xs font-medium text-[#37352F] dark:text-[#D4D4D2]">
               {activeSlideData.takeaway}
             </div>
 
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5 pt-1">
-              <Sparkles className="w-3.5 h-3.5 text-trackaa-green" />
+            <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] flex items-center gap-1.5 pt-1">
+              <Sparkles className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
               <span>Interactive preview on the right — click and test it!</span>
             </div>
           </div>
 
           {/* Right Column: Interactive Mock Widget for the Current Slide */}
-          <div className="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] min-h-[320px] flex flex-col justify-center">
+          <div className="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-[#F7F7F5] dark:bg-[#191919] border border-[#E7E7E4] dark:border-[#303030] min-h-[320px] flex flex-col justify-center">
             {/* Widget 1: Velocity Ladder */}
             {currentSlide === 0 && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] flex items-center justify-center font-semibold text-[#047857] dark:text-[#6EE7B7]">
                       T
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">Trackaa 2.0</div>
-                      <div className="text-[11px] text-slate-400">Pre-Seed Venture • 3 Founders</div>
+                      <div className="text-sm font-bold text-[#191919] dark:text-white">Trackaa 2.0</div>
+                      <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Pre-Seed Venture • 3 Founders</div>
                     </div>
                   </div>
 
@@ -300,7 +300,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
 
                 {/* Clickable ladder rungs */}
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] block mb-2">
                     Click to Change Momentum Rung:
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -328,7 +328,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
 
                 {/* Lifecycle Stage dropdown */}
                 <div className="pt-2 flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Stage:</span>
+                  <span className="text-[#5F5E5B] dark:text-[#9B9B99]">Stage:</span>
                   <div className="flex gap-1.5">
                     {['Idea', 'Private Beta', 'Seed Round', 'Series A'].map(st => (
                       <button
@@ -337,8 +337,8 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                         onClick={() => setMockStage(st)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
                           mockStage === st
-                            ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
-                            : 'bg-black/5 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                            ? 'segment-active'
+                            : 'bg-black/5 dark:bg-white/10 text-[#37352F] dark:text-[#C4C4C2]'
                         }`}
                       >
                         {st}
@@ -353,11 +353,11 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
             {currentSlide === 1 && (
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <CheckSquare className="w-3.5 h-3.5 text-trackaa-green" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] flex items-center gap-1.5">
+                    <CheckSquare className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
                     <span>Today's Execution Checklist</span>
                   </span>
-                  <span className="text-[11px] text-trackaa-green font-semibold">Click to tick</span>
+                  <span className="text-[11px] text-[#047857] dark:text-[#34D399] font-semibold">Click to tick</span>
                 </div>
 
                 <div className="space-y-2">
@@ -365,13 +365,13 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                     <div
                       key={task.id}
                       onClick={() => toggleMockTask(task.id)}
-                      className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] hover:border-trackaa-green/40 transition-all cursor-pointer flex items-center justify-between group"
+                      className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] hover:border-[#047857]/40 transition-all cursor-pointer flex items-center justify-between group"
                     >
                       <div className="flex items-center gap-2.5">
                         <div
                           className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all ${
                             task.done
-                              ? 'bg-trackaa-green border-trackaa-green text-white'
+                              ? 'bg-[#047857] border-trackaa-green text-white'
                               : 'border-slate-400 group-hover:border-trackaa-green'
                           }`}
                         >
@@ -380,12 +380,12 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                         <div>
                           <span
                             className={`text-xs font-semibold block ${
-                              task.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'
+                              task.done ? 'line-through text-[#5F5E5B] dark:text-[#9B9B99]' : 'text-[#191919] dark:text-white'
                             }`}
                           >
                             {task.title}
                           </span>
-                          <span className="text-[10px] text-trackaa-green flex items-center gap-1 mt-0.5 font-medium">
+                          <span className="text-[10px] text-[#047857] dark:text-[#34D399] flex items-center gap-1 mt-0.5 font-medium">
                             <Flag className="w-2.5 h-2.5" />
                             <span>Linked Gate: {task.milestone}</span>
                           </span>
@@ -414,11 +414,11 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
             {currentSlide === 2 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] flex items-center gap-1.5">
                     <StickyNote className="w-3.5 h-3.5 text-amber-500" />
                     <span>Pinned Memos (Click heart to react)</span>
                   </span>
-                  <span className="text-[11px] text-slate-400">Virtual Standup Corkboard</span>
+                  <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Virtual Standup Corkboard</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -453,7 +453,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                   ))}
                 </div>
 
-                <div className="text-[11px] text-center text-slate-400 pt-1">
+                <div className="text-[11px] text-center text-[#5F5E5B] dark:text-[#9B9B99] pt-1">
                   Team members tack on updates without waiting for scheduled Zoom syncs.
                 </div>
               </div>
@@ -462,28 +462,28 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
             {/* Widget 4: Comms & Town Hall */}
             {currentSlide === 3 && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E7E7E4] dark:border-[#303030] text-xs">
                   <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-trackaa-green" />
-                    <span className="font-bold text-slate-900 dark:text-white">Common Room (Town Hall)</span>
-                    <span className="w-2 h-2 rounded-full bg-trackaa-green" />
+                    <Users className="w-4 h-4 text-[#047857] dark:text-[#34D399]" />
+                    <span className="font-bold text-[#191919] dark:text-white">Common Room (Town Hall)</span>
+                    <span className="w-2 h-2 rounded-full bg-[#047857]" />
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono">Isolated Startup Comms</span>
+                  <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] font-mono">Isolated Startup Comms</span>
                 </div>
 
                 <div className="space-y-2.5 max-h-44 overflow-y-auto pr-1">
                   {chatMessages.map(msg => (
-                    <div key={msg.id} className="p-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs">
+                    <div key={msg.id} className="p-2.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-xs">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span className="font-bold text-[#191919] dark:text-white flex items-center gap-1.5">
                           <span>{msg.sender}</span>
-                          <span className="text-[10px] text-trackaa-green font-normal">({msg.role})</span>
+                          <span className="text-[10px] text-[#047857] dark:text-[#34D399] font-normal">({msg.role})</span>
                         </span>
-                        <span className="text-[10px] text-slate-400">Just now</span>
+                        <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Just now</span>
                       </div>
-                      <p className="text-slate-700 dark:text-slate-300">{msg.text}</p>
+                      <p className="text-[#37352F] dark:text-[#C4C4C2]">{msg.text}</p>
                       {msg.attachment && (
-                        <div className="mt-2 p-2 rounded-xl bg-trackaa-green/10 border border-trackaa-green/30 flex items-center gap-2 text-trackaa-green font-semibold text-[11px]">
+                        <div className="mt-2 p-2 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] border border-trackaa-green/30 flex items-center gap-2 text-[#047857] dark:text-[#34D399] font-semibold text-[11px]">
                           <Paperclip className="w-3 h-3" />
                           <span>{msg.attachment}</span>
                         </div>
@@ -498,7 +498,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                     placeholder="Type a message or press enter..."
                     value={chatInput}
                     onChange={e => setChatInput(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                    className="flex-1 px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                   />
                   <button
                     type="submit"
@@ -515,11 +515,11 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99]">
                       Live Runway Forecast
                     </span>
-                    <div className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono mt-1">
-                      {calculatedRunway} <span className="text-sm font-sans font-normal text-slate-400">Months Safe</span>
+                    <div className="text-3xl font-semibold text-[#191919] dark:text-white font-mono mt-1">
+                      {calculatedRunway} <span className="text-sm font-sans font-normal text-[#5F5E5B] dark:text-[#9B9B99]">Months Safe</span>
                     </div>
                   </div>
                   <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold">
@@ -527,17 +527,17 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-3">
+                <div className="p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500">Bank Cash Balance:</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    <span className="text-[#5F5E5B] dark:text-[#B8B8B6]">Bank Cash Balance:</span>
+                    <span className="font-mono font-bold text-[#191919] dark:text-white">
                       ${mockCash.toLocaleString()}
                     </span>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="text-slate-500">Monthly Burn Rate:</span>
+                      <span className="text-[#5F5E5B] dark:text-[#B8B8B6]">Monthly Burn Rate:</span>
                       <span className="font-mono font-bold text-rose-500">
                         ${mockBurn.toLocaleString()} / mo
                       </span>
@@ -549,9 +549,9 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                       step="500"
                       value={mockBurn}
                       onChange={e => setMockBurn(parseInt(e.target.value))}
-                      className="w-full h-2 bg-black/10 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-trackaa-green"
+                      className="w-full h-2 bg-[#E7E7E4] dark:bg-[#333333] rounded-lg appearance-none cursor-pointer accent-trackaa-green"
                     />
-                    <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                    <div className="flex justify-between text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1 font-mono">
                       <span>$4,000/mo</span>
                       <span>Adjust slider to test burn</span>
                       <span>$20,000/mo</span>
@@ -559,7 +559,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center justify-between text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
                   <span>Pre-Seed SAFE: +$150,000</span>
                   <span className="text-emerald-500 font-semibold">Zero surprise burn</span>
                 </div>
@@ -570,7 +570,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
             {currentSlide === 5 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] flex items-center gap-1.5">
                     <FolderLock className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Founder Asset Vault</span>
                   </span>
@@ -586,20 +586,20 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                   ].map((doc, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] hover:border-cyan-400/40 transition-all flex flex-col justify-between text-xs"
+                      className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] hover:border-cyan-400/40 transition-all flex flex-col justify-between text-xs"
                     >
                       <div>
                         <div className="flex items-center justify-between mb-1 text-[10px]">
                           <span className="font-mono text-cyan-400 font-bold">{doc.ext}</span>
-                          <span className="text-slate-400">{doc.tag}</span>
+                          <span className="text-[#5F5E5B] dark:text-[#9B9B99]">{doc.tag}</span>
                         </div>
-                        <div className="font-semibold text-slate-900 dark:text-white truncate">
+                        <div className="font-semibold text-[#191919] dark:text-white truncate">
                           {doc.title}
                         </div>
                       </div>
-                      <div className="mt-2 pt-2 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-[10px] text-slate-400">
+                      <div className="mt-2 pt-2 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                         <span>{doc.size}</span>
-                        <span className="text-trackaa-green font-bold">Ready to share</span>
+                        <span className="text-[#047857] dark:text-[#34D399] font-bold">Ready to share</span>
                       </div>
                     </div>
                   ))}
@@ -614,7 +614,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
         </div>
 
         {/* Bottom Controls Bar */}
-        <div className="pt-4 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="pt-4 border-t border-[#E7E7E4] dark:border-[#303030] flex flex-col sm:flex-row items-center justify-between gap-3">
           {/* Step dots */}
           <div className="flex items-center gap-1.5">
             {slides.map((_, idx) => (
@@ -624,13 +624,13 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                 onClick={() => setCurrentSlide(idx)}
                 className={`h-2 rounded-full transition-all ${
                   currentSlide === idx
-                    ? 'w-6 bg-trackaa-green'
+                    ? 'w-6 bg-[#047857]'
                     : 'w-2 bg-black/20 dark:bg-white/20 hover:bg-black/40'
                 }`}
                 title={`Go to slide ${idx + 1}`}
               />
             ))}
-            <span className="text-xs text-slate-400 ml-2 font-mono">
+            <span className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] ml-2 font-mono">
               {currentSlide + 1} / {slides.length}
             </span>
           </div>
@@ -643,8 +643,8 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
               disabled={currentSlide === 0}
               className={`px-4 py-2 rounded-xl text-xs font-semibold border border-black/10 dark:border-white/10 flex items-center gap-1.5 transition-all ${
                 currentSlide === 0
-                  ? 'opacity-40 cursor-not-allowed text-slate-400'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+                  ? 'opacity-40 cursor-not-allowed text-[#5F5E5B] dark:text-[#9B9B99]'
+                  : 'text-[#37352F] dark:text-[#C4C4C2] hover:bg-black/5 dark:hover:bg-white/10'
               }`}
             >
               <ChevronLeft className="w-3.5 h-3.5" />

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ChatMessage, ChatAttachment, ActiveStatus } from '../types';
+import { ChatAttachment, ActiveStatus } from '../types';
 import { InviteMemberModal } from '../components/InviteMemberModal';
 import {
   Hash,
@@ -13,12 +13,7 @@ import {
   AlertOctagon,
   FolderLock,
   Plus,
-  Smile,
   Search,
-  Circle,
-  Shield,
-  ChevronRight,
-  ExternalLink,
   X,
   Sparkles,
   UserPlus,
@@ -46,7 +41,6 @@ export const Comms: React.FC = () => {
     assets,
   } = useApp();
 
-  // Active channel or DM target
   const activeStartup = currentStartup || startups[0];
   const startupChannels = channels.filter(
     c => c.startup_id === (activeStartup?.id || 'startup-trackaa')
@@ -59,17 +53,13 @@ export const Comms: React.FC = () => {
   );
   const [activeDmUserId, setActiveDmUserId] = useState<string | null>(null);
 
-  // Sync active channel when startup changes
   useEffect(() => {
     if (activeStartup && !activeDmUserId) {
       const room = startupChannels.find(c => c.is_common_room) || startupChannels[0];
-      if (room) {
-        setActiveChannelId(room.id);
-      }
+      if (room) setActiveChannelId(room.id);
     }
   }, [activeStartup?.id]);
 
-  // Message composer
   const [inputText, setInputText] = useState('');
   const [selectedAttachment, setSelectedAttachment] = useState<ChatAttachment | null>(null);
   const [isAttachDrawerOpen, setIsAttachDrawerOpen] = useState(false);
@@ -77,18 +67,14 @@ export const Comms: React.FC = () => {
     'task' | 'finance' | 'blocker' | 'interaction' | 'asset'
   >('task');
 
-  // Modals
   const [isNewSubgroupOpen, setIsNewSubgroupOpen] = useState(false);
   const [newSubgroupName, setNewSubgroupName] = useState('');
   const [newSubgroupDesc, setNewSubgroupDesc] = useState('');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-
-  // Search filter
   const [searchMember, setSearchMember] = useState('');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Filter messages based on active startup, channel, or direct message
   const currentMessages = messages.filter(m => {
     if (activeDmUserId) {
       return (
@@ -154,7 +140,6 @@ export const Comms: React.FC = () => {
     handleSelectChannel(created.id);
   };
 
-  // Filtered members for direct messages
   const filteredProfiles = profiles.filter(
     p =>
       p.id !== currentUser.id &&
@@ -163,70 +148,65 @@ export const Comms: React.FC = () => {
         (p.department && p.department.toLowerCase().includes(searchMember.toLowerCase())))
   );
 
-  // Filtered artifacts belonging strictly to this startup
   const startupTasks = tasks.filter(t => t.project_id === activeStartup?.id);
   const startupFinances = finances.filter(f => f.project_id === activeStartup?.id);
   const startupBlockers = blockers.filter(b => b.project_id === activeStartup?.id);
   const startupAssets = assets.filter(a => a.project_id === activeStartup?.id);
   const startupInteractions = interactions.filter(ci => ci.project_id === activeStartup?.id);
 
+  const presenceDot = (status?: ActiveStatus) =>
+    status === 'online'
+      ? 'bg-[#047857]'
+      : status === 'away'
+      ? 'bg-[#D97706]'
+      : 'bg-[#9B9B99]';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 h-[calc(100vh-5rem)] flex flex-col animate-fade-in">
-      {/* Top Banner with Venture Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-black/5 dark:border-white/10 gap-3">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 h-[calc(100vh-4rem)] flex flex-col animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E7E7E4] dark:border-[#303030] gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Comms Hub
-              </h1>
-            </div>
-
-            {/* Per-Startup Active Switcher */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-2xl bg-trackaa-green/10 border border-trackaa-green/30">
-              <Briefcase className="w-3.5 h-3.5 text-trackaa-green" />
+            <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
+              Comms Hub
+            </h1>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg navy-soft border border-[#CBD6E6] dark:border-[#2B4368]">
+              <Briefcase className="w-3.5 h-3.5 text-[#2F4D7A] dark:text-[#A8C0E0]" />
               <select
                 value={activeStartup?.id}
                 onChange={e => setCurrentStartupId(e.target.value)}
-                className="bg-transparent text-xs font-bold text-trackaa-green focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-[#0F1E36] dark:text-[#A8C0E0] focus:outline-none cursor-pointer"
               >
                 {startups.map(s => (
-                  <option key={s.id} value={s.id} className="text-slate-900 bg-white dark:bg-slate-900">
+                  <option key={s.id} value={s.id} className="text-[#191919] dark:text-white bg-white dark:bg-[#202020]">
                     {s.name}
                   </option>
                 ))}
               </select>
             </div>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
             Isolated town hall, team DMs, and startup artifact tagging for {activeStartup?.name}
           </p>
         </div>
 
-        {/* Presence toggle for current user */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl glass-pill text-xs">
-            <span className="text-[11px] text-slate-500 pl-2 font-medium">My Presence:</span>
+          <div className="segmented flex items-center gap-0.5 text-xs">
+            <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] pl-2 font-medium">
+              My presence
+            </span>
             {(['online', 'away', 'offline'] as ActiveStatus[]).map(st => (
               <button
                 key={st}
                 type="button"
                 onClick={() => toggleUserActiveStatus(st)}
-                className={`px-2.5 py-1 rounded-xl text-xs font-semibold capitalize flex items-center gap-1.5 transition-all ${
+                className={`segment px-2.5 py-1.5 capitalize flex items-center gap-1.5 ${
                   currentUser.active_status === st
-                    ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm ring-1 ring-black/5'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    ? 'segment-active'
+                    : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
                 }`}
               >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    st === 'online'
-                      ? 'bg-trackaa-green'
-                      : st === 'away'
-                      ? 'bg-amber-400'
-                      : 'bg-slate-400'
-                  }`}
-                />
+                <span className={`w-1.5 h-1.5 rounded-full ${presenceDot(st)}`} />
                 <span>{st}</span>
               </button>
             ))}
@@ -235,48 +215,44 @@ export const Comms: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsInviteModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
+            className="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
           >
-            <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>+ Invite Member</span>
+            <UserPlus className="w-3.5 h-3.5 stroke-[2.25]" />
+            <span>Invite member</span>
           </button>
         </div>
       </div>
 
-      {/* Main Glass Workspace Grid */}
+      {/* Workspace */}
       <div className="mt-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 min-h-0">
-        {/* Left Sidebar: Channels & Team DMs (Cols 4) */}
-        <div className="md:col-span-4 lg:col-span-4 rounded-3xl glass-panel p-4 flex flex-col justify-between overflow-hidden border border-[#E9E9E7] dark:border-[#2F2F2F]">
+        {/* Sidebar */}
+        <div className="md:col-span-4 lg:col-span-4 glass-panel p-3.5 flex flex-col justify-between overflow-hidden">
           <div className="flex-1 overflow-y-auto space-y-5 pr-1">
-            {/* Search filter for team members */}
             <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search teammates or channels..."
                 value={searchMember}
                 onChange={e => setSearchMember(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="field w-full pl-8 pr-3 py-2 text-xs"
               />
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
             </div>
 
-            {/* Channels & Common Room strictly for active startup */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  {activeStartup?.name} Town Hall
-                </span>
+                <span className="eyebrow">{activeStartup?.name} town hall</span>
                 <button
                   type="button"
                   onClick={() => setIsNewSubgroupOpen(true)}
-                  className="text-[11px] font-semibold text-trackaa-green hover:underline flex items-center gap-1"
+                  className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>Sub-Group</span>
+                  <span>Sub-group</span>
                 </button>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {startupChannels.map(chan => {
                   const isActive = !activeDmUserId && activeChannelId === chan.id;
                   return (
@@ -284,29 +260,23 @@ export const Comms: React.FC = () => {
                       key={chan.id}
                       type="button"
                       onClick={() => handleSelectChannel(chan.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-medium transition-all ${
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-all ${
                         isActive
-                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919] font-semibold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'segment-active font-semibold'
+                          : 'text-[#37352F] dark:text-[#C4C4C2] hover:bg-white/70 dark:hover:bg-white/5'
                       }`}
                     >
                       {chan.is_common_room ? (
-                        <div className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center">
-                          <Users className="w-3.5 h-3.5 text-white" />
+                        <div className={`w-5 h-5 rounded-md flex items-center justify-center ${isActive ? 'bg-white/15 dark:bg-[#0F1E36]/10' : 'bg-[#EAF0F8] dark:bg-[#1B2B45]'}`}>
+                          <Users className={`w-3.5 h-3.5 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#2F4D7A] dark:text-[#A8C0E0]'}`} />
                         </div>
                       ) : (
-                        <Hash className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                        <Hash className={`w-4 h-4 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#5F5E5B] dark:text-[#9B9B99]'}`} />
                       )}
                       <span className="flex-1 truncate">{chan.name}</span>
                       {chan.is_common_room && (
-                        <span
-                          className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
-                            isActive
-                              ? 'bg-white/20 text-white'
-                              : 'bg-black/5 dark:bg-white/10 text-slate-400'
-                          }`}
-                        >
-                          Common Room
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${isActive ? 'bg-white/15 text-white dark:bg-[#0F1E36]/10 dark:text-[#0F1E36]' : 'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0]'}`}>
+                          Town Hall
                         </span>
                       )}
                     </button>
@@ -315,18 +285,15 @@ export const Comms: React.FC = () => {
               </div>
             </div>
 
-            {/* Team Direct Messages */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Direct Messages
-                </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="eyebrow">Direct messages</span>
+                <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                   {profiles.filter(p => p.active_status === 'online').length} online
                 </span>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {filteredProfiles.map(member => {
                   const isActive = activeDmUserId === member.id;
                   const unreadCount = member.unread_count || 0;
@@ -336,13 +303,12 @@ export const Comms: React.FC = () => {
                       key={member.id}
                       type="button"
                       onClick={() => handleSelectDm(member)}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-all ${
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all ${
                         isActive
-                          ? 'bg-white/15 dark:bg-white/15 text-slate-900 dark:text-white font-semibold shadow-sm ring-1 ring-black/5'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+                          ? 'navy-soft border border-[#CBD6E6] dark:border-[#2B4368]'
+                          : 'hover:bg-white/70 dark:hover:bg-white/5'
                       }`}
                     >
-                      {/* Avatar with live status indicator & head counter badge */}
                       <div className="relative flex-shrink-0">
                         <img
                           src={
@@ -350,33 +316,26 @@ export const Comms: React.FC = () => {
                             'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80'
                           }
                           alt={member.full_name}
-                          className="w-8 h-8 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/10"
+                          className="w-8 h-8 rounded-lg object-cover ring-1 ring-[#E7E7E4] dark:ring-white/10"
                         />
-                        {/* Active presence light */}
                         <div
-                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#111827] ${
-                            member.active_status === 'online'
-                              ? 'bg-trackaa-green'
-                              : member.active_status === 'away'
-                              ? 'bg-amber-400'
-                              : 'bg-slate-400'
-                          }`}
+                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#202020] ${presenceDot(member.active_status)}`}
                         />
-                        {/* Unread Head Counter Badge */}
                         {unreadCount > 0 && (
-                          <div className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-md animate-pulse">
+                          <div className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B91C1C] text-white text-[9px] font-bold flex items-center justify-center">
                             {unreadCount}
                           </div>
                         )}
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold truncate">{member.full_name}</span>
-                          <span className="text-[10px] text-slate-400 truncate ml-1">{member.role}</span>
+                        <div className="flex items-center justify-between gap-1">
+                          <span className={`text-xs truncate ${isActive ? 'font-semibold text-[#0F1E36] dark:text-[#A8C0E0]' : 'font-medium text-[#191919] dark:text-[#EDEDEC]'}`}>
+                            {member.full_name}
+                          </span>
+                          <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">{member.role}</span>
                         </div>
-                        {/* Hierarchy breadcrumb */}
-                        <div className="text-[10px] text-slate-400 font-mono truncate">
+                        <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate font-mono">
                           {member.hierarchy_path || `${member.full_name} > Trackaa > ${member.role}`}
                         </div>
                       </div>
@@ -387,8 +346,7 @@ export const Comms: React.FC = () => {
             </div>
           </div>
 
-          {/* Current User Card at bottom of sidebar */}
-          <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between">
+          <div className="pt-3 mt-2 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
               <img
                 src={
@@ -396,26 +354,25 @@ export const Comms: React.FC = () => {
                   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80'
                 }
                 alt={currentUser.full_name}
-                className="w-7 h-7 rounded-xl object-cover"
+                className="w-7 h-7 rounded-lg object-cover"
               />
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-xs font-semibold text-[#191919] dark:text-white truncate">
                   {currentUser.full_name}
                 </div>
-                <div className="text-[10px] text-slate-400 truncate">{currentUser.role}</div>
+                <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">{currentUser.role}</div>
               </div>
             </div>
 
-            <span className="text-[10px] font-semibold text-trackaa-green uppercase px-1.5 py-0.5 rounded bg-trackaa-green/10">
+            <span className="text-[10px] font-semibold text-[#047857] dark:text-[#6EE7B7] uppercase px-1.5 py-0.5 rounded bg-[#EAF4F0] dark:bg-[#123B31]">
               Founder
             </span>
           </div>
         </div>
 
-        {/* Right Main Chat Area (Cols 8) */}
-        <div className="md:col-span-8 lg:col-span-8 rounded-3xl glass-panel flex flex-col justify-between overflow-hidden border border-[#E9E9E7] dark:border-[#2F2F2F] relative">
-          {/* Channel / DM Header */}
-          <div className="p-4 border-b border-black/5 dark:border-white/10 flex items-center justify-between bg-black/5 dark:bg-white/5">
+        {/* Chat area */}
+        <div className="md:col-span-8 lg:col-span-8 glass-panel flex flex-col justify-between overflow-hidden">
+          <div className="p-4 border-b border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between inset rounded-none border-x-0 border-t-0">
             <div className="flex items-center gap-3">
               {activeDmUser ? (
                 <>
@@ -426,49 +383,41 @@ export const Comms: React.FC = () => {
                         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80'
                       }
                       alt={activeDmUser.full_name}
-                      className="w-9 h-9 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/10"
+                      className="w-9 h-9 rounded-lg object-cover ring-1 ring-[#E7E7E4] dark:ring-white/10"
                     />
-                    <div
-                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#111827] ${
-                        activeDmUser.active_status === 'online'
-                          ? 'bg-trackaa-green'
-                          : activeDmUser.active_status === 'away'
-                          ? 'bg-amber-400'
-                          : 'bg-slate-400'
-                      }`}
-                    />
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#202020] ${presenceDot(activeDmUser.active_status)}`} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <h2 className="text-sm font-semibold text-[#191919] dark:text-white flex items-center gap-2">
                       <span>{activeDmUser.full_name}</span>
-                      <span className="text-[10px] font-normal text-slate-400">({activeDmUser.email})</span>
+                      <span className="text-[10px] font-normal text-[#5F5E5B] dark:text-[#9B9B99]">({activeDmUser.email})</span>
                     </h2>
-                    <div className="text-[11px] text-trackaa-green font-mono">
+                    <div className="text-[11px] text-[#2F4D7A] dark:text-[#A8C0E0] font-mono">
                       {activeDmUser.hierarchy_path || `${activeDmUser.full_name} > Trackaa > ${activeDmUser.role}`}
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="w-9 h-9 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-lg navy-soft flex items-center justify-center">
                     {activeChannel?.is_common_room ? (
-                      <Users className="w-5 h-5 text-trackaa-green" />
+                      <Users className="w-4 h-4 text-[#2F4D7A] dark:text-[#A8C0E0]" />
                     ) : (
-                      <Hash className="w-5 h-5 text-trackaa-green" />
+                      <Hash className="w-4 h-4 text-[#2F4D7A] dark:text-[#A8C0E0]" />
                     )}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
                         {activeChannel?.name || 'Common Room'}
                       </h2>
                       {activeChannel?.is_common_room && (
-                        <span className="px-2 py-0.2 rounded-full text-[10px] font-bold bg-trackaa-green text-white">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#047857] text-white">
                           Town Hall
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                       {activeChannel?.description || 'All startup members have automated access.'}
                     </p>
                   </div>
@@ -477,23 +426,22 @@ export const Comms: React.FC = () => {
             </div>
 
             <div className="text-right">
-              <span className="text-[10px] font-mono text-slate-400 block">
+              <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] block">
                 {activeStartup?.name} OS Scope
               </span>
             </div>
           </div>
 
-          {/* Messages Stream */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {currentMessages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-8">
-                <div className="w-12 h-12 rounded-xl bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#787774] dark:text-[#9B9B9B] flex items-center justify-center mb-4">
+                <div className="w-12 h-12 rounded-xl inset text-[#5F5E5B] dark:text-[#B8B8B6] flex items-center justify-center mb-4">
                   <MessageSquare className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-base font-semibold text-[#191919] dark:text-white">
                   No messages in this thread yet
                 </h3>
-                <p className="text-xs text-slate-500 max-w-sm mt-1">
+                <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] max-w-sm mt-1.5 leading-relaxed">
                   Tag tasks, blockers, receipts, or legal SAFE docs to align your team without meeting fatigue.
                 </p>
               </div>
@@ -502,63 +450,51 @@ export const Comms: React.FC = () => {
                 const isMe = msg.sender_id === currentUser.id;
 
                 return (
-                  <div
-                    key={msg.id}
-                    className={`flex items-start gap-3 ${isMe ? 'flex-row-reverse' : ''}`}
-                  >
+                  <div key={msg.id} className={`flex items-start gap-3 ${isMe ? 'flex-row-reverse' : ''}`}>
                     <img
                       src={
                         msg.sender_avatar ||
                         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80'
                       }
                       alt={msg.sender_name}
-                      className="w-8 h-8 rounded-xl object-cover flex-shrink-0"
+                      className="w-8 h-8 rounded-lg object-cover flex-shrink-0"
                     />
 
                     <div className={`max-w-md space-y-1.5 ${isMe ? 'items-end' : ''}`}>
-                      {/* Sender Metadata */}
-                      <div
-                        className={`flex items-center gap-2 text-[10px] ${
-                          isMe ? 'flex-row-reverse justify-end' : ''
-                        }`}
-                      >
-                        <span className="font-bold text-slate-900 dark:text-white">
+                      <div className={`flex items-center gap-2 text-[10px] ${isMe ? 'flex-row-reverse justify-end' : ''}`}>
+                        <span className="font-semibold text-[#191919] dark:text-white">
                           {isMe ? 'You' : msg.sender_name}
                         </span>
-                        <span className="text-slate-400">{msg.timestamp}</span>
+                        <span className="text-[#5F5E5B] dark:text-[#9B9B99]">{msg.timestamp}</span>
                       </div>
 
-                      {/* Bubble */}
                       <div
-                        className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
+                        className={`p-3.5 rounded-xl text-xs leading-relaxed ${
                           isMe
-                            ? 'bg-trackaa-navy text-white rounded-tr-none border border-trackaa-green/30'
-                            : 'bg-white/80 dark:bg-white/10 text-slate-800 dark:text-slate-200 rounded-tl-none border border-[#E9E9E7] dark:border-[#2F2F2F]'
+                            ? 'bg-[#0F1E36] text-white rounded-tr-none border border-[#0F1E36]'
+                            : 'inset text-[#37352F] dark:text-[#EDEDEC] rounded-tl-none'
                         }`}
                       >
                         <p>{msg.text}</p>
 
-                        {/* Tagged Startup Artifact Card */}
                         {msg.attachment && (
-                          <div className="mt-2.5 p-2.5 rounded-xl bg-black/10 dark:bg-black/30 border border-white/10 flex items-start gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-trackaa-green/20 text-trackaa-green flex items-center justify-center flex-shrink-0">
+                          <div className="mt-2.5 p-2.5 rounded-lg bg-[#0F1E36] border border-[#2B4368] flex items-start gap-2.5">
+                            <div className="w-7 h-7 rounded-md bg-[#047857]/30 text-white flex items-center justify-center flex-shrink-0">
                               {msg.attachment.type === 'task' && <CheckSquare className="w-3.5 h-3.5" />}
                               {msg.attachment.type === 'finance' && <DollarSign className="w-3.5 h-3.5" />}
                               {msg.attachment.type === 'blocker' && <AlertOctagon className="w-3.5 h-3.5" />}
                               {msg.attachment.type === 'asset' && <FolderLock className="w-3.5 h-3.5" />}
-                              {msg.attachment.type === 'interaction' && (
-                                <MessageSquare className="w-3.5 h-3.5" />
-                              )}
+                              {msg.attachment.type === 'interaction' && <MessageSquare className="w-3.5 h-3.5" />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-trackaa-green block">
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-[#6EE7B7] block">
                                 Attached {msg.attachment.type}
                               </span>
-                              <div className="font-bold truncate text-white">
+                              <div className="font-semibold truncate text-white">
                                 {msg.attachment.title}
                               </div>
                               {msg.attachment.subtitle && (
-                                <div className="text-[10px] text-slate-300 truncate">
+                                <div className="text-[10px] text-white/70 truncate">
                                   {msg.attachment.subtitle}
                                 </div>
                               )}
@@ -574,61 +510,58 @@ export const Comms: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Bottom Composer & Attachment Drawer */}
-          <div className="p-3 sm:p-4 border-t border-black/5 dark:border-white/10 bg-black/5 dark:bg-white/5 space-y-2">
-            {/* Selected Attachment Pill Preview */}
+          {/* Composer */}
+          <div className="p-3 sm:p-4 border-t border-[#E7E7E4] dark:border-[#303030] bg-[#F7F7F5] dark:bg-[#1C1C1C] space-y-2 rounded-b-xl">
             {selectedAttachment && (
-              <div className="flex items-center justify-between p-2 rounded-xl bg-trackaa-green/15 border border-trackaa-green/40 text-xs animate-fade-in">
+              <div className="flex items-center justify-between p-2 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] border border-[#C9E5DA] dark:border-[#1D5A49] text-xs animate-fade-in">
                 <div className="flex items-center gap-2 truncate">
-                  <Paperclip className="w-3.5 h-3.5 text-trackaa-green flex-shrink-0" />
-                  <span className="font-semibold text-trackaa-green truncate">
+                  <Paperclip className="w-3.5 h-3.5 text-[#047857] dark:text-[#6EE7B7] flex-shrink-0" />
+                  <span className="font-semibold text-[#047857] dark:text-[#6EE7B7] truncate">
                     Attached [{selectedAttachment.type}]: {selectedAttachment.title}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedAttachment(null)}
-                  className="text-slate-400 hover:text-white p-1"
+                  className="text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white p-1"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             )}
 
-            {/* Artifact Selection Drawer */}
             {isAttachDrawerOpen && (
-              <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-black/10 dark:border-white/10 shadow-xl space-y-3 animate-slide-up">
-                <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-trackaa-green" />
+              <div className="glass-dropdown p-3 space-y-3 animate-slide-up">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E7E7E4] dark:border-[#303030]">
+                  <span className="text-xs font-semibold text-[#191919] dark:text-white flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
                     <span>Tag from {activeStartup?.name} OS</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsAttachDrawerOpen(false)}
-                    className="text-slate-400 hover:text-white"
+                    className="text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Category Pills */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 text-xs">
                   {[
                     { id: 'task', label: 'Tasks', count: startupTasks.length },
-                    { id: 'finance', label: 'Receipts / Ledger', count: startupFinances.length },
+                    { id: 'finance', label: 'Receipts', count: startupFinances.length },
                     { id: 'blocker', label: 'Blockers', count: startupBlockers.length },
-                    { id: 'asset', label: 'Vault Assets', count: startupAssets.length },
+                    { id: 'asset', label: 'Vault', count: startupAssets.length },
                     { id: 'interaction', label: 'Feedback', count: startupInteractions.length },
                   ].map(cat => (
                     <button
                       key={cat.id}
                       type="button"
                       onClick={() => setAttachCategory(cat.id as any)}
-                      className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-all ${
+                      className={`segment px-2.5 py-1 font-medium whitespace-nowrap ${
                         attachCategory === cat.id
-                          ? 'bg-[#047857] text-white font-semibold'
-                          : 'bg-black/5 dark:bg-white/5 text-slate-400 hover:text-white'
+                          ? 'segment-active'
+                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-white/60 dark:hover:bg-white/5'
                       }`}
                     >
                       {cat.label} ({cat.count})
@@ -636,7 +569,6 @@ export const Comms: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Category Items List */}
                 <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
                   {attachCategory === 'task' &&
                     startupTasks.map(t => (
@@ -652,10 +584,10 @@ export const Comms: React.FC = () => {
                           });
                           setIsAttachDrawerOpen(false);
                         }}
-                        className="w-full p-2 rounded-xl text-left text-xs bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all truncate"
+                        className="w-full p-2 rounded-lg text-left text-xs inset hover:border-[#047857]/40 truncate"
                       >
                         <div className="font-semibold truncate">{t.title}</div>
-                        <div className="text-[10px] text-slate-400">Due {t.due_date}</div>
+                        <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Due {t.due_date}</div>
                       </button>
                     ))}
 
@@ -673,10 +605,10 @@ export const Comms: React.FC = () => {
                           });
                           setIsAttachDrawerOpen(false);
                         }}
-                        className="w-full p-2 rounded-xl text-left text-xs bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all truncate"
+                        className="w-full p-2 rounded-lg text-left text-xs inset hover:border-[#047857]/40 truncate"
                       >
                         <div className="font-semibold truncate">{f.description}</div>
-                        <div className="text-[10px] text-emerald-500 font-mono">${f.amount.toLocaleString()}</div>
+                        <div className="metric text-[10px] text-[#047857] dark:text-[#34D399]">${f.amount.toLocaleString()}</div>
                       </button>
                     ))}
 
@@ -694,10 +626,10 @@ export const Comms: React.FC = () => {
                           });
                           setIsAttachDrawerOpen(false);
                         }}
-                        className="w-full p-2 rounded-xl text-left text-xs bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all truncate"
+                        className="w-full p-2 rounded-lg text-left text-xs inset hover:border-[#047857]/40 truncate"
                       >
                         <div className="font-semibold truncate">{b.description}</div>
-                        <div className="text-[10px] text-rose-400 uppercase font-bold">{b.severity} severity</div>
+                        <div className="text-[10px] font-semibold text-[#B91C1C] dark:text-[#FCA5A5] uppercase">{b.severity} severity</div>
                       </button>
                     ))}
 
@@ -715,10 +647,10 @@ export const Comms: React.FC = () => {
                           });
                           setIsAttachDrawerOpen(false);
                         }}
-                        className="w-full p-2 rounded-xl text-left text-xs bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all truncate"
+                        className="w-full p-2 rounded-lg text-left text-xs inset hover:border-[#047857]/40 truncate"
                       >
                         <div className="font-semibold truncate">{a.title}</div>
-                        <div className="text-[10px] text-cyan-400 capitalize">{a.category}</div>
+                        <div className="text-[10px] text-[#2F4D7A] dark:text-[#A8C0E0] capitalize">{a.category}</div>
                       </button>
                     ))}
 
@@ -736,24 +668,22 @@ export const Comms: React.FC = () => {
                           });
                           setIsAttachDrawerOpen(false);
                         }}
-                        className="w-full p-2 rounded-xl text-left text-xs bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all truncate"
+                        className="w-full p-2 rounded-lg text-left text-xs inset hover:border-[#047857]/40 truncate"
                       >
                         <div className="font-semibold truncate">{ci.customer_name}</div>
-                        <div className="text-[10px] text-purple-400">{ci.interaction_type}</div>
+                        <div className="text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">{ci.interaction_type}</div>
                       </button>
                     ))}
                 </div>
               </div>
             )}
 
-            {/* Input Form */}
             <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-              {/* Attach Button */}
               <button
                 type="button"
                 onClick={() => setIsAttachDrawerOpen(prev => !prev)}
                 title="Tag stuff from startup environment (Task, Receipt, Blocker, Vault item)"
-                className="p-2.5 rounded-2xl glass-pill text-slate-500 hover:text-trackaa-green hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="btn-press p-2.5 rounded-lg glass-pill text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#047857] dark:hover:text-[#34D399] hover:bg-white/70 dark:hover:bg-white/5"
               >
                 <Paperclip className="w-4 h-4" />
               </button>
@@ -767,12 +697,12 @@ export const Comms: React.FC = () => {
                 }
                 value={inputText}
                 onChange={e => setInputText(e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-2xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="field flex-1 px-4 py-2.5 text-xs"
               />
 
               <button
                 type="submit"
-                className="p-2.5 rounded-2xl bg-[#047857] text-white font-semibold hover:bg-[#065F46] transition-all active:scale-95"
+                className="btn-press p-2.5 rounded-lg bg-[#047857] text-white hover:bg-[#065F46]"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -781,18 +711,17 @@ export const Comms: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal for Creating Subgroup */}
       {isNewSubgroupOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
-          <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-white/15 animate-slide-up">
-            <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Create {activeStartup?.name} Sub-Group
+          <div className="relative w-full max-w-md glass-dropdown p-6 animate-slide-up">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
+              <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
+                Create {activeStartup?.name} sub-group
               </h2>
               <button
                 type="button"
                 onClick={() => setIsNewSubgroupOpen(false)}
-                className="p-1 text-slate-400 hover:text-white"
+                className="text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -800,8 +729,8 @@ export const Comms: React.FC = () => {
 
             <form onSubmit={handleCreateSubgroupSubmit} className="mt-4 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Channel Name *
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                  Channel name *
                 </label>
                 <div className="relative">
                   <input
@@ -810,14 +739,14 @@ export const Comms: React.FC = () => {
                     placeholder="e.g., growth-sprint, dev-sync"
                     value={newSubgroupName}
                     onChange={e => setNewSubgroupName(e.target.value)}
-                    className="w-full pl-7 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                    className="field w-full pl-8 pr-3 py-2 text-xs"
                   />
-                  <Hash className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                  <Hash className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-3 top-1/2 -translate-y-1/2" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -825,23 +754,23 @@ export const Comms: React.FC = () => {
                   placeholder="What is this sub-group channel focused on?"
                   value={newSubgroupDesc}
                   onChange={e => setNewSubgroupDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                  className="field w-full px-3 py-2 text-xs resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/5 dark:border-white/10">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
                 <button
                   type="button"
                   onClick={() => setIsNewSubgroupOpen(false)}
-                  className="px-3.5 py-1.5 text-xs text-slate-400 hover:text-white"
+                  className="px-3.5 py-1.5 text-xs text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
+                  className="btn-press px-4 py-1.5 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
                 >
-                  Create Sub-Group
+                  Create sub-group
                 </button>
               </div>
             </form>
@@ -849,7 +778,6 @@ export const Comms: React.FC = () => {
         </div>
       )}
 
-      {/* RBAC Member Invite Modal */}
       <InviteMemberModal isOpen={isInviteModalOpen} onClose={() => setIsInviteModalOpen(false)} />
     </div>
   );

@@ -119,7 +119,7 @@ export const LandingPage: React.FC = () => {
       {/* Hero */}
       <section className="relative px-5 sm:px-8 pt-20 sm:pt-28 pb-16 text-center">
         <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs font-medium text-[#787774] dark:text-[#9B9B9B] mb-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-[#047857]" />
             Trackaa OS 2.0
             <span className="text-[#D4D4D2] dark:text-[#3A3A3A]">·</span>
@@ -137,7 +137,7 @@ export const LandingPage: React.FC = () => {
             </span>
           </h1>
 
-          <p className="mt-7 text-base sm:text-lg text-[#787774] dark:text-[#9B9B9B] max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-7 text-base sm:text-lg text-[#5F5E5B] dark:text-[#B8B8B6] max-w-2xl mx-auto leading-relaxed">
             Capture tasks, blockers, runway, customer notes, and investor assets in one calm
             workspace — so you can stop juggling tabs and get back to building.
           </p>
@@ -161,7 +161,7 @@ export const LandingPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#9B9A97]">
+          <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
             <ShieldCheck className="w-4 h-4 text-[#047857]" />
             <span>No credit card required · Instant founder sandbox · Ready in seconds</span>
           </div>
@@ -176,7 +176,7 @@ export const LandingPage: React.FC = () => {
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E3E2E0] dark:bg-[#3A3A3A]" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E3E2E0] dark:bg-[#3A3A3A]" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E3E2E0] dark:bg-[#3A3A3A]" />
-                <span className="ml-3 text-xs font-medium text-[#787774] dark:text-[#9B9B9B]">
+                <span className="ml-3 text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
                   Trackaa — Founder workspace
                 </span>
               </div>
@@ -194,7 +194,7 @@ export const LandingPage: React.FC = () => {
               {/* Widget 1: Execution */}
               <div className="p-5 bg-white dark:bg-[#202020]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9B9A97]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
                     Today
                   </span>
                   <span className="text-[10px] font-medium text-[#047857] dark:text-[#6EE7B7] bg-[#EAF4F0] dark:bg-[#123B31] px-2 py-0.5 rounded-full">
@@ -221,12 +221,12 @@ export const LandingPage: React.FC = () => {
                       <div className="min-w-0">
                         <span
                           className={`text-xs block font-medium ${
-                            t.done ? 'line-through text-[#9B9A97]' : 'text-[#37352F] dark:text-[#D4D4D2]'
+                            t.done ? 'line-through text-[#5F5E5B] dark:text-[#B8B8B6]' : 'text-[#37352F] dark:text-[#D4D4D2]'
                           }`}
                         >
                           {t.text}
                         </span>
-                        <span className="text-[10px] text-[#9B9A97]">{t.tag}</span>
+                        <span className="text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">{t.tag}</span>
                       </div>
                     </button>
                   ))}
@@ -237,7 +237,7 @@ export const LandingPage: React.FC = () => {
               <div className="p-5 bg-white dark:bg-[#202020] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9B9A97]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
                       Runway
                     </span>
                     <Flame className="w-4 h-4 text-[#D97706]" />
@@ -245,15 +245,15 @@ export const LandingPage: React.FC = () => {
                   <div className="text-3xl font-semibold text-[#191919] dark:text-white tracking-tight">
                     $157,000
                   </div>
-                  <div className="mt-1 text-xs text-[#9B9A97]">in the bank</div>
+                  <div className="mt-1 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">in the bank</div>
                   <div className="mt-4 flex items-center gap-2 text-xs">
                     <span className="px-2 py-0.5 rounded-md bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] font-semibold">
                       18.4 months
                     </span>
-                    <span className="text-[#9B9A97]">Burn $8,500/mo</span>
+                    <span className="text-[#5F5E5B] dark:text-[#B8B8B6]">Burn $8,500/mo</span>
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#E9E9E7] dark:border-[#2F2F2F] flex items-center justify-between text-[11px] text-[#9B9A97]">
+                <div className="mt-4 pt-3 border-t border-[#E9E9E7] dark:border-[#2F2F2F] flex items-center justify-between text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                   <span>Pre-Seed SAFE: $150k</span>
                   <span className="text-[#047857] dark:text-[#6EE7B7] font-medium">No spreadsheets</span>
                 </div>
@@ -263,7 +263,7 @@ export const LandingPage: React.FC = () => {
               <div className="p-5 bg-white dark:bg-[#202020] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9B9A97]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
                       Pinned bulletin
                     </span>
                     <StickyNote className="w-4 h-4 text-[#D97706]" />
@@ -278,7 +278,7 @@ export const LandingPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] text-[#9B9A97] flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] flex items-center justify-between">
                   <span>Active blockers: 1</span>
                   <span className="text-[#047857] dark:text-[#6EE7B7] font-medium">Zero critical</span>
                 </div>
@@ -289,10 +289,10 @@ export const LandingPage: React.FC = () => {
 
         {/* Quiet social proof */}
         <div className="mt-14 max-w-4xl mx-auto">
-          <p className="text-xs uppercase tracking-widest text-[#9B9A97] mb-5">
+          <p className="text-xs uppercase tracking-widest text-[#5F5E5B] dark:text-[#B8B8B6] mb-5">
             Built for founders from
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-4 text-sm font-semibold text-[#9B9A97] dark:text-[#7A7A7A]">
+          <div className="flex flex-wrap items-center justify-center gap-x-9 gap-y-4 text-sm font-semibold text-[#5F5E5B] dark:text-[#B8B8B6]">
             <span>Y Combinator</span>
             <span>Techstars</span>
             <span>Antler</span>
@@ -313,7 +313,7 @@ export const LandingPage: React.FC = () => {
             <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
               What building your startup feels like with Trackaa
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#787774] dark:text-[#9B9B9B]">
+            <p className="mt-3 text-sm sm:text-base text-[#5F5E5B] dark:text-[#B8B8B6]">
               Compare the daily headache of fragmented tools with one calm founder home.
             </p>
           </div>
@@ -328,7 +328,7 @@ export const LandingPage: React.FC = () => {
                   Without Trackaa
                 </h3>
               </div>
-              <ul className="space-y-3 text-sm text-[#787774] dark:text-[#9B9B9B]">
+              <ul className="space-y-3 text-sm text-[#5F5E5B] dark:text-[#B8B8B6]">
                 {[
                   '14 open tabs across Notion, Drive, Excel, Trello, and Slack.',
                   'Unsure which version of the investor deck is actually current.',
@@ -415,7 +415,7 @@ export const LandingPage: React.FC = () => {
                 <h3 className="text-sm font-semibold text-[#191919] dark:text-white mb-2">
                   {title}
                 </h3>
-                <p className="text-xs text-[#787774] dark:text-[#9B9B9B] leading-relaxed">
+                <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] leading-relaxed">
                   {body}
                 </p>
               </div>
@@ -434,7 +434,7 @@ export const LandingPage: React.FC = () => {
             <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
               Pricing scaled for early-stage founders
             </h2>
-            <p className="mt-3 text-sm text-[#787774] dark:text-[#9B9B9B]">
+            <p className="mt-3 text-sm text-[#5F5E5B] dark:text-[#B8B8B6]">
               Starts at $3/month for solo founders — less than one shawarma a month. Adjust the
               slider to see your exact rate.
             </p>
@@ -446,7 +446,7 @@ export const LandingPage: React.FC = () => {
                 className={`px-4 py-1.5 rounded-md font-medium transition-colors ${
                   billingCycle === 'monthly'
                     ? 'bg-white dark:bg-[#3A3A3A] text-[#191919] dark:text-white shadow-sm'
-                    : 'text-[#787774] dark:text-[#9B9B9B] hover:text-[#191919] dark:hover:text-white'
+                    : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
                 }`}
               >
                 Monthly
@@ -457,7 +457,7 @@ export const LandingPage: React.FC = () => {
                 className={`px-4 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
                   billingCycle === 'yearly'
                     ? 'bg-white dark:bg-[#3A3A3A] text-[#191919] dark:text-white shadow-sm'
-                    : 'text-[#787774] dark:text-[#9B9B9B] hover:text-[#191919] dark:hover:text-white'
+                    : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
                 }`}
               >
                 <span>Yearly</span>
@@ -471,7 +471,7 @@ export const LandingPage: React.FC = () => {
           <div className="rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020] p-6 sm:p-9">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-6 border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
               <div>
-                <div className="text-xs font-medium text-[#9B9A97]">Team size</div>
+                <div className="text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">Team size</div>
                 <div className="mt-1 text-xl sm:text-2xl font-semibold text-[#191919] dark:text-white flex items-center gap-2 flex-wrap">
                   <span>
                     {teamSize === 20 ? '20+ team members' : `${teamSize} ${teamSize === 1 ? 'solo founder' : 'team members'}`}
@@ -480,7 +480,7 @@ export const LandingPage: React.FC = () => {
                     {currentPlan.label}
                   </span>
                 </div>
-                <div className="text-xs text-[#787774] dark:text-[#9B9B9B] mt-1">
+                <div className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
                   Equivalent to {currentPlan.shawarma}
                 </div>
               </div>
@@ -488,16 +488,16 @@ export const LandingPage: React.FC = () => {
               <div className="text-left sm:text-right">
                 <div className="text-4xl sm:text-5xl font-semibold text-[#191919] dark:text-white tracking-tight">
                   ${displayPrice}
-                  <span className="text-xs text-[#9B9A97] font-normal"> / month</span>
+                  <span className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] font-normal"> / month</span>
                 </div>
-                <div className="text-[11px] text-[#9B9A97] mt-1">
+                <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
                   {billingCycle === 'yearly' ? 'Billed annually · Cancel anytime' : 'No lock-in · Monthly'}
                 </div>
               </div>
             </div>
 
             <div className="space-y-3 my-7">
-              <div className="flex justify-between text-[11px] font-medium text-[#9B9A97]">
+              <div className="flex justify-between text-[11px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
                 <span>Solo (1)</span>
                 <span>5 members</span>
                 <span>10 members</span>
@@ -552,7 +552,7 @@ export const LandingPage: React.FC = () => {
           <p className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight text-[#191919] dark:text-white leading-tight">
             You don't need another enterprise tool with 200 knobs. You need momentum.
           </p>
-          <p className="mt-4 text-sm sm:text-base text-[#787774] dark:text-[#9B9B9B] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-[#5F5E5B] dark:text-[#B8B8B6] leading-relaxed">
             Trackaa was created because first-time founders deserve software that gets out of the
             way — software that keeps you focused on shipping, unblocking your team, closing your
             next investor, and listening to users.
@@ -579,7 +579,7 @@ export const LandingPage: React.FC = () => {
             />
             <div>
               <div className="text-sm font-semibold text-[#191919] dark:text-white">Triumph Ugoji</div>
-              <div className="text-xs text-[#787774] dark:text-[#9B9B9B]">Managing Founder, Trackaa</div>
+              <div className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Managing Founder, Trackaa</div>
             </div>
           </div>
         </div>
@@ -587,7 +587,7 @@ export const LandingPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="border-t border-[#E9E9E7] dark:border-[#2F2F2F] py-10 px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#787774] dark:text-[#9B9B9B]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
           <div className="flex items-center gap-3">
             <TrackaaLogo size="sm" />
             <span>© 2026 Trackaa Technologies Inc.</span>

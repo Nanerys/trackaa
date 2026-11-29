@@ -112,7 +112,7 @@ export const Auth: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           {/* Left Column: Brand Story */}
           <div className="hidden md:flex md:col-span-5 flex-col items-start text-left p-7 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020]">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] font-medium text-[#787774] dark:text-[#9B9B9B]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#047857]" />
               Founder operating system
             </span>
@@ -120,7 +120,7 @@ export const Auth: React.FC = () => {
             <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-5 leading-snug tracking-tight">
               From 2 AM idea to Series A.
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+            <p className="text-sm text-[#5F5E5B] dark:text-[#B8B8B6] mt-2 leading-relaxed">
               All your execution, SAFE pitch decks, blocker audits, and real cash runway in one calm home.
             </p>
 
@@ -151,7 +151,7 @@ export const Auth: React.FC = () => {
                     className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
                       mode === 'signin'
                         ? 'bg-white dark:bg-[#3A3A3A] text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Sign In
@@ -162,7 +162,7 @@ export const Auth: React.FC = () => {
                     className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
                       mode === 'signup'
                         ? 'bg-white dark:bg-[#3A3A3A] text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Create Account
@@ -198,7 +198,7 @@ export const Auth: React.FC = () => {
 
                 <div className="relative flex items-center justify-center mb-5">
                   <div className="border-t border-[#E9E9E7] dark:border-[#2F2F2F] w-full" />
-                  <span className="bg-white dark:bg-[#202020] px-3 text-[11px] text-slate-400 absolute">
+                  <span className="bg-white dark:bg-[#202020] px-3 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] absolute">
                     or use founder email
                   </span>
                 </div>
@@ -217,9 +217,9 @@ export const Auth: React.FC = () => {
                           placeholder="Trylonofficial@gmail.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-[#5F5E5B] dark:text-[#B8B8B6] focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
-                        <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <Mail className="w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-3" />
                       </div>
                     </div>
 
@@ -234,7 +234,7 @@ export const Auth: React.FC = () => {
                             setMode('forgot');
                             setForgotStep('request');
                           }}
-                          className="text-[11px] font-semibold text-trackaa-green hover:underline"
+                          className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
                         >
                           Forgot password?
                         </button>
@@ -248,11 +248,11 @@ export const Auth: React.FC = () => {
                           onChange={e => setPassword(e.target.value)}
                           className="w-full pl-9 pr-10 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
-                        <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <Lock className="w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-3" />
                         <button
                           type="button"
                           onClick={() => setShowPassword(p => !p)}
-                          className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                          className="absolute right-3 top-3 text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-slate-600 dark:hover:text-white"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -283,9 +283,9 @@ export const Auth: React.FC = () => {
                           placeholder="e.g. Triumph Ugoji"
                           value={fullName}
                           onChange={e => setFullName(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-[#5F5E5B] dark:text-[#B8B8B6] focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
-                        <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <User className="w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-3" />
                       </div>
                     </div>
 
@@ -300,9 +300,9 @@ export const Auth: React.FC = () => {
                           placeholder="founder@yourstartup.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-[#5F5E5B] dark:text-[#B8B8B6] focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
-                        <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <Mail className="w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-3" />
                       </div>
                     </div>
 
@@ -317,7 +317,7 @@ export const Auth: React.FC = () => {
                           placeholder="Min 6 chars"
                           value={password}
                           onChange={e => setPassword(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
                       </div>
                       <div>
@@ -330,7 +330,7 @@ export const Auth: React.FC = () => {
                           placeholder="Repeat password"
                           value={confirmPassword}
                           onChange={e => setConfirmPassword(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
                       </div>
                     </div>
@@ -353,19 +353,19 @@ export const Auth: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMode('signin')}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 mb-2"
+                  className="text-xs font-semibold text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 mb-2"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Sign In</span>
                 </button>
 
                 <div className="flex items-center gap-2.5 mb-1">
-                  <div className="w-8 h-8 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-[#047857]/15 text-[#047857] dark:text-[#34D399] flex items-center justify-center font-bold">
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">Reset Password</h3>
-                    <p className="text-[11px] text-slate-400">Regain access to your Trackaa OS account</p>
+                    <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Regain access to your Trackaa OS account</p>
                   </div>
                 </div>
 
@@ -386,9 +386,9 @@ export const Auth: React.FC = () => {
                           placeholder="Trylonofficial@gmail.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                         />
-                        <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <Mail className="w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] absolute left-3 top-3" />
                       </div>
                     </div>
 
@@ -421,7 +421,7 @@ export const Auth: React.FC = () => {
                         placeholder="Minimum 6 characters"
                         value={newPassword}
                         onChange={e => setNewPassword(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                        className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                       />
                     </div>
 
@@ -446,7 +446,7 @@ export const Auth: React.FC = () => {
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                       Password Reset Successfully!
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
                       Your password has been updated across Trackaa OS. You can now sign in with your new credentials.
                     </p>
                     <button
@@ -472,7 +472,7 @@ export const Auth: React.FC = () => {
                   login('founder@trackaa.com', 'Triumph Ugoji');
                   navigate('/dashboard');
                 }}
-                className="w-full py-2.5 px-3 rounded-xl bg-trackaa-green/10 text-trackaa-green font-semibold text-xs hover:bg-trackaa-green/20 transition-all flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 px-3 rounded-xl bg-[#047857]/10 text-[#047857] dark:text-[#34D399] font-semibold text-xs hover:bg-[#047857]/20 transition-all flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Instant Guest Mode (One-Click Tour)</span>
@@ -481,7 +481,7 @@ export const Auth: React.FC = () => {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
           By signing in, you agree to Trackaa's Terms of Service and Privacy Policy.
         </p>
       </div>
@@ -515,7 +515,7 @@ export const Auth: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsGoogleModalOpen(false)}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-white"
+                className="w-6 h-6 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -525,7 +525,7 @@ export const Auth: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleGoogleSelect('Trylonofficial@gmail.com', 'Triumph Ugoji')}
-                className="w-full flex items-center gap-3 p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all text-left group"
+                className="w-full flex items-center gap-3 p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-[#047857]/15 transition-all text-left group"
               >
                 <img
                   src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80"
@@ -533,12 +533,12 @@ export const Auth: React.FC = () => {
                   className="w-9 h-9 rounded-full object-cover ring-2 ring-trackaa-green"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-trackaa-green truncate">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#047857] dark:text-[#34D399] truncate">
                     Triumph Ugoji
                   </div>
-                  <div className="text-[11px] text-slate-400 truncate">Trylonofficial@gmail.com</div>
+                  <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">Trylonofficial@gmail.com</div>
                 </div>
-                <span className="text-[10px] font-semibold text-trackaa-green bg-trackaa-green/10 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold text-[#047857] dark:text-[#34D399] bg-[#047857]/10 px-2 py-0.5 rounded-full">
                   Admin
                 </span>
               </button>
@@ -546,23 +546,23 @@ export const Auth: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleGoogleSelect('founder@trackaa.com', 'Founder Lead')}
-                className="w-full flex items-center gap-3 p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-trackaa-green/15 transition-all text-left group"
+                className="w-full flex items-center gap-3 p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-[#047857]/15 transition-all text-left group"
               >
-                <div className="w-9 h-9 rounded-full bg-trackaa-navy text-trackaa-green font-bold text-sm flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full bg-trackaa-navy text-[#047857] dark:text-[#34D399] font-bold text-sm flex items-center justify-center">
                   FL
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-trackaa-green truncate">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#047857] dark:text-[#34D399] truncate">
                     Founder Lead
                   </div>
-                  <div className="text-[11px] text-slate-400 truncate">founder@trackaa.com</div>
+                  <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">founder@trackaa.com</div>
                 </div>
               </button>
             </div>
 
             {/* Custom Google account */}
             <form onSubmit={handleCustomGoogleSubmit} className="mt-4 pt-3 border-t border-black/5 dark:border-white/10 space-y-2">
-              <label className="text-[11px] font-semibold text-slate-500 block">
+              <label className="text-[11px] font-semibold text-[#5F5E5B] dark:text-[#B8B8B6] block">
                 Or sign in with another Google email:
               </label>
               <input
@@ -570,7 +570,7 @@ export const Auth: React.FC = () => {
                 placeholder="your.name@gmail.com"
                 value={customGoogleEmail}
                 onChange={e => setCustomGoogleEmail(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
               <button
                 type="submit"

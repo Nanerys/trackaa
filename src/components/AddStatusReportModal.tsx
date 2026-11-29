@@ -42,20 +42,20 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center">
               <StickyNote className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Tack on Status Bulletin</h2>
-              <p className="text-[11px] text-slate-400">Post a high-priority memo for the team</p>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Tack on Status Bulletin</h2>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Post a high-priority memo for the team</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -64,7 +64,7 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Post-it Note Preview Area */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1.5">
               Status Memo Content *
             </label>
             <div
@@ -93,7 +93,7 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
 
           {/* Color Selector */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1.5">
               Note Paper Color
             </label>
             <div className="flex items-center gap-3">
@@ -113,7 +113,7 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
 
           {/* Quick presets */}
           <div className="pt-1">
-            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+            <span className="text-[10px] font-semibold text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider block mb-1">
               Quick Ideas
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -127,7 +127,7 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => setContent(preset)}
-                  className="px-2.5 py-1 rounded-lg text-[10px] bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors"
+                  className="px-2.5 py-1 rounded-lg text-[10px] bg-[#F1F1EF] dark:bg-[#262626] hover:bg-black/10 dark:hover:bg-white/10 text-[#37352F] dark:text-[#C4C4C2] transition-colors"
                 >
                   {preset}
                 </button>
@@ -136,17 +136,17 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/5 dark:border-white/10">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#37352F] dark:hover:text-white transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white font-semibold text-xs shadow-md transition-all flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Tack to Overview</span>

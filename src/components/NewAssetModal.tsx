@@ -68,34 +68,34 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
               <FolderLock className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Store in Asset Vault</h2>
-              <p className="text-[11px] text-slate-400">Preserve critical startup artifacts & documents</p>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Store in Asset Vault</h2>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Preserve critical startup artifacts & documents</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Type Toggle: File vs External Link */}
-        <div className="mt-4 flex p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+        <div className="mt-4 flex p-1 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030]">
           <button
             type="button"
             onClick={() => setAssetType('file')}
             className={`flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               assetType === 'file'
-                ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-white dark:bg-white/15 text-[#191919] dark:text-white shadow-sm'
+                : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -106,8 +106,8 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
             onClick={() => setAssetType('link')}
             className={`flex-1 flex items-center justify-center gap-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               assetType === 'link'
-                ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-white dark:bg-white/15 text-[#191919] dark:text-white shadow-sm'
+                : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
             }`}
           >
             <LinkIcon className="w-3.5 h-3.5" />
@@ -117,7 +117,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Asset Title *
             </label>
             <input
@@ -126,18 +126,18 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
               placeholder="e.g., Pitch Deck Oct 2026, SAFE Agreement, Figma Mockup"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Asset Category
             </label>
             <select
               value={category}
               onChange={e => setCategory(e.target.value as AssetCategory)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
             >
               <option value="pitch_deck">Pitch Deck & Investor Materials</option>
               <option value="legal">Legal & Compliance (SAFE, Incorporation)</option>
@@ -150,15 +150,15 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
 
           {assetType === 'file' ? (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Select File (PDF, PNG, SVG, ZIP, DOCX)
               </label>
-              <label className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-trackaa-green/60 bg-black/5 dark:bg-white/5 cursor-pointer text-center">
-                <Upload className="w-5 h-5 text-slate-400 mb-1" />
-                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-trackaa-green/60 bg-[#F1F1EF] dark:bg-[#262626] cursor-pointer text-center">
+                <Upload className="w-5 h-5 text-[#5F5E5B] dark:text-[#9B9B99] mb-1" />
+                <span className="text-xs font-medium text-[#37352F] dark:text-[#C4C4C2]">
                   {fileName ? fileName : 'Choose a file or drop here'}
                 </span>
-                <span className="text-[10px] text-slate-400 mt-0.5">Up to 25MB</span>
+                <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-0.5">Up to 25MB</span>
                 <input
                   type="file"
                   onChange={handleFilePick}
@@ -168,7 +168,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Resource Destination URL *
               </label>
               <div className="relative">
@@ -178,15 +178,15 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
                   placeholder="https://notion.so/..., https://figma.com/..."
                   value={externalUrl}
                   onChange={e => setExternalUrl(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                 />
-                <LinkIcon className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <LinkIcon className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Tags (comma separated)
             </label>
             <div className="relative">
@@ -195,17 +195,17 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
                 placeholder="e.g., SAFE, Seed, Delaware, Design"
                 value={tagsInput}
                 onChange={e => setTagsInput(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
-              <Tag className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <Tag className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/5 dark:border-white/10">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-white transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-white transition-colors"
             >
               Cancel
             </button>

@@ -80,20 +80,20 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-xl glass-dropdown rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up my-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-trackaa-green/20 text-trackaa-green flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#047857]/20 text-[#047857] dark:text-[#34D399] flex items-center justify-center">
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Invite Team Member & Set Roles</h2>
-              <p className="text-[11px] text-slate-500">Provide credentials and customize granular module access</p>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Invite Team Member & Set Roles</h2>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Provide credentials and customize granular module access</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -103,7 +103,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
           {/* Email & Full Name */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Collaborator Email *
               </label>
               <div className="relative">
@@ -113,14 +113,14 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                   placeholder="mirabel@trackaa.com"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                 />
-                <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <Mail className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Full Name *
               </label>
               <input
@@ -129,7 +129,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 placeholder="e.g., Mirabel Kalu"
                 value={fullName}
                 onChange={e => setFullName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
             </div>
           </div>
@@ -137,7 +137,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
           {/* Role & Department (Hierarchy path) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Role Title (e.g. PM 2, Tech Lead)
               </label>
               <input
@@ -145,12 +145,12 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 placeholder="e.g., PM 2"
                 value={role}
                 onChange={e => setRole(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Department / Sub-Team
               </label>
               <input
@@ -158,15 +158,15 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 placeholder="e.g., Dev team, Growth, Design"
                 value={department}
                 onChange={e => setDepartment(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
             </div>
           </div>
 
           {/* Hierarchy preview banner */}
-          <div className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] text-slate-400 flex items-center gap-1.5">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">Comms Hierarchy:</span>
-            <span className="font-mono text-trackaa-green font-medium">
+          <div className="p-2.5 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] flex items-center gap-1.5">
+            <span className="font-semibold text-[#37352F] dark:text-[#C4C4C2]">Comms Hierarchy:</span>
+            <span className="font-mono text-[#047857] dark:text-[#34D399] font-medium">
               {fullName || 'Member'} &gt; Trackaa &gt; {role || 'Role'} &gt; {department || 'Team'}
             </span>
           </div>
@@ -174,13 +174,13 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
           {/* Temporary Password */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2]">
                 Temporary Password *
               </label>
               <button
                 type="button"
                 onClick={handleGeneratePassword}
-                className="text-[11px] text-trackaa-green hover:underline flex items-center gap-1"
+                className="text-[11px] text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
               >
                 <Sparkles className="w-3 h-3" />
                 <span>Auto-Generate Secure Password</span>
@@ -192,23 +192,23 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 required
                 value={tempPassword}
                 onChange={e => setTempPassword(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
               />
-              <Key className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <Key className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
               User will be prompted to reset upon first login to Trackaa.
             </p>
           </div>
 
           {/* RBAC Granular Access Control Checklist */}
           <div>
-            <div className="flex items-center justify-between mb-2 pt-2 border-t border-black/5 dark:border-white/10">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-trackaa-green" />
+            <div className="flex items-center justify-between mb-2 pt-2 border-t border-[#E7E7E4] dark:border-[#303030]">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#37352F] dark:text-[#C4C4C2] flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
                 <span>Granular Module Access & Permissions</span>
               </label>
-              <span className="text-[10px] text-slate-400">Select what this member can see</span>
+              <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Select what this member can see</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -217,8 +217,8 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 onClick={() => togglePermission('canViewRoadmap')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                   permissions.canViewRoadmap
-                    ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                    : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99]'
                 }`}
               >
                 <div className="text-xs">
@@ -228,7 +228,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center ${
                     permissions.canViewRoadmap
-                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                      ? 'bg-[#047857] border-trackaa-green text-white'
                       : 'border-slate-400'
                   }`}
                 >
@@ -241,8 +241,8 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 onClick={() => togglePermission('canViewFeedback')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                   permissions.canViewFeedback
-                    ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                    : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99]'
                 }`}
               >
                 <div className="text-xs">
@@ -252,7 +252,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center ${
                     permissions.canViewFeedback
-                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                      ? 'bg-[#047857] border-trackaa-green text-white'
                       : 'border-slate-400'
                   }`}
                 >
@@ -265,8 +265,8 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 onClick={() => togglePermission('canViewFinances')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                   permissions.canViewFinances
-                    ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                    : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99]'
                 }`}
               >
                 <div className="text-xs">
@@ -276,7 +276,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center ${
                     permissions.canViewFinances
-                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                      ? 'bg-[#047857] border-trackaa-green text-white'
                       : 'border-slate-400'
                   }`}
                 >
@@ -289,8 +289,8 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 onClick={() => togglePermission('canViewVault')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                   permissions.canViewVault
-                    ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                    : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99]'
                 }`}
               >
                 <div className="text-xs">
@@ -300,7 +300,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center ${
                     permissions.canViewVault
-                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                      ? 'bg-[#047857] border-trackaa-green text-white'
                       : 'border-slate-400'
                   }`}
                 >
@@ -313,8 +313,8 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 onClick={() => togglePermission('canManageTasks')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                   permissions.canManageTasks
-                    ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                    : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99]'
                 }`}
               >
                 <div className="text-xs">
@@ -324,7 +324,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center ${
                     permissions.canManageTasks
-                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                      ? 'bg-[#047857] border-trackaa-green text-white'
                       : 'border-slate-400'
                   }`}
                 >
@@ -337,8 +337,8 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 onClick={() => togglePermission('canCreateSubgroups')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                   permissions.canCreateSubgroups
-                    ? 'bg-trackaa-green/10 border-trackaa-green/40 text-slate-900 dark:text-white'
-                    : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#047857]/40 text-[#191919] dark:text-white'
+                    : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99]'
                 }`}
               >
                 <div className="text-xs">
@@ -348,7 +348,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center ${
                     permissions.canCreateSubgroups
-                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                      ? 'bg-[#047857] border-trackaa-green text-white'
                       : 'border-slate-400'
                   }`}
                 >
@@ -358,11 +358,11 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/5 dark:border-white/10">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-white transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-white transition-colors"
             >
               Cancel
             </button>

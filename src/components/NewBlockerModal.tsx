@@ -34,17 +34,17 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-md glass-dropdown rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/15 animate-slide-up">
-        <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center">
               <AlertOctagon className="w-4 h-4" />
             </div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Log Venture Blocker</h2>
+            <h2 className="text-sm font-bold text-[#191919] dark:text-white">Log Venture Blocker</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -52,7 +52,7 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Blocker Description *
             </label>
             <textarea
@@ -61,12 +61,12 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
               placeholder="What is stopping momentum? (e.g., Stripe banking authorization pending, cloud quota hit)"
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white placeholder:text-[#5F5E5B] dark:text-[#9B9B99] focus:outline-none focus:ring-2 focus:ring-rose-500/40"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
               Severity Level
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -82,7 +82,7 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
                         : lvl === 'medium'
                         ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 shadow-sm'
                         : 'bg-slate-500/20 text-slate-300 border-slate-500/40 shadow-sm'
-                      : 'bg-black/5 dark:bg-white/5 border-transparent text-slate-400 hover:bg-black/10'
+                      : 'bg-[#F1F1EF] dark:bg-[#262626] border-transparent text-[#5F5E5B] dark:text-[#9B9B99] hover:bg-black/10'
                   }`}
                 >
                   {lvl}
@@ -91,11 +91,11 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/5 dark:border-white/10">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-white transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-white transition-colors"
             >
               Cancel
             </button>

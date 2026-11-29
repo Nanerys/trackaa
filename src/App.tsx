@@ -19,7 +19,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isAuthPage = location.pathname === '/auth';
 
   return (
-    <div className="min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-200 flex flex-col">
+    <div className="min-h-screen text-[#191919] dark:text-[#EDEDEC] transition-colors duration-200 flex flex-col">
       {!isLandingPage && !isAuthPage && (
         <Navbar onOpenNewStartup={() => setIsNewStartupOpen(true)} />
       )}

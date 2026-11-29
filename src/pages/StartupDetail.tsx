@@ -132,7 +132,7 @@ export const StartupDetail: React.FC = () => {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center">
         <h2 className="text-xl font-bold">Startup not found</h2>
-        <Link to="/dashboard" className="text-trackaa-green text-xs font-semibold mt-2 inline-block">
+        <Link to="/dashboard" className="text-[#047857] dark:text-[#34D399] text-xs font-semibold mt-2 inline-block">
           Return to Dashboard
         </Link>
       </div>
@@ -245,15 +245,15 @@ export const StartupDetail: React.FC = () => {
       <div className="mb-4">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to My startups</span>
         </Link>
       </div>
 
-      {/* Top Glass Header Card */}
-      <div className="rounded-3xl glass-panel p-6 sm:p-8 mb-6 border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-lg">
+      {/* Header card */}
+      <div className="glass-panel p-6 sm:p-8 mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Left: Brand Identity */}
           <div className="flex items-start gap-4 sm:gap-5">
@@ -261,7 +261,7 @@ export const StartupDetail: React.FC = () => {
               <img
                 src={startup.logo_url}
                 alt={startup.name}
-                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-black/5 dark:ring-white/10 shadow-md flex-shrink-0"
+                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-[#E7E7E4] dark:ring-white/10 shadow-md flex-shrink-0"
               />
             ) : (
               <div className="w-16 h-16 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] font-semibold text-2xl flex items-center justify-center border border-[#C9E5DA] dark:border-[#1D5A49] flex-shrink-0">
@@ -272,7 +272,7 @@ export const StartupDetail: React.FC = () => {
             <div>
               {/* Three Header Tags with White Text: Dynamic Ladder + Interactive Stage + Priority */}
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#191919] dark:text-white tracking-[-0.03em]">
                   {startup.name}
                 </h1>
                 {/* 1. Dynamic Status Ladder with Gradient & White text */}
@@ -284,10 +284,10 @@ export const StartupDetail: React.FC = () => {
               </div>
 
               {/* Sub-meta: target launch date & website */}
-              <div className="flex flex-wrap items-center gap-4 mt-2.5 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-4 mt-2.5 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
                 {startup.due_date && (
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    <Calendar className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99]" />
                     <span>Target Launch: {startup.due_date}</span>
                   </span>
                 )}
@@ -296,7 +296,7 @@ export const StartupDetail: React.FC = () => {
                     href={startup.website_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1 text-trackaa-green hover:underline"
+                    className="flex items-center gap-1 text-[#047857] dark:text-[#34D399] hover:underline"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>{startup.website_url.replace('https://', '')}</span>
@@ -311,7 +311,7 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsTaskModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-black/10 transition-colors"
+              className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold inset text-[#37352F] dark:text-[#D4D4D2] hover:border-[#047857]/40"
             >
               <CheckSquare className="w-3.5 h-3.5" />
               <span>+ Task</span>
@@ -320,7 +320,7 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsBlockerModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition-colors"
+              className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5] border border-[#FECACA] dark:border-[#5A2A2A] hover:bg-[#FEE2E2] dark:hover:bg-[#472323]"
             >
               <AlertOctagon className="w-3.5 h-3.5" />
               <span>+ Blocker</span>
@@ -329,7 +329,7 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAssetModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/10 text-cyan-500 hover:bg-cyan-500/20 transition-colors"
+              className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold navy-soft text-[#2F4D7A] dark:text-[#A8C0E0] border border-[#CBD6E6] dark:border-[#2B4368] hover:bg-[#DDE7F5] dark:hover:bg-[#22365A]"
             >
               <FolderLock className="w-3.5 h-3.5" />
               <span>+ Asset</span>
@@ -338,9 +338,9 @@ export const StartupDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsFinanceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#047857] text-white hover:bg-[#065F46] transition-all"
+              className="btn-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#047857] text-white hover:bg-[#065F46]"
             >
-              <DollarSign className="w-3.5 h-3.5 stroke-[2.5]" />
+              <DollarSign className="w-3.5 h-3.5 stroke-[2.25]" />
               <span>+ Transaction</span>
             </button>
 
@@ -349,7 +349,7 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSettingsModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-white/20 transition-all border border-[#E9E9E7] dark:border-[#2F2F2F]"
+                className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#E7E7E4] dark:hover:bg-[#333333] border border-[#E7E7E4] dark:border-[#303030]"
                 title="Startup Settings & Access Delegation"
               >
                 <Settings className="w-3.5 h-3.5" />
@@ -360,61 +360,61 @@ export const StartupDetail: React.FC = () => {
         </div>
 
         {/* Dynamic Metric Ribbon */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-black/5 dark:border-white/10 text-center sm:text-left">
-          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#E7E7E4] dark:border-[#303030] text-center sm:text-left">
+          <div className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626]">
+            <div className="eyebrow">
               Execution Progress
             </div>
-            <div className="text-xl font-extrabold text-slate-900 dark:text-white font-mono mt-0.5">
+            <div className="metric text-xl font-semibold text-[#0F1E36] dark:text-[#A8C0E0] mt-0.5">
               {progress}%
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
               {startupTasks.filter(t => t.completed).length}/{startupTasks.length} tasks completed
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+          <div className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626]">
+            <div className="eyebrow">
               Active Blockers
             </div>
             <div
-              className={`text-xl font-extrabold font-mono mt-0.5 ${
-                activeBlockers > 0 ? 'text-rose-500' : 'text-emerald-500'
+              className={`metric text-xl font-semibold mt-0.5 ${
+                activeBlockers > 0 ? 'text-[#B91C1C] dark:text-[#FCA5A5]' : 'text-[#047857] dark:text-[#34D399]'
               }`}
             >
               {activeBlockers}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
               {startupBlockers.filter(b => b.resolved).length} cleared resolutions
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+          <div className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626]">
+            <div className="eyebrow">
               Estimated Runway
             </div>
-            <div className="text-xl font-extrabold text-slate-900 dark:text-white font-mono mt-0.5">
-              {runwayMonths} <span className="text-xs font-sans font-normal text-slate-400">Months</span>
+            <div className="metric text-xl font-semibold text-[#0F1E36] dark:text-[#A8C0E0] mt-0.5">
+              {runwayMonths} <span className="text-xs font-sans font-normal text-[#5F5E5B] dark:text-[#9B9B99]">Months</span>
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
               Net balance: ${netCash.toLocaleString()}
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+          <div className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626]">
+            <div className="eyebrow">
               Customer Feedback
             </div>
-            <div className="text-xl font-extrabold text-purple-400 font-mono mt-0.5">
+            <div className="metric text-xl font-semibold text-[#2F4D7A] dark:text-[#A8C0E0] mt-0.5">
               {startupInteractions.length}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Interviews & Demos</div>
+            <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">Interviews & Demos</div>
           </div>
         </div>
       </div>
 
       {/* Apple-style Translucent Tab Navigation */}
-      <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] mb-6 overflow-x-auto">
+      <div className="segmented flex items-center gap-0.5 mb-6 overflow-x-auto">
         {[
           { id: 'overview', label: 'Overview', icon: BarChart3 },
           { id: 'tasks', label: `Tasks (${startupTasks.length})`, icon: CheckSquare },
@@ -432,10 +432,10 @@ export const StartupDetail: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`segment flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  ? 'segment-active'
+                  : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : ''}`} />
@@ -451,40 +451,40 @@ export const StartupDetail: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
           <div className="lg:col-span-2 space-y-6">
             {/* Startup Overview Card */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-[#191919] dark:text-white uppercase tracking-wider">
                   Startup Overview
                 </h3>
                 {canManageSettings && (
                   <button
                     type="button"
                     onClick={() => setIsSettingsModalOpen(true)}
-                    className="text-xs font-semibold text-trackaa-green hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                   >
                     <Settings className="w-3 h-3" />
                     <span>Edit in Settings</span>
                   </button>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#37352F] dark:text-[#C4C4C2] leading-relaxed">
                 {startup.description}
               </p>
             </div>
 
             {/* Next Milestone & On-Track Velocity Card */}
             {nextMilestone && (
-              <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F] relative overflow-hidden">
+              <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030] relative overflow-hidden">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-trackaa-green/15 text-trackaa-green flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
                       <Target className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] block">
                         Next Milestone Target
                       </span>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <h4 className="text-sm font-bold text-[#191919] dark:text-white">
                         {nextMilestone.title}
                       </h4>
                     </div>
@@ -492,12 +492,12 @@ export const StartupDetail: React.FC = () => {
 
                   <div className="flex items-center gap-2">
                     {isMilestoneOverdue ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white flex items-center gap-1 shadow-sm">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#B91C1C] text-white flex items-center gap-1">
                         <AlertCircle className="w-3 h-3" />
                         <span>Overdue</span>
                       </span>
                     ) : daysUntilMilestone !== null && daysUntilMilestone >= 0 ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#191919] text-white dark:bg-white dark:text-[#191919]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold navy-soft text-[#0F1E36] dark:text-[#A8C0E0] border border-[#CBD6E6] dark:border-[#2B4368]">
                         {daysUntilMilestone === 0 ? 'Due Today' : `${daysUntilMilestone} days left`}
                       </span>
                     ) : null}
@@ -505,29 +505,29 @@ export const StartupDetail: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveTab('roadmap')}
-                      className="text-xs font-semibold text-trackaa-green hover:underline ml-1"
+                      className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline ml-1"
                     >
                       Roadmap &rarr;
                     </button>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 mb-3 leading-relaxed">
+                <p className="text-xs text-[#37352F] dark:text-[#C4C4C2] mb-3 leading-relaxed">
                   {nextMilestone.description}
                 </p>
 
                 {/* Progress Bar & Conditions Met */}
-                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold text-[#37352F] dark:text-[#C4C4C2]">
                       Milestone Readiness ({conditionsProgress}%)
                     </span>
-                    <span className="text-slate-400 font-mono text-[11px]">
+                    <span className="text-[#5F5E5B] dark:text-[#9B9B99] font-mono text-[11px]">
                       {completedConditionsCount}/{nextMilestoneConditions.length} conditions fulfilled
                     </span>
                   </div>
 
-                  <div className="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-[#E7E7E4] dark:bg-[#333333] overflow-hidden">
                     <div
                       className="h-full bg-[#047857] rounded-full transition-all duration-500"
                       style={{ width: `${conditionsProgress}%` }}
@@ -536,8 +536,8 @@ export const StartupDetail: React.FC = () => {
 
                   {/* Conditions checklist preview */}
                   {nextMilestoneConditions.length > 0 && (
-                    <div className="pt-2 border-t border-black/5 dark:border-white/10 space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <div className="pt-2 border-t border-[#E7E7E4] dark:border-[#303030] space-y-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] block">
                         Fulfillment Checklist:
                       </span>
                       <div className="space-y-1.5">
@@ -550,7 +550,7 @@ export const StartupDetail: React.FC = () => {
                             <div
                               className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
                                 cond.completed
-                                  ? 'bg-trackaa-green border-trackaa-green text-white'
+                                  ? 'bg-[#047857] border-trackaa-green text-white'
                                   : 'border-slate-400 group-hover:border-trackaa-green'
                               }`}
                             >
@@ -559,8 +559,8 @@ export const StartupDetail: React.FC = () => {
                             <span
                               className={`text-xs ${
                                 cond.completed
-                                  ? 'line-through text-slate-400'
-                                  : 'text-slate-700 dark:text-slate-300'
+                                  ? 'line-through text-[#5F5E5B] dark:text-[#9B9B99]'
+                                  : 'text-[#37352F] dark:text-[#C4C4C2]'
                               }`}
                             >
                               {cond.text}
@@ -575,7 +575,7 @@ export const StartupDetail: React.FC = () => {
             )}
 
             {/* Pinned Status Bulletin (Post-it note corkboard) */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
@@ -583,11 +583,11 @@ export const StartupDetail: React.FC = () => {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-sm font-bold text-[#191919] dark:text-white">
                         Latest Status Bulletin
                       </h3>
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                       Tacked memos, standup headlines, and immediate updates
                     </p>
                   </div>
@@ -596,7 +596,7 @@ export const StartupDetail: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsStatusReportModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white font-semibold text-xs shadow-sm transition-all"
                 >
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>+ Tack Note</span>
@@ -605,8 +605,8 @@ export const StartupDetail: React.FC = () => {
 
               {startupStatusReports.length === 0 ? (
                 <div className="p-6 rounded-2xl border border-dashed border-black/10 dark:border-white/10 text-center">
-                  <StickyNote className="w-8 h-8 text-slate-400 mx-auto mb-1.5 opacity-60" />
-                  <p className="text-xs text-slate-400">
+                  <StickyNote className="w-8 h-8 text-[#5F5E5B] dark:text-[#9B9B99] mx-auto mb-1.5 opacity-60" />
+                  <p className="text-xs text-[#5F5E5B] dark:text-[#9B9B99]">
                     No status memos pinned yet. Tack on critical updates like "Meeting tomorrow 10am" or "Pushed v2.1 commit".
                   </p>
                 </div>
@@ -682,13 +682,13 @@ export const StartupDetail: React.FC = () => {
             </div>
 
             {/* Next Urgent Tasks */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Next Focus Priorities</h3>
+                <h3 className="text-sm font-bold text-[#191919] dark:text-white">Next Focus Priorities</h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab('tasks')}
-                  className="text-xs font-semibold text-trackaa-green hover:underline"
+                  className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
                 >
                   View all tasks &rarr;
                 </button>
@@ -712,26 +712,26 @@ export const StartupDetail: React.FC = () => {
 
           {/* Right Column: Runway Snapshot & Assets Quick Links */}
           <div className="space-y-6">
-            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99]">
                   Runway Health
                 </span>
                 <Flame className="w-4 h-4 text-amber-500" />
               </div>
-              <div className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">
-                {runwayMonths} <span className="text-xs text-slate-400 font-sans font-normal">Months</span>
+              <div className="metric text-3xl font-semibold text-[#0F1E36] dark:text-[#A8C0E0]">
+                {runwayMonths} <span className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] font-sans font-normal">Months</span>
               </div>
-              <div className="mt-3 text-xs text-slate-500 space-y-1">
+              <div className="mt-3 text-xs text-[#5F5E5B] dark:text-[#B8B8B6] space-y-1">
                 <div className="flex justify-between">
                   <span>Cash on Hand:</span>
-                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="font-mono font-semibold text-[#191919] dark:text-[#D4D4D2]">
                     ${netCash.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Monthly Burn:</span>
-                  <span className="font-mono font-semibold text-rose-500">
+                  <span className="font-mono font-semibold text-[#B91C1C] dark:text-[#FCA5A5]">
                     ${monthlyBurn.toLocaleString()}/mo
                   </span>
                 </div>
@@ -739,21 +739,21 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('finances')}
-                className="mt-4 w-full py-2 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-black/10 transition-colors"
+                className="mt-4 w-full py-2 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/10 text-[#37352F] dark:text-[#C4C4C2] hover:bg-black/10 transition-colors"
               >
                 Open Full Ledger
               </button>
             </div>
 
             {/* Quick Comms Action */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99]">
                   {startup.name} Comms
                 </span>
-                <span className="w-2 h-2 rounded-full bg-trackaa-green" />
+                <span className="w-2 h-2 rounded-full bg-[#047857]" />
               </div>
-              <p className="text-xs text-slate-500 mb-3">
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] mb-3">
                 Collaborate in the Common Room or direct message teammates with attached startup artifacts.
               </p>
               <button
@@ -774,8 +774,8 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Founder Tasks & Execution</h2>
-              <p className="text-xs text-slate-500">Intelligent date-segregated boards with collaborator tagging</p>
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Founder Tasks & Execution</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Intelligent date-segregated boards with collaborator tagging</p>
             </div>
             <button
               type="button"
@@ -790,7 +790,7 @@ export const StartupDetail: React.FC = () => {
           {/* Overdue Section */}
           {overdueTasks.length > 0 && (
             <div className="rounded-3xl glass-panel p-5 border border-rose-500/20 bg-rose-500/5">
-              <div className="flex items-center gap-2 mb-3 text-xs font-bold text-rose-500 uppercase tracking-wider">
+              <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5] uppercase tracking-wider">
                 <Clock className="w-3.5 h-3.5" />
                 <span>Overdue ({overdueTasks.length})</span>
               </div>
@@ -811,13 +811,13 @@ export const StartupDetail: React.FC = () => {
           )}
 
           {/* Today Section */}
-          <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F]">
-            <div className="flex items-center gap-2 mb-3 text-xs font-bold text-trackaa-green uppercase tracking-wider">
+          <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#047857] dark:text-[#34D399] uppercase tracking-wider">
               <CheckSquare className="w-3.5 h-3.5" />
               <span>Today's Execution ({todayTasks.length})</span>
             </div>
             {todayTasks.length === 0 ? (
-              <p className="text-xs text-slate-400 py-3 text-center">No tasks scheduled for today.</p>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] py-3 text-center">No tasks scheduled for today.</p>
             ) : (
               <div className="space-y-2">
                 {todayTasks.map(t => (
@@ -836,8 +836,8 @@ export const StartupDetail: React.FC = () => {
           </div>
 
           {/* Upcoming Section */}
-          <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F]">
-            <div className="flex items-center gap-2 mb-3 text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider">
               <Calendar className="w-3.5 h-3.5" />
               <span>Upcoming & Completed ({upcomingTasks.length})</span>
             </div>
@@ -863,8 +863,8 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Impediment & Blocker Log</h2>
-              <p className="text-xs text-slate-500">Document roadblocks and capture permanent institutional resolution narratives</p>
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Impediment & Blocker Log</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Document roadblocks and capture permanent institutional resolution narratives</p>
             </div>
             <button
               type="button"
@@ -890,14 +890,14 @@ export const StartupDetail: React.FC = () => {
                   <div className="flex items-start gap-3">
                     <div
                       className={`mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center ${
-                        b.resolved ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'
+                        b.resolved ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]' : 'bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5]'
                       }`}
                     >
                       {b.resolved ? <CheckCircle2 className="w-4 h-4" /> : <AlertOctagon className="w-4 h-4" />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white">
+                        <span className="text-xs font-bold text-[#191919] dark:text-white">
                           {b.description}
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white">
@@ -907,16 +907,16 @@ export const StartupDetail: React.FC = () => {
 
                       {b.resolved && b.resolution && (
                         <div className="mt-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                          <span className="font-semibold text-trackaa-green">
+                          <span className="font-semibold text-[#047857] dark:text-[#34D399]">
                             Resolution Narrative:
                           </span>{' '}
-                          <span className="text-slate-700 dark:text-slate-300">{b.resolution}</span>
+                          <span className="text-[#37352F] dark:text-[#C4C4C2]">{b.resolution}</span>
                         </div>
                       )}
 
                       {!b.resolved && resolvingBlockerId === b.id && (
-                        <div className="mt-3 p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 space-y-2">
-                          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <div className="mt-3 p-3 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 space-y-2">
+                          <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2]">
                             How was this blocker resolved? (Audit Trail)
                           </label>
                           <input
@@ -924,13 +924,13 @@ export const StartupDetail: React.FC = () => {
                             placeholder="e.g., Escalated to Stripe account executive; utility verification approved."
                             value={resolutionText}
                             onChange={e => setResolutionText(e.target.value)}
-                            className="w-full px-3 py-1.5 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                            className="w-full px-3 py-1.5 rounded-lg text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                           />
                           <div className="flex gap-2 justify-end">
                             <button
                               type="button"
                               onClick={() => setResolvingBlockerId(null)}
-                              className="px-2.5 py-1 text-xs text-slate-400 hover:text-white"
+                              className="px-2.5 py-1 text-xs text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white"
                             >
                               Cancel
                             </button>
@@ -963,7 +963,7 @@ export const StartupDetail: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteBlocker(b.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-400 transition-colors"
+                      className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -981,8 +981,8 @@ export const StartupDetail: React.FC = () => {
           {!permissions.canViewRoadmap ? (
             <div className="rounded-3xl glass-panel p-8 text-center border border-amber-500/30">
               <Lock className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Roadmap View Restricted</h3>
-              <p className="text-xs text-slate-400 mt-1">
+              <h3 className="text-sm font-bold text-[#191919] dark:text-white">Roadmap View Restricted</h3>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] mt-1">
                 Your role does not have permission to view strategic roadmap milestones. Contact an admin.
               </p>
             </div>
@@ -991,24 +991,24 @@ export const StartupDetail: React.FC = () => {
               {/* Header with Visualization Switcher */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[#191919] dark:text-white">
                     Roadmap & Horizon Milestones
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
                     Track release gates, conditions checklists, and early-beat velocity
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {/* View Style Switcher */}
-                  <div className="flex items-center p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] text-xs">
+                  <div className="flex items-center p-1 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-xs">
                     <button
                       type="button"
                       onClick={() => setMilestoneViewMode('visual')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
                         milestoneViewMode === 'visual'
-                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
-                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                          ? 'segment-active'
+                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
                       }`}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
@@ -1020,8 +1020,8 @@ export const StartupDetail: React.FC = () => {
                       onClick={() => setMilestoneViewMode('list')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
                         milestoneViewMode === 'list'
-                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
-                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                          ? 'segment-active'
+                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
                       }`}
                     >
                       <ListIcon className="w-3.5 h-3.5" />
@@ -1033,8 +1033,8 @@ export const StartupDetail: React.FC = () => {
                       onClick={() => setMilestoneViewMode('calendar')}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold transition-all ${
                         milestoneViewMode === 'calendar'
-                          ? 'bg-[#191919] text-white dark:bg-white dark:text-[#191919]'
-                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                          ? 'segment-active'
+                          : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white'
                       }`}
                     >
                       <CalendarDays className="w-3.5 h-3.5" />
@@ -1074,7 +1074,7 @@ export const StartupDetail: React.FC = () => {
                     return (
                       <div
                         key={m.id}
-                        className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-4"
+                        className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030] space-y-4"
                       >
                         {/* Top Milestone Row */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1082,17 +1082,17 @@ export const StartupDetail: React.FC = () => {
                             <div
                               className={`w-8 h-8 rounded-xl flex items-center justify-center ${
                                 isAchieved
-                                  ? 'bg-trackaa-green/15 text-trackaa-green'
+                                  ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399]'
                                   : isOverdue
-                                  ? 'bg-rose-500/15 text-rose-500'
-                                  : 'bg-black/5 dark:bg-white/10 text-slate-400'
+                                  ? 'bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5]'
+                                  : 'bg-black/5 dark:bg-white/10 text-[#5F5E5B] dark:text-[#9B9B99]'
                               }`}
                             >
                               <Flag className="w-4 h-4" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                                <h3 className="text-sm font-bold text-[#191919] dark:text-white">
                                   {m.title}
                                 </h3>
                                 {/* Status tags with pure white text */}
@@ -1107,7 +1107,7 @@ export const StartupDetail: React.FC = () => {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                              <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] font-mono mt-0.5">
                                 Set: {m.start_date} &rarr; Target: {m.end_date}
                               </div>
                             </div>
@@ -1117,7 +1117,7 @@ export const StartupDetail: React.FC = () => {
                             <select
                               value={m.status}
                               onChange={e => updateMilestoneStatus(m.id, e.target.value as any)}
-                              className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white capitalize"
+                              className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[#191919] dark:text-white capitalize"
                             >
                               <option value="planned">Planned</option>
                               <option value="in_progress">In Progress</option>
@@ -1128,7 +1128,7 @@ export const StartupDetail: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => deleteMilestone(m.id)}
-                              className="p-1 text-slate-400 hover:text-rose-400"
+                              className="p-1 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1138,7 +1138,7 @@ export const StartupDetail: React.FC = () => {
                         {/* Expandable Description */}
                         <div>
                           <p
-                            className={`text-xs text-slate-600 dark:text-slate-300 leading-relaxed ${
+                            className={`text-xs text-[#37352F] dark:text-[#C4C4C2] leading-relaxed ${
                               !isExpanded ? 'line-clamp-2' : ''
                             }`}
                           >
@@ -1148,7 +1148,7 @@ export const StartupDetail: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => toggleMilestoneExpand(m.id)}
-                              className="mt-1 text-[11px] font-semibold text-trackaa-green hover:underline flex items-center gap-1"
+                              className="mt-1 text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                             >
                               <span>{isExpanded ? 'View less' : 'View more'}</span>
                               {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -1157,20 +1157,20 @@ export const StartupDetail: React.FC = () => {
                         </div>
 
                         {/* Conditions Checklist Section */}
-                        <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] space-y-3">
+                        <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-3">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                              <CheckCheck className="w-3.5 h-3.5 text-trackaa-green" />
+                            <span className="font-bold text-[#191919] dark:text-[#D4D4D2] flex items-center gap-1.5">
+                              <CheckCheck className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
                               <span>Checklist Conditions to Meet Milestone ({pct}%)</span>
                             </span>
-                            <span className="text-[11px] font-mono text-slate-400">
+                            <span className="text-[11px] font-mono text-[#5F5E5B] dark:text-[#9B9B99]">
                               {completedConditions}/{conditions.length} completed
                             </span>
                           </div>
 
-                          <div className="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                          <div className="w-full h-1.5 rounded-full bg-[#E7E7E4] dark:bg-[#333333] overflow-hidden">
                             <div
-                              className="h-full bg-trackaa-green rounded-full transition-all duration-300"
+                              className="h-full bg-[#047857] rounded-full transition-all duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1186,7 +1186,7 @@ export const StartupDetail: React.FC = () => {
                                 <div
                                   className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
                                     cond.completed
-                                      ? 'bg-trackaa-green border-trackaa-green text-white'
+                                      ? 'bg-[#047857] border-trackaa-green text-white'
                                       : 'border-slate-400 group-hover:border-trackaa-green'
                                   }`}
                                 >
@@ -1195,8 +1195,8 @@ export const StartupDetail: React.FC = () => {
                                 <span
                                   className={`text-xs ${
                                     cond.completed
-                                      ? 'line-through text-slate-400'
-                                      : 'text-slate-800 dark:text-slate-200'
+                                      ? 'line-through text-[#5F5E5B] dark:text-[#9B9B99]'
+                                      : 'text-[#191919] dark:text-[#D4D4D2]'
                                   }`}
                                 >
                                   {cond.text}
@@ -1206,7 +1206,7 @@ export const StartupDetail: React.FC = () => {
                           </div>
 
                           {/* Add Condition Input */}
-                          <div className="flex items-center gap-2 pt-2 border-t border-black/5 dark:border-white/10">
+                          <div className="flex items-center gap-2 pt-2 border-t border-[#E7E7E4] dark:border-[#303030]">
                             <input
                               type="text"
                               placeholder="Add a required condition (e.g. Conduct 5 customer trials)..."
@@ -1220,12 +1220,12 @@ export const StartupDetail: React.FC = () => {
                                   handleAddCondition(m.id);
                                 }
                               }}
-                              className="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-trackaa-green/40"
+                              className="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-[#262626] border border-[#D6D5D1] dark:border-[#3D3D3D] text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
                             />
                             <button
                               type="button"
                               onClick={() => handleAddCondition(m.id)}
-                              className="px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1"
+                              className="px-3 py-1.5 rounded-xl bg-[#E7E7E4] dark:bg-[#333333] hover:bg-black/15 text-xs font-semibold text-[#191919] dark:text-[#D4D4D2] flex items-center gap-1"
                             >
                               <Plus className="w-3 h-3" />
                               <span>Add</span>
@@ -1240,10 +1240,10 @@ export const StartupDetail: React.FC = () => {
 
               {/* View 2: List View */}
               {milestoneViewMode === 'list' && (
-                <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-x-auto">
+                <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-black/5 dark:border-white/10 text-slate-400 uppercase tracking-wider text-[10px]">
+                      <tr className="border-b border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider text-[10px]">
                         <th className="pb-3 font-semibold">Milestone</th>
                         <th className="pb-3 font-semibold">Start & Target</th>
                         <th className="pb-3 font-semibold">Conditions Met</th>
@@ -1262,20 +1262,20 @@ export const StartupDetail: React.FC = () => {
 
                         return (
                           <tr key={m.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                            <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-white max-w-xs truncate">
+                            <td className="py-3 pr-4 font-semibold text-[#191919] dark:text-white max-w-xs truncate">
                               <div>{m.title}</div>
-                              <div className="text-[11px] text-slate-400 font-normal truncate">
+                              <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] font-normal truncate">
                                 {m.description}
                               </div>
                             </td>
-                            <td className="py-3 pr-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                            <td className="py-3 pr-4 font-mono text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] whitespace-nowrap">
                               {m.start_date} &rarr; {m.end_date}
                             </td>
                             <td className="py-3 pr-4 whitespace-nowrap">
-                              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                              <span className="font-semibold text-[#191919] dark:text-[#D4D4D2]">
                                 {done}/{conds.length}
                               </span>{' '}
-                              <span className="text-[10px] text-slate-400">fulfilled</span>
+                              <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">fulfilled</span>
                             </td>
                             <td className="py-3 pr-4 whitespace-nowrap">
                               {isBeatenEarly ? (
@@ -1296,7 +1296,7 @@ export const StartupDetail: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => deleteMilestone(m.id)}
-                                className="text-slate-400 hover:text-rose-400 p-1"
+                                className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400 p-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1328,13 +1328,13 @@ export const StartupDetail: React.FC = () => {
                             ? 'border-emerald-500/30'
                             : isOverdue
                             ? 'border-rose-500/30'
-                            : 'border-black/5 dark:border-white/10'
+                            : 'border-[#E7E7E4] dark:border-[#303030]'
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-trackaa-green" />
+                            <span className="text-[10px] font-mono text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider flex items-center gap-1">
+                              <Calendar className="w-3 h-3 text-[#047857] dark:text-[#34D399]" />
                               <span>Deadline: {m.end_date}</span>
                             </span>
 
@@ -1353,17 +1353,17 @@ export const StartupDetail: React.FC = () => {
                             )}
                           </div>
 
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                          <h3 className="text-sm font-bold text-[#191919] dark:text-white mb-1">
                             {m.title}
                           </h3>
-                          <p className="text-xs text-slate-500 line-clamp-3 mb-3">{m.description}</p>
+                          <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6] line-clamp-3 mb-3">{m.description}</p>
                         </div>
 
-                        <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs">
-                          <span className="text-slate-400 text-[11px]">
+                        <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs">
+                          <span className="text-[#5F5E5B] dark:text-[#9B9B99] text-[11px]">
                             {done}/{conds.length} conditions
                           </span>
-                          <span className="font-mono text-[10px] text-slate-400">
+                          <span className="font-mono text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                             Set: {m.start_date}
                           </span>
                         </div>
@@ -1382,8 +1382,8 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Customer Discovery & Feedback</h2>
-              <p className="text-xs text-slate-500">Transcripts, quotes, handler notes, and multi-file evidence</p>
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Customer Discovery & Feedback</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Transcripts, quotes, handler notes, and multi-file evidence</p>
             </div>
             <button
               type="button"
@@ -1397,17 +1397,17 @@ export const StartupDetail: React.FC = () => {
 
           <div className="space-y-4">
             {startupInteractions.map(ci => (
-              <div key={ci.id} className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F]">
+              <div key={ci.id} className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">{ci.customer_name}</h3>
-                      <span className="text-xs text-slate-400">({ci.customer_role})</span>
+                      <h3 className="text-sm font-bold text-[#191919] dark:text-white">{ci.customer_name}</h3>
+                      <span className="text-xs text-[#5F5E5B] dark:text-[#9B9B99]">({ci.customer_role})</span>
                     </div>
-                    <div className="flex items-center gap-3 mt-1 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-3 mt-1 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                       <span>{ci.date}</span>
                       <span>•</span>
-                      <span className="font-semibold text-purple-400">{ci.interaction_type}</span>
+                      <span className="font-semibold text-[#2F4D7A] dark:text-[#A8C0E0]">{ci.interaction_type}</span>
                       <span>•</span>
                       <span className="text-slate-300">Handled by: {ci.handler_name}</span>
                     </div>
@@ -1416,15 +1416,15 @@ export const StartupDetail: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => deleteInteraction(ci.id)}
-                    className="p-1.5 text-slate-400 hover:text-rose-400"
+                    className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] mb-3 text-xs leading-relaxed">
-                  <span className="font-semibold text-slate-900 dark:text-white block mb-1">Internal Insights:</span>
-                  <p className="text-slate-600 dark:text-slate-300">{ci.handler_report}</p>
+                <div className="p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] mb-3 text-xs leading-relaxed">
+                  <span className="font-semibold text-[#191919] dark:text-white block mb-1">Internal Insights:</span>
+                  <p className="text-[#37352F] dark:text-[#C4C4C2]">{ci.handler_report}</p>
                 </div>
 
                 {ci.client_notes && (
@@ -1435,7 +1435,7 @@ export const StartupDetail: React.FC = () => {
 
                 {ci.attachment_urls && ci.attachment_urls.length > 0 && (
                   <div>
-                    <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <div className="eyebrow mb-2 flex items-center gap-1.5">
                       <Paperclip className="w-3 h-3" />
                       <span>Attached Artifacts ({ci.attachment_urls.length})</span>
                     </div>
@@ -1446,9 +1446,9 @@ export const StartupDetail: React.FC = () => {
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-xs font-medium text-slate-700 dark:text-slate-300 border border-[#E9E9E7] dark:border-[#2F2F2F]"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] hover:bg-black/10 text-xs font-medium text-[#37352F] dark:text-[#C4C4C2] border border-[#E7E7E4] dark:border-[#303030]"
                         >
-                          <ExternalLink className="w-3 h-3 text-purple-400" />
+                          <ExternalLink className="w-3 h-3 text-[#2F4D7A] dark:text-[#A8C0E0]" />
                           <span>Attachment {idx + 1}</span>
                         </a>
                       ))}
@@ -1466,8 +1466,8 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Founder Asset Vault</h2>
-              <p className="text-xs text-slate-500">Centralized storage for pitch decks, SAFE notes, incorporation docs, and brand marks</p>
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Founder Asset Vault</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Centralized storage for pitch decks, SAFE notes, incorporation docs, and brand marks</p>
             </div>
             <button
               type="button"
@@ -1483,28 +1483,28 @@ export const StartupDetail: React.FC = () => {
             {filteredAssets.map(asset => (
               <div
                 key={asset.id}
-                className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F] flex flex-col justify-between"
+                className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-black/5 dark:bg-white/10 text-cyan-400">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider navy-soft text-[#2F4D7A] dark:text-[#A8C0E0]">
                       {asset.category.replace('_', ' ')}
                     </span>
                     <button
                       type="button"
                       onClick={() => deleteAsset(asset.id)}
-                      className="text-slate-400 hover:text-rose-400"
+                      className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 mb-2">
+                  <h3 className="text-xs font-bold text-[#191919] dark:text-white line-clamp-2 mb-2">
                     {asset.title}
                   </h3>
                   {asset.tags && (
                     <div className="flex flex-wrap gap-1 mb-3">
                       {asset.tags.map((tag, i) => (
-                        <span key={i} className="text-[10px] text-slate-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.2 rounded">
+                        <span key={i} className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] bg-[#F1F1EF] dark:bg-[#262626] px-1.5 py-0.2 rounded">
                           #{tag}
                         </span>
                       ))}
@@ -1512,15 +1512,15 @@ export const StartupDetail: React.FC = () => {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-[10px] text-slate-400 uppercase font-mono">
+                <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] uppercase font-mono">
                     {asset.file_extension || 'LINK'}
                   </span>
                   <a
                     href={asset.file_url || asset.external_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs font-semibold text-trackaa-green hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                   >
                     <span>Open</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1537,8 +1537,8 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Startup Finances & Burn Ledger</h2>
-              <p className="text-xs text-slate-500">Track capital in, expenses, net cash, and runway trajectory</p>
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Startup Finances & Burn Ledger</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Track capital in, expenses, net cash, and runway trajectory</p>
             </div>
             <button
               type="button"
@@ -1550,10 +1550,10 @@ export const StartupDetail: React.FC = () => {
             </button>
           </div>
 
-          <div className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-x-auto">
+          <div className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-black/5 dark:border-white/10 text-slate-400 uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider text-[10px]">
                   <th className="pb-3 font-semibold">Date</th>
                   <th className="pb-3 font-semibold">Description</th>
                   <th className="pb-3 font-semibold">Category</th>
@@ -1565,9 +1565,9 @@ export const StartupDetail: React.FC = () => {
               <tbody className="divide-y divide-black/5 dark:divide-white/5">
                 {startupFinances.map(f => (
                   <tr key={f.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                    <td className="py-3 font-mono text-[11px] text-slate-400">{f.transaction_date}</td>
-                    <td className="py-3 font-medium text-slate-900 dark:text-white">{f.description}</td>
-                    <td className="py-3 capitalize text-slate-400">{f.category.replace('_', ' ')}</td>
+                    <td className="py-3 font-mono text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">{f.transaction_date}</td>
+                    <td className="py-3 font-medium text-[#191919] dark:text-white">{f.description}</td>
+                    <td className="py-3 capitalize text-[#5F5E5B] dark:text-[#9B9B99]">{f.category.replace('_', ' ')}</td>
                     <td className="py-3">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -1590,7 +1590,7 @@ export const StartupDetail: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => deleteFinance(f.id)}
-                        className="text-slate-400 hover:text-rose-400 p-1"
+                        className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1608,10 +1608,10 @@ export const StartupDetail: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">
                 {startup.name} Team & Communications
               </h2>
-              <p className="text-xs text-slate-500">Active collaborators, roles, presence, and direct messaging</p>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Active collaborators, roles, presence, and direct messaging</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1625,7 +1625,7 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsInviteModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white font-bold text-xs hover:bg-black/10"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-[#191919] dark:text-white font-bold text-xs hover:bg-black/10"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Invite Member</span>
@@ -1637,19 +1637,19 @@ export const StartupDetail: React.FC = () => {
             {profiles.map(p => (
               <div
                 key={p.id}
-                className="rounded-3xl glass-panel p-5 border border-[#E9E9E7] dark:border-[#2F2F2F]"
+                className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030]"
               >
                 <div className="flex items-start gap-3.5 mb-3">
                   <div className="relative">
                     <img
                       src={p.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=128&q=80'}
                       alt={p.full_name}
-                      className="w-12 h-12 rounded-2xl object-cover ring-2 ring-black/5 dark:ring-white/10"
+                      className="w-12 h-12 rounded-2xl object-cover ring-2 ring-[#E7E7E4] dark:ring-white/10"
                     />
                     <div
                       className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white dark:border-[#111827] ${
                         p.active_status === 'online'
-                          ? 'bg-trackaa-green'
+                          ? 'bg-[#047857]'
                           : p.active_status === 'away'
                           ? 'bg-amber-400'
                           : 'bg-slate-400'
@@ -1658,22 +1658,22 @@ export const StartupDetail: React.FC = () => {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{p.full_name}</h3>
-                    <div className="text-xs text-trackaa-green font-medium">{p.role}</div>
-                    <div className="text-[10px] text-slate-400 truncate">{p.email}</div>
+                    <h3 className="text-sm font-bold text-[#191919] dark:text-white truncate">{p.full_name}</h3>
+                    <div className="text-xs text-[#047857] dark:text-[#34D399] font-medium">{p.role}</div>
+                    <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">{p.email}</div>
                   </div>
                 </div>
 
-                <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] text-[10px] font-mono text-slate-400 truncate mb-3">
+                <div className="p-2 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-[10px] font-mono text-[#5F5E5B] dark:text-[#9B9B99] truncate mb-3">
                   {p.hierarchy_path || `${p.full_name} > Trackaa > ${p.role}`}
                 </div>
 
-                <div className="pt-2 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-slate-400">{p.is_admin ? 'Admin' : 'Member'}</span>
+                <div className="pt-2 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">{p.is_admin ? 'Admin' : 'Member'}</span>
                   <button
                     type="button"
                     onClick={handleNavigateToComms}
-                    className="text-xs font-semibold text-trackaa-green hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                   >
                     <span>Send Message</span>
                     <MessageSquare className="w-3 h-3" />
@@ -1723,14 +1723,14 @@ const TaskRow: React.FC<TaskRowProps> = ({
   const taggedMembers = profiles.filter(p => task.tagged_member_ids?.includes(p.id));
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] hover:border-trackaa-green/40 transition-all gap-2.5">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] hover:border-[#047857]/40 transition-all gap-2.5">
       <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
         <button
           type="button"
           onClick={() => onToggle(task.id)}
           className={`mt-0.5 sm:mt-0 w-5 h-5 rounded-lg border flex items-center justify-center flex-shrink-0 transition-all ${
             task.completed
-              ? 'bg-trackaa-green border-trackaa-green text-white'
+              ? 'bg-[#047857] border-trackaa-green text-white'
               : 'border-slate-400 hover:border-trackaa-green'
           }`}
         >
@@ -1741,7 +1741,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <span
               className={`text-xs ${
-                task.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200 font-semibold'
+                task.completed ? 'line-through text-[#5F5E5B] dark:text-[#9B9B99]' : 'text-[#191919] dark:text-[#D4D4D2] font-semibold'
               }`}
             >
               {task.title}
@@ -1749,7 +1749,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
 
             {/* Linked Milestone Tag */}
             {linkedMilestone && (
-              <span className="px-2 py-0.2 rounded-md text-[10px] font-medium bg-trackaa-navy/20 dark:bg-white/10 text-trackaa-green border border-trackaa-green/20 flex items-center gap-1">
+              <span className="px-2 py-0.2 rounded-md text-[10px] font-medium bg-trackaa-navy/20 dark:bg-white/10 text-[#047857] dark:text-[#34D399] border border-trackaa-green/20 flex items-center gap-1">
                 <Flag className="w-2.5 h-2.5" />
                 <span className="truncate max-w-[120px]">{linkedMilestone.title}</span>
               </span>
@@ -1757,7 +1757,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
 
             {/* Attachments Indicator */}
             {task.attachments && task.attachments.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/5 dark:bg-white/10 text-slate-400 flex items-center gap-1">
+              <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/5 dark:bg-white/10 text-[#5F5E5B] dark:text-[#9B9B99] flex items-center gap-1">
                 <Paperclip className="w-2.5 h-2.5" />
                 <span>{task.attachments.length}</span>
               </span>
@@ -1766,10 +1766,10 @@ const TaskRow: React.FC<TaskRowProps> = ({
 
           {/* Tagged members preview */}
           {taggedMembers.length > 0 && (
-            <div className="flex items-center gap-1 mt-1 text-[10px] text-slate-400">
+            <div className="flex items-center gap-1 mt-1 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
               <span className="font-medium">Tagged:</span>
               {taggedMembers.map(m => (
-                <span key={m.id} className="text-trackaa-green font-semibold">
+                <span key={m.id} className="text-[#047857] dark:text-[#34D399] font-semibold">
                   @{m.full_name.split(' ')[0]}
                 </span>
               ))}
@@ -1796,7 +1796,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
         <button
           type="button"
           onClick={() => onEdit(task)}
-          className="text-slate-400 hover:text-trackaa-green transition-colors p-1"
+          className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#047857] dark:text-[#34D399] transition-colors p-1"
           title="Edit Task & Attachments"
         >
           <Edit2 className="w-3.5 h-3.5" />
@@ -1806,7 +1806,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
         <button
           type="button"
           onClick={() => onDelete(task.id)}
-          className="text-slate-400 hover:text-rose-400 transition-colors p-1"
+          className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400 transition-colors p-1"
           title="Delete Task"
         >
           <Trash2 className="w-3.5 h-3.5" />

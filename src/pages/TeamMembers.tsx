@@ -10,14 +10,14 @@ export const TeamMembers: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#191919] dark:text-white tracking-tight">
               Team & Collaborators
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-black/5 dark:bg-white/10 text-[#37352F] dark:text-[#C4C4C2]">
               {profiles.length} Members
             </span>
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <p className="mt-1 text-xs sm:text-sm text-[#5F5E5B] dark:text-[#B8B8B6]">
             Workload allocation and team capacity across your startups
           </p>
         </div>
@@ -31,7 +31,7 @@ export const TeamMembers: React.FC = () => {
           return (
             <div
               key={member.id}
-              className="rounded-3xl glass-panel p-6 border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-sm flex flex-col justify-between"
+              className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030] shadow-sm flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start gap-4 mb-4">
@@ -48,14 +48,14 @@ export const TeamMembers: React.FC = () => {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                    <h3 className="text-base font-bold text-[#191919] dark:text-white truncate">
                       {member.full_name}
                     </h3>
-                    <div className="flex items-center gap-1.5 mt-0.5 text-xs text-trackaa-green font-medium">
+                    <div className="flex items-center gap-1.5 mt-0.5 text-xs text-[#047857] dark:text-[#34D399] font-medium">
                       <Shield className="w-3 h-3" />
                       <span>{member.role}</span>
                     </div>
-                    <div className="flex items-center gap-1 mt-1 text-xs text-slate-400 truncate">
+                    <div className="flex items-center gap-1 mt-1 text-xs text-[#5F5E5B] dark:text-[#9B9B99] truncate">
                       <Mail className="w-3 h-3 flex-shrink-0" />
                       <span className="truncate">{member.email}</span>
                     </div>
@@ -63,9 +63,9 @@ export const TeamMembers: React.FC = () => {
                 </div>
 
                 {/* Capacity & Task Meter */}
-                <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E9E9E7] dark:border-[#2F2F2F] mb-4">
+                <div className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] mb-4">
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="font-semibold text-[#37352F] dark:text-[#C4C4C2]">
                       Workload Capacity
                     </span>
                     <span className={`font-bold ${
@@ -75,25 +75,25 @@ export const TeamMembers: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#E7E7E4] dark:bg-[#333333] overflow-hidden">
                     <div
                       style={{ width: `${Math.min(memberTasks.length * 25, 100)}%` }}
                       className={`h-full rounded-full transition-all ${
-                        memberTasks.length >= 4 ? 'bg-amber-500' : 'bg-trackaa-green'
+                        memberTasks.length >= 4 ? 'bg-amber-500' : 'bg-[#047857]'
                       }`}
                     />
                   </div>
 
-                  <div className="flex justify-between text-[11px] text-slate-400 mt-2">
+                  <div className="flex justify-between text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-2">
                     <span>{memberTasks.length} pending execution</span>
                     <span>{completedTasks.length} completed</span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs text-slate-400">
+              <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs text-[#5F5E5B] dark:text-[#9B9B99]">
                 <span>Direct Collaborator</span>
-                <span className="text-trackaa-green font-semibold">Active</span>
+                <span className="text-[#047857] dark:text-[#34D399] font-semibold">Active</span>
               </div>
             </div>
           );

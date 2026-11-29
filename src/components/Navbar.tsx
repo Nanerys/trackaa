@@ -64,8 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const navLinkClass = (active: boolean) =>
     `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
       active
-        ? 'bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#191919] dark:text-white'
-        : 'text-[#787774] dark:text-[#9B9B9B] hover:bg-[#F7F7F5] dark:hover:bg-[#252525] hover:text-[#191919] dark:hover:text-white'
+        ? 'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#0F1E36] dark:text-[#A8C0E0]'
+        : 'text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F7F7F5] dark:hover:bg-[#252525] hover:text-[#191919] dark:hover:text-white'
     }`;
 
   return (
@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
 
               {switcherOpen && (
                 <div className="absolute left-0 mt-2 w-64 glass-dropdown rounded-lg p-1.5 z-50 animate-slide-up">
-                  <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#9B9A97]">
+                  <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
                     Your startups
                   </div>
                   <div className="max-h-60 overflow-y-auto space-y-0.5">
@@ -120,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                           }}
                           className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left text-xs font-medium transition-colors ${
                             isActive
-                              ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]'
+                              ? 'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#0F1E36] dark:text-[#A8C0E0]'
                               : 'text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#2A2A2A]'
                           }`}
                         >
@@ -133,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                           )}
                           <div className="flex-1 min-w-0">
                             <div className="truncate">{s.name}</div>
-                            <div className="text-[10px] capitalize text-[#9B9A97]">
+                            <div className="text-[10px] capitalize text-[#5F5E5B] dark:text-[#B8B8B6]">
                               {s.stage.replace('_', ' ')}
                             </div>
                           </div>
@@ -185,7 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
             </Link>
           </nav>
         ) : (
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-[#787774] dark:text-[#9B9B9B]">
+          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
             <a href="#how-it-works" className="hover:text-[#191919] dark:hover:text-white transition-colors">
               Features
             </a>
@@ -204,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#787774] dark:text-[#9B9B9B] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -244,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                       <div className="text-xs font-semibold text-[#191919] dark:text-white truncate">
                         {currentUser.full_name}
                       </div>
-                      <div className="text-[11px] text-[#9B9A97] truncate">{currentUser.email}</div>
+                      <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">{currentUser.email}</div>
                     </div>
 
                     <Link
