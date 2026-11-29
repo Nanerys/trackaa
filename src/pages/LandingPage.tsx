@@ -33,27 +33,54 @@ export const LandingPage: React.FC = () => {
     { id: 3, text: 'Ship beta build & review 5 customer clips', done: false, tag: 'Product' },
   ]);
 
-  // Faint background words that pop when tapped
+  // Faint background words that burst into confetti when tapped
   const [poppedWords, setPoppedWords] = useState<Record<number, boolean>>({});
+  const [bursts, setBursts] = useState<
+    Array<{
+      id: number;
+      x: number;
+      y: number;
+      bits: Array<{ dx: number; dy: number; size: number; color: string; delay: number }>;
+    }>
+  >([]);
+
   const floatingWords = [
     'trackaa', 'momentum', 'growth', 'ship', 'runway', 'blockers', 'customers', 'investors',
     'roadmap', 'finance', 'clarity', 'focus', 'velocity', 'founders', 'product', 'decks',
     'SAFE', 'burn', 'team', 'launch', 'iterate', 'traction', 'calm', 'vault', 'tasks',
-    'notes', 'pitch', 'equity', 'hustle', 'build',
+    'notes', 'pitch', 'equity', 'hustle', 'build', 'grind', 'users', 'signals', 'rev',
+    'seed', 'series A', 'demo', 'ship it', 'feedback', 'insights', 'decisions', 'weekly',
+    'sync', 'dashboard', 'ledger', 'milestones', 'kanban', 'calendar', 'stories', 'proof',
+    'trust', 'hiring', 'culture', 'scaling', 'vision', 'goals', 'metrics', 'wins', 'lessons', 'next',
   ].map((word, i) => ({
     word,
-    x: (i * 29 + 7) % 92 + 2,
-    y: (i * 17 + 11) % 88 + 4,
-    size: 9 + (i % 5) * 2,
+    x: (i * 29 + 7) % 96 + 2,
+    y: (i * 17 + 11) % 92 + 3,
+    size: 8 + (i % 6) * 2,
     delay: (i % 7) * -2.3,
     duration: 11 + (i % 6) * 2.5,
   }));
 
-  const popWord = (index: number) => {
+  const popWord = (index: number, event: React.MouseEvent<HTMLButtonElement>) => {
     setPoppedWords(prev => ({ ...prev, [index]: true }));
-    window.setTimeout(() => {
-      setPoppedWords(prev => ({ ...prev, [index]: false }));
-    }, 700);
+
+    const colors = ['#047857', '#0F1E36', '#B45309', '#6D28D9', '#059669'];
+    const bits = Array.from({ length: 16 }, (_, j) => {
+      const angle = (Math.PI * 2 * j) / 16 + Math.random() * 0.5;
+      const distance = 55 + Math.random() * 85;
+      return {
+        dx: Math.cos(angle) * distance,
+        dy: Math.sin(angle) * distance,
+        size: 4 + Math.random() * 7,
+        color: colors[j % colors.length],
+        delay: Math.random() * 0.12,
+      };
+    });
+    const id = Date.now() + Math.random();
+    setBursts(prev => [...prev, { id, x: event.pageX, y: event.pageY, bits }]);
+
+    window.setTimeout(() => setBursts(prev => prev.filter(b => b.id !== id)), 1100);
+    window.setTimeout(() => setPoppedWords(prev => ({ ...prev, [index]: false })), 700);
   };
 
   // Interactive pricing slider state
@@ -83,13 +110,13 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-white dark:bg-[#191919] text-[#191919] dark:text-[#EDEDEC] transition-colors duration-200">
-      {/* Faint drifting founder words — hidden on small screens for a clean mobile view */}
-      <div className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden sm:block">
+      {/* Faint drifting founder words */}
+      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
         {floatingWords.map((w, i) => (
           <button
             key={`${w.word}-${i}`}
             type="button"
-            onClick={() => popWord(i)}
+            onClick={e => popWord(i, e)}
             aria-hidden="true"
             tabIndex={-1}
             className={`float-word pointer-events-auto whitespace-nowrap font-semibold uppercase tracking-widest text-[#0F1E36]/[0.055] hover:text-[#047857]/30 dark:text-[#A8C0E0]/[0.07] ${
@@ -108,6 +135,30 @@ export const LandingPage: React.FC = () => {
               <span className="absolute -right-3 -top-3 text-sm">💥</span>
             )}
           </button>
+        ))}
+
+        {bursts.map(burst => (
+          <div
+            key={burst.id}
+            className="pointer-events-none absolute"
+            style={{ left: burst.x, top: burst.y }}
+          >
+            {burst.bits.map((bit, j) => (
+              <span
+                key={j}
+                className="burst-particle"
+                style={
+                  {
+                    '--dx': `${bit.dx}px`,
+                    '--dy': `${bit.dy}px`,
+                    '--size': `${bit.size}px`,
+                    background: bit.color,
+                    animationDelay: `${bit.delay}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
         ))}
       </div>
 
@@ -176,7 +227,7 @@ export const LandingPage: React.FC = () => {
             <br />
             <span className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-2">
               <span className="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-[#047857] flex-shrink-0" />
-              <span className="px-3 py-1 sm:px-6 rounded-full bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] text-[0.78em] sm:text-base">
+              <span className="px-4 sm:px-6 py-1 rounded-full bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]">
                 without the chaos.
               </span>
             </span>
@@ -702,8 +753,9 @@ export const LandingPage: React.FC = () => {
         </div>
       </footer>
 
-      <InteractiveTourModal isOpen={isTourOpen} onClose={() => setIsTourOpen(false)} />
       </div>
+
+      <InteractiveTourModal isOpen={isTourOpen} onClose={() => setIsTourOpen(false)} />
     </div>
   );
 };
