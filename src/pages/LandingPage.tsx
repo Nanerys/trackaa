@@ -16,11 +16,10 @@ import {
   ShieldCheck,
   Flame,
   StickyNote,
-  Sparkles,
 } from 'lucide-react';
 
 export const LandingPage: React.FC = () => {
-  const { login, theme, toggleTheme } = useApp();
+  const { theme, toggleTheme } = useApp();
   const navigate = useNavigate();
 
   // Interactive Tour Modal state
@@ -35,6 +34,8 @@ export const LandingPage: React.FC = () => {
 
   // Faint background words that burst into confetti when tapped
   const [poppedWords, setPoppedWords] = useState<Record<number, boolean>>({});
+  const [wordPositions, setWordPositions] = useState<Record<number, { x: number; y: number }>>({});
+  const [respawningWords, setRespawningWords] = useState<Record<number, boolean>>({});
   const [bursts, setBursts] = useState<
     Array<{
       id: number;
@@ -85,7 +86,19 @@ export const LandingPage: React.FC = () => {
     setBursts(prev => [...prev, { id, x: event.pageX, y: event.pageY, bits }]);
 
     window.setTimeout(() => setBursts(prev => prev.filter(b => b.id !== id)), 1100);
-    window.setTimeout(() => setPoppedWords(prev => ({ ...prev, [index]: false })), 700);
+
+    // Balloon pop: the word vanishes, then respawns somewhere new
+    window.setTimeout(() => {
+      setWordPositions(prev => ({
+        ...prev,
+        [index]: { x: 3 + Math.random() * 92, y: 4 + Math.random() * 88 },
+      }));
+      setPoppedWords(prev => ({ ...prev, [index]: false }));
+      setRespawningWords(prev => ({ ...prev, [index]: true }));
+      window.setTimeout(() => {
+        setRespawningWords(prev => ({ ...prev, [index]: false }));
+      }, 500);
+    }, 650);
   };
 
   // Interactive pricing slider state
@@ -108,15 +121,6 @@ export const LandingPage: React.FC = () => {
     setDemoTasks(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)));
   };
 
-  const handleInstantDemo = async () => {
-    const { error } = await login('demo@trackaa.app', 'Demo Founder');
-    if (error) {
-      navigate('/auth');
-      return;
-    }
-    navigate('/dashboard');
-  };
-
   return (
     <div className="relative min-h-screen bg-white dark:bg-[#191919] text-[#191919] dark:text-[#EDEDEC] transition-colors duration-200">
       {/* Faint drifting founder words */}
@@ -129,11 +133,11 @@ export const LandingPage: React.FC = () => {
             aria-hidden="true"
             tabIndex={-1}
             className={`float-word pointer-events-auto whitespace-nowrap font-semibold uppercase tracking-widest text-[#0F1E36]/[0.055] hover:text-[#047857]/30 dark:text-[#A8C0E0]/[0.07] ${
-              poppedWords[i] ? 'word-pop' : ''
+              poppedWords[i] ? 'word-pop' : respawningWords[i] ? 'word-respawn' : ''
             }`}
             style={{
-              left: `${w.x}%`,
-              top: `${w.y}%`,
+              left: `${wordPositions[i]?.x ?? w.x}%`,
+              top: `${wordPositions[i]?.y ?? w.y}%`,
               fontSize: `${w.size}px`,
               animationDelay: `${w.delay}s`,
               animationDuration: `${w.duration}s`,
@@ -183,10 +187,9 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsTourOpen(true)}
-              className="hover:text-[#191919] dark:hover:text-white transition-colors flex items-center gap-1.5"
+              className="hover:text-[#191919] dark:hover:text-white transition-colors"
             >
-              <Sparkles className="w-4 h-4 text-[#047857]" />
-              <span>Product tour</span>
+              Product tour
             </button>
             <a href="#how-it-works" className="hover:text-[#191919] dark:hover:text-white transition-colors">
               How it works
@@ -210,7 +213,7 @@ export const LandingPage: React.FC = () => {
             </button>
 
             <Link
-              to="/auth"
+              to="/auth?mode=signin"
               className="hidden sm:inline-flex px-3 py-2 text-sm font-medium text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] rounded-lg transition-colors"
             >
               Log in
@@ -218,7 +221,7 @@ export const LandingPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={handleInstantDemo}
+              onClick={() => navigate('/auth?mode=signup')}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#047857] text-white text-sm font-semibold hover:bg-[#065F46] transition-colors"
             >
               <span>Get started</span>
@@ -250,7 +253,7 @@ export const LandingPage: React.FC = () => {
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               type="button"
-              onClick={handleInstantDemo}
+              onClick={() => navigate('/auth?mode=signup')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#047857] text-white text-sm font-semibold hover:bg-[#065F46] transition-colors"
             >
               Get started free
@@ -630,7 +633,7 @@ export const LandingPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={handleInstantDemo}
+              onClick={() => navigate('/auth?mode=signup')}
               className="w-full py-3 rounded-lg bg-[#047857] text-white text-sm font-semibold hover:bg-[#065F46] transition-colors"
             >
               Launch your workspace at ${displayPrice}/mo
@@ -748,8 +751,14 @@ export const LandingPage: React.FC = () => {
             <a href="#pricing" className="hover:text-[#191919] dark:hover:text-white transition-colors">
               Pricing
             </a>
-            <Link to="/auth" className="hover:text-[#191919] dark:hover:text-white transition-colors font-medium">
+            <Link to="/auth?mode=signin" className="hover:text-[#191919] dark:hover:text-white transition-colors font-medium">
               Founder login
+            </Link>
+            <Link to="/terms" className="hover:text-[#191919] dark:hover:text-white transition-colors">
+              Terms
+            </Link>
+            <Link to="/privacy" className="hover:text-[#191919] dark:hover:text-white transition-colors">
+              Privacy
             </Link>
             <button
               type="button"

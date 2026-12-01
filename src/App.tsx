@@ -8,6 +8,7 @@ import { StartupDetail } from './pages/StartupDetail';
 import { Comms } from './pages/Comms';
 import { Settings } from './pages/Settings';
 import { Auth } from './pages/Auth';
+import { Legal } from './pages/Legal';
 import { NewStartupModal } from './components/NewStartupModal';
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -40,6 +41,8 @@ export const AppContent: React.FC = () => {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/terms" element={<Legal type="terms" />} />
+        <Route path="/privacy" element={<Legal type="privacy" />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/startups/:id" element={<StartupDetail />} />
         <Route path="/comms" element={<Comms />} />

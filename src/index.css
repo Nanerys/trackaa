@@ -263,9 +263,13 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .float-word.word-pop {
-  animation: word-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1 !important;
-  color: rgba(4, 120, 87, 0.65) !important;
+  animation: word-pop 0.65s cubic-bezier(0.34, 1.2, 0.64, 1) 1 forwards !important;
+  color: rgba(4, 120, 87, 0.7) !important;
   z-index: 5;
+}
+
+.float-word.word-respawn {
+  animation: word-respawn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 1 !important;
 }
 
 .burst-particle {
@@ -289,11 +293,14 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes word-pop {
-  0% { transform: scale(1) rotate(0deg); }
-  35% { transform: scale(2.6) rotate(-14deg); }
-  60% { transform: scale(0.7) rotate(10deg); }
-  80% { transform: scale(1.25) rotate(-4deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  45% { transform: scale(2.2) rotate(-12deg); opacity: 1; }
+  100% { transform: scale(3.2) rotate(10deg); opacity: 0; }
+}
+
+@keyframes word-respawn {
+  0% { transform: scale(0.3); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .quiet-grid {

@@ -146,24 +146,17 @@ export const Auth: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           {/* Left Column: Brand Story */}
           <div className="hidden md:flex md:col-span-5 flex-col items-start text-left p-7 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020]">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#047857]" />
-              Founder operating system
-            </span>
-
-            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-5 leading-snug tracking-tight">
-              From 2 AM idea to Series A.
+            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white leading-snug tracking-tight">
+              For Founders who want to stay organized from day one.
             </h3>
-            <p className="text-sm text-[#5F5E5B] dark:text-[#B8B8B6] mt-2 leading-relaxed">
-              All your execution, SAFE pitch decks, blocker audits, and real cash runway in one calm home.
-            </p>
 
             <div className="mt-6 flex flex-col gap-2.5 w-full">
               {[
-                'Execution & milestone gates',
-                'Asset vault for decks and SAFE notes',
-                'Real-time cash runway',
-                'Isolated comms per startup',
+                'Create and measure milestones',
+                'Track customer conversations',
+                'Keep vital docs and links handy',
+                'Communicate with your team easily',
+                'Track the finance of your startup',
               ].map(item => (
                 <div key={item} className="flex items-center gap-2 text-xs text-[#37352F] dark:text-[#D4D4D2]">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] dark:text-[#6EE7B7] flex-shrink-0" />
@@ -233,7 +226,7 @@ export const Auth: React.FC = () => {
                 <div className="relative flex items-center justify-center mb-5">
                   <div className="border-t border-[#E9E9E7] dark:border-[#2F2F2F] w-full" />
                   <span className="bg-white dark:bg-[#202020] px-3 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] absolute">
-                    or use founder email
+                    use email
                   </span>
                 </div>
 
@@ -242,7 +235,7 @@ export const Auth: React.FC = () => {
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Work Email
+                        Email
                       </label>
                       <div className="relative">
                         <input
@@ -331,7 +324,7 @@ export const Auth: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Startup Work Email *
+                        Email *
                       </label>
                       <div className="relative">
                         <input
@@ -528,7 +521,15 @@ export const Auth: React.FC = () => {
         </div>
 
         <p className="mt-6 text-center text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
-          By signing in, you agree to Trackaa's Terms of Service and Privacy Policy.
+          By signing in, you agree to our{' '}
+          <Link to="/terms" className="font-medium text-[#047857] dark:text-[#34D399] hover:underline">
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy" className="font-medium text-[#047857] dark:text-[#34D399] hover:underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </div>
 
