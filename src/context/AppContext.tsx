@@ -381,10 +381,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (!supabaseUserId || !authReady) return;
     const timer = window.setTimeout(() => {
-      void supabase.from('trackaa_workspaces').upsert({
-        user_id: supabaseUserId,
-        state: workspaceRef.current,
-      });
+      void (async () => {
+        const { error } = await supabase.from('trackaa_workspaces').upsert({
+          user_id: supabaseUserId,
+          state: workspaceRef.current,
+        });
+        if (error) console.error('Workspace sync failed:', error.message);
+      })();
     }, 500);
     return () => window.clearTimeout(timer);
   }, [
