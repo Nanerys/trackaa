@@ -108,8 +108,12 @@ export const LandingPage: React.FC = () => {
     setDemoTasks(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)));
   };
 
-  const handleInstantDemo = () => {
-    login('founder@trackaa.com', 'Triumph Ugoji');
+  const handleInstantDemo = async () => {
+    const { error } = await login('demo@trackaa.app', 'Demo Founder');
+    if (error) {
+      navigate('/auth');
+      return;
+    }
     navigate('/dashboard');
   };
 

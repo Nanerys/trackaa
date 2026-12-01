@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { supabase } from '../lib/supabase';
 import { TrackaaLogo } from '../components/TrackaaLogo';
 import {
   Mail,
@@ -40,52 +41,85 @@ export const Auth: React.FC = () => {
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
   const [customGoogleEmail, setCustomGoogleEmail] = useState('');
 
-  const { login, resetAdminPassword } = useApp();
+  const { login, signIn, signUp, resetAdminPassword } = useApp();
   const navigate = useNavigate();
+  const [authError, setAuthError] = useState('');
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    const finalEmail = email.trim() || 'Trylonofficial@gmail.com';
-    const finalName = fullName.trim() || finalEmail.split('@')[0];
-    login(finalEmail, finalName);
-    navigate('/dashboard');
-  };
-
-  const handleSignUp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password !== confirmPassword) {
-      alert('Passwords do not match. Please verify.');
+    setAuthError('');
+    if (!email.trim() || !password) {
+      setAuthError('Enter your email and password.');
       return;
     }
-    const finalEmail = email.trim() || 'founder@trackaa.com';
-    const finalName = fullName.trim() || 'Founder';
-    login(finalEmail, finalName);
+    const { error } = await signIn(email.trim(), password);
+    if (error) {
+      setAuthError(error);
+      return;
+    }
     navigate('/dashboard');
   };
 
-  const handleGoogleSelect = (userEmail: string, userName: string) => {
-    login(userEmail, userName);
-    setIsGoogleModalOpen(false);
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    if (!email.trim() || !password) {
+      setAuthError('Enter your email and password.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setAuthError('Passwords do not match.');
+      return;
+    }
+    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName.trim());
+    if (error) {
+      setAuthError(error);
+      return;
+    }
+    if (needsConfirmation) {
+      setAuthError('Check your email to confirm your account, then sign in.');
+      setMode('signin');
+      return;
+    }
     navigate('/dashboard');
+  };
+
+  const handleDemo = async () => {
+    setAuthError('');
+    const { error } = await login('demo@trackaa.app', 'Demo Founder');
+    if (error) {
+      setAuthError(error);
+      return;
+    }
+    navigate('/dashboard');
+  };
+
+  const handleGoogleSelect = (_userEmail?: string, _userName?: string) => {
+    setIsGoogleModalOpen(false);
+    setAuthError('Google sign-in is coming soon. Use email/password or the demo account.');
   };
 
   const handleCustomGoogleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customGoogleEmail.trim()) return;
-    const name = customGoogleEmail.split('@')[0];
-    login(customGoogleEmail.trim(), name);
     setIsGoogleModalOpen(false);
-    navigate('/dashboard');
+    setAuthError('Google sign-in is coming soon. Use email/password or the demo account.');
   };
 
-  const handleForgotRequest = (e: React.FormEvent) => {
+  const handleForgotRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) {
       setForgotError('Please enter your registered email address.');
       return;
     }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth?mode=signin`,
+    });
+    if (error) {
+      setForgotError(error.message);
+      return;
+    }
     setForgotError('');
-    setForgotStep('reset');
+    setForgotStep('success');
   };
 
   const handleForgotSubmit = (e: React.FormEvent) => {
@@ -259,6 +293,12 @@ export const Auth: React.FC = () => {
                       </div>
                     </div>
 
+                    {authError && (
+                      <p className="text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5]">
+                        {authError}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
                       className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all active:scale-[0.98]"
@@ -334,6 +374,12 @@ export const Auth: React.FC = () => {
                         />
                       </div>
                     </div>
+
+                    {authError && (
+                      <p className="text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5]">
+                        {authError}
+                      </p>
+                    )}
 
                     <button
                       type="submit"
@@ -466,12 +512,12 @@ export const Auth: React.FC = () => {
 
             {/* Quick Demo Access at Bottom */}
             <div className="mt-5 pt-4 border-t border-black/5 dark:border-white/10 text-center">
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mb-2">
+                Demo: demo@trackaa.app · TrackaaDemo2026!
+              </p>
               <button
                 type="button"
-                onClick={() => {
-                  login('founder@trackaa.com', 'Triumph Ugoji');
-                  navigate('/dashboard');
-                }}
+                onClick={handleDemo}
                 className="w-full py-2.5 px-3 rounded-xl bg-[#047857]/10 text-[#047857] dark:text-[#34D399] font-semibold text-xs hover:bg-[#047857]/20 transition-all flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />

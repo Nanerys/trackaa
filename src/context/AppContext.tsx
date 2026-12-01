@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
 import {
   Startup,
   Task,
@@ -61,8 +63,11 @@ interface AppContextType {
   themeMode: 'system' | 'dark' | 'light';
   toggleTheme: () => void;
   isAuthenticated: boolean;
+  authReady: boolean;
   currentUser: Profile;
-  login: (email: string, name?: string) => void;
+  login: (email: string, name?: string) => Promise<{ error: string | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, name?: string) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   logout: () => void;
   updateProfile: (updates: Partial<Profile>) => void;
   resetAdminPassword: (newPass: string) => void;
@@ -241,6 +246,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return localStorage.getItem('trackaa_auth') === 'true';
   });
+  const [authReady, setAuthReady] = useState(false);
+  const [supabaseUserId, setSupabaseUserId] = useState<string | null>(null);
+  const loadedUserRef = useRef<string | null>(null);
 
   const [currentUser, setCurrentUser] = useState<Profile>(() => {
     const saved = localStorage.getItem('trackaa_current_user_v3');
@@ -288,6 +296,102 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('trackaa_current_user_v3', JSON.stringify(currentUser));
   }, [currentUser]);
+
+  // Latest workspace snapshot, used for Supabase sync without stale closures
+  const workspaceRef = useRef<Record<string, unknown>>({});
+  workspaceRef.current = {
+    startups, tasks, blockers, milestones, interactions, assets, finances,
+    profiles, channels, messages, statusReports, roadmapItems, taskColumns,
+    currentUser, currentStartupId, themeMode,
+  };
+
+  const applySession = useCallback(async (session: Session | null) => {
+    if (!session?.user) {
+      setIsAuthenticated(false);
+      setSupabaseUserId(null);
+      setAuthReady(true);
+      return;
+    }
+
+    const uid = session.user.id;
+    const email = session.user.email || '';
+    const name =
+      (session.user.user_metadata?.full_name as string | undefined) ||
+      email.split('@')[0] ||
+      'Founder';
+
+    setSupabaseUserId(uid);
+    setIsAuthenticated(true);
+    localStorage.setItem('trackaa_auth', 'true');
+    setCurrentUser(prev => ({ ...prev, id: uid, email: email || prev.email, full_name: name }));
+
+    if (loadedUserRef.current === uid) return;
+    loadedUserRef.current = uid;
+    setAuthReady(false);
+
+    const { data } = await supabase
+      .from('trackaa_workspaces')
+      .select('state')
+      .eq('user_id', uid)
+      .maybeSingle();
+
+    const saved = data?.state as Record<string, any> | null;
+    if (saved && typeof saved === 'object') {
+      if (Array.isArray(saved.startups)) setStartups(saved.startups);
+      if (Array.isArray(saved.tasks)) setTasks(saved.tasks);
+      if (Array.isArray(saved.blockers)) setBlockers(saved.blockers);
+      if (Array.isArray(saved.milestones)) setMilestones(saved.milestones);
+      if (Array.isArray(saved.interactions)) setInteractions(saved.interactions);
+      if (Array.isArray(saved.assets)) setAssets(saved.assets);
+      if (Array.isArray(saved.finances)) setFinances(saved.finances);
+      if (Array.isArray(saved.profiles)) setProfiles(saved.profiles);
+      if (Array.isArray(saved.channels)) setChannels(saved.channels);
+      if (Array.isArray(saved.messages)) setMessages(saved.messages);
+      if (Array.isArray(saved.statusReports)) setStatusReports(saved.statusReports);
+      if (Array.isArray(saved.roadmapItems)) setRoadmapItems(saved.roadmapItems);
+      if (Array.isArray(saved.taskColumns)) setTaskColumns(saved.taskColumns);
+      if (saved.currentUser) setCurrentUser(saved.currentUser);
+      if (typeof saved.currentStartupId === 'string') setCurrentStartupId(saved.currentStartupId);
+      if (saved.themeMode === 'light' || saved.themeMode === 'dark' || saved.themeMode === 'system') {
+        setThemeMode(saved.themeMode);
+      }
+    } else {
+      await supabase.from('trackaa_workspaces').upsert({
+        user_id: uid,
+        state: workspaceRef.current,
+      });
+    }
+    setAuthReady(true);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) void applySession(data.session);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      void applySession(session);
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [applySession]);
+
+  useEffect(() => {
+    if (!supabaseUserId || !authReady) return;
+    const timer = window.setTimeout(() => {
+      void supabase.from('trackaa_workspaces').upsert({
+        user_id: supabaseUserId,
+        state: workspaceRef.current,
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [
+    startups, tasks, blockers, milestones, interactions, assets, finances,
+    profiles, channels, messages, statusReports, roadmapItems, taskColumns,
+    currentUser, currentStartupId, themeMode, supabaseUserId, authReady,
+  ]);
 
   // Sync to local storage
   useEffect(() => {
@@ -343,21 +447,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const login = (email: string, name?: string) => {
-    setIsAuthenticated(true);
-    localStorage.setItem('trackaa_auth', 'true');
-    if (email) {
+  const signIn = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error: error?.message || null };
+  };
+
+  const signUp = async (email: string, password: string, name?: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name || email.split('@')[0] } },
+    });
+    return { error: error?.message || null, needsConfirmation: !data.session };
+  };
+
+  // One-click demo: signs into the seeded Supabase demo account
+  const login = async (email: string, name?: string) => {
+    const { error } = await signIn('demo@trackaa.app', 'TrackaaDemo2026!');
+    if (!error && email) {
       setCurrentUser(prev => ({
         ...prev,
-        email,
-        full_name: name || email.split('@')[0],
+        full_name: name || prev.full_name,
       }));
     }
+    return { error };
   };
 
   const logout = () => {
+    loadedUserRef.current = null;
+    setSupabaseUserId(null);
     setIsAuthenticated(false);
     localStorage.removeItem('trackaa_auth');
+    void supabase.auth.signOut();
   };
 
   const resetAdminPassword = (newPass: string) => {
@@ -842,8 +963,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         themeMode,
         toggleTheme,
         isAuthenticated,
+        authReady,
         currentUser,
         login,
+        signIn,
+        signUp,
         logout,
         updateProfile,
         resetAdminPassword,

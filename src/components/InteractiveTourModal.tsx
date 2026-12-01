@@ -159,10 +159,10 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
     }
   };
 
-  const handleLaunchWorkspace = () => {
-    login('founder@trackaa.com', 'Triumph Ugoji');
+  const handleLaunchWorkspace = async () => {
+    const { error } = await login('demo@trackaa.app', 'Demo Founder');
     onClose();
-    navigate('/dashboard');
+    navigate(error ? '/auth' : '/dashboard');
   };
 
   const toggleMockTask = (id: number) => {
