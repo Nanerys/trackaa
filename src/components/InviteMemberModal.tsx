@@ -87,7 +87,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
             </div>
             <div>
               <h2 className="text-sm font-bold text-[#191919] dark:text-white">Invite Team Member & Set Roles</h2>
-              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Provide credentials and customize granular module access</p>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Add team members to your startup and control what they can do</p>
             </div>
           </div>
           <button
@@ -206,7 +206,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
             <div className="flex items-center justify-between mb-2 pt-2 border-t border-[#E7E7E4] dark:border-[#303030]">
               <label className="text-xs font-bold uppercase tracking-wider text-[#37352F] dark:text-[#C4C4C2] flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" />
-                <span>Granular Module Access & Permissions</span>
+                <span>roles and permissions</span>
               </label>
               <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Select what this member can see</span>
             </div>

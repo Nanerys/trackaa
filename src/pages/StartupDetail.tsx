@@ -167,6 +167,7 @@ export const StartupDetail: React.FC = () => {
   const [selectedRoadmapItemId, setSelectedRoadmapItemId] = useState<string | null>(null);
   const [isRoadmapItemModalOpen, setIsRoadmapItemModalOpen] = useState(false);
   const [newItemTitle, setNewItemTitle] = useState('');
+  const [newItemDescription, setNewItemDescription] = useState('');
   const [newItemColor, setNewItemColor] = useState('#047857');
   const [newItemStart, setNewItemStart] = useState(new Date().toISOString().split('T')[0]);
   const [newItemEnd, setNewItemEnd] = useState('');
@@ -183,6 +184,10 @@ export const StartupDetail: React.FC = () => {
   // Blocker resolution input state
   const [resolvingBlockerId, setResolvingBlockerId] = useState<string | null>(null);
   const [resolutionText, setResolutionText] = useState('');
+  const [blockerSearch, setBlockerSearch] = useState('');
+  const [blockerFilter, setBlockerFilter] = useState<'all' | 'open' | 'resolved'>('all');
+  const [blockerView, setBlockerView] = useState<'cards' | 'list'>('cards');
+  const [expandedBlockers, setExpandedBlockers] = useState<Record<string, boolean>>({});
 
   // Asset filtering
   const [assetCategoryFilter, setAssetCategoryFilter] = useState<string>('all');
@@ -215,6 +220,14 @@ export const StartupDetail: React.FC = () => {
   // Filtered entity sets for this startup
   const startupTasks = tasks.filter(t => t.project_id === startup.id);
   const startupBlockers = blockers.filter(b => b.project_id === startup.id);
+  const filteredBlockers = startupBlockers.filter(b => {
+    const matchesSearch = b.description.toLowerCase().includes(blockerSearch.toLowerCase());
+    const matchesFilter =
+      blockerFilter === 'all' ||
+      (blockerFilter === 'open' && !b.resolved) ||
+      (blockerFilter === 'resolved' && b.resolved);
+    return matchesSearch && matchesFilter;
+  });
   const startupMilestones = milestones.filter(m => m.project_id === startup.id);
   const startupInteractions = interactions.filter(i => i.project_id === startup.id);
   const startupAssets = assets.filter(a => a.project_id === startup.id);
@@ -1189,152 +1202,237 @@ export const StartupDetail: React.FC = () => {
 
       {/* Tab 3: Blockers */}
       {activeTab === 'blockers' && (
-        <div className="space-y-6 animate-fade-in">
-          <div className="flex items-center justify-between">
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-[#191919] dark:text-white">Blockers</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Document roadblocks and capture permanent institutional resolution narratives</p>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                document and resolve everything holding you back
+              </p>
             </div>
             <button
               type="button"
               onClick={() => setIsBlockerModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 shadow-md"
+              className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#B91C1C] text-white font-semibold text-xs hover:bg-[#991B1B]"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Log Blocker</span>
+              <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
+              <span>Log blocker</span>
             </button>
           </div>
 
-          <div className="max-w-3xl space-y-3">
-            {startupBlockers.map(b => (
-              <div
-                key={b.id}
-                className={`rounded-xl p-4 border transition-all ${
-                  b.resolved
-                    ? 'bg-emerald-500/5 border-emerald-500/20'
-                    : 'bg-rose-500/5 border-rose-500/20'
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px] max-w-xs">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#5F5E5B] dark:text-[#9B9B99]" />
+              <input
+                type="text"
+                placeholder="Search blockers..."
+                value={blockerSearch}
+                onChange={e => setBlockerSearch(e.target.value)}
+                className="field w-full pl-8 pr-3 py-2 text-xs"
+              />
+            </div>
+            <select
+              value={blockerFilter}
+              onChange={e => setBlockerFilter(e.target.value as any)}
+              aria-label="Filter blockers"
+              className="field px-3 py-2 text-xs"
+            >
+              <option value="all">All blockers</option>
+              <option value="open">Open</option>
+              <option value="resolved">Resolved</option>
+            </select>
+            <div className="segmented flex items-center gap-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setBlockerView('cards')}
+                className={`segment px-2.5 py-1.5 font-semibold ${
+                  blockerView === 'cards'
+                    ? 'segment-active'
+                    : 'text-[#5F5E5B] dark:text-[#B8B8B6]'
                 }`}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={`mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center ${
-                        b.resolved ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]' : 'bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5]'
-                      }`}
-                    >
-                      {b.resolved ? <CheckCircle2 className="w-4 h-4" /> : <AlertOctagon className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#191919] dark:text-white">
-                          {b.description}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white">
-                          {b.severity}
-                        </span>
-                      </div>
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setBlockerView('list')}
+                className={`segment px-2.5 py-1.5 font-semibold ${
+                  blockerView === 'list'
+                    ? 'segment-active'
+                    : 'text-[#5F5E5B] dark:text-[#B8B8B6]'
+                }`}
+              >
+                List
+              </button>
+            </div>
+          </div>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+          {filteredBlockers.length === 0 ? (
+            <div className="glass-panel p-10 text-center text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+              No blockers match this view.
+            </div>
+          ) : (
+            <div className={blockerView === 'cards' ? 'max-w-2xl space-y-2' : 'max-w-2xl glass-panel divide-y divide-[#E7E7E4] dark:divide-[#303030]'}>
+              {filteredBlockers.map(b => {
+                const isLong = b.description.length > 110;
+                const isExpanded = !!expandedBlockers[b.id];
+                const dateText = new Date(b.created_at).toLocaleDateString('en-US', {
+                  month: 'short', day: 'numeric', year: 'numeric',
+                });
+                const meta = (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                    <span>Logged {dateText}</span>
+                    {b.resolved && (
+                      <>
                         <span>
-                          Logged{' '}
-                          {new Date(b.created_at).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
+                          Resolved{' '}
+                          {b.resolved_at
+                            ? new Date(b.resolved_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                            : '—'}
                         </span>
-                        {b.resolved && (
-                          <>
-                            <span>
-                              Resolved{' '}
-                              {b.resolved_at
-                                ? new Date(b.resolved_at).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                  })
-                                : '—'}
-                            </span>
-                            <span>
-                              By{' '}
-                              {b.resolved_by
-                                ? profiles.find(p => p.id === b.resolved_by)?.full_name || b.resolved_by
-                                : 'Unrecorded'}
-                            </span>
-                          </>
-                        )}
+                        <span>
+                          By {b.resolved_by ? profiles.find(p => p.id === b.resolved_by)?.full_name || b.resolved_by : 'Unrecorded'}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                );
+                const attachments = b.attachments || [];
+
+                return blockerView === 'cards' ? (
+                  <div
+                    key={b.id}
+                    className={`rounded-lg p-3 border ${
+                      b.resolved
+                        ? 'bg-emerald-500/5 border-emerald-500/20'
+                        : 'bg-rose-500/5 border-rose-500/20'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <div
+                        className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 ${
+                          b.resolved
+                            ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]'
+                            : 'bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5]'
+                        }`}
+                      >
+                        {b.resolved ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertOctagon className="w-3.5 h-3.5" />}
                       </div>
-
-                      {b.resolved && b.resolution && (
-                        <div className="mt-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                          <span className="font-semibold text-[#047857] dark:text-[#34D399]">
-                            Resolution Narrative:
-                          </span>{' '}
-                          <span className="text-[#37352F] dark:text-[#C4C4C2]">{b.resolution}</span>
-                        </div>
-                      )}
-
-                      {!b.resolved && resolvingBlockerId === b.id && (
-                        <div className="mt-3 p-3 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 space-y-2">
-                          <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2]">
-                            How was this blocker resolved? (Audit Trail)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="e.g., Escalated to Stripe account executive; utility verification approved."
-                            value={resolutionText}
-                            onChange={e => setResolutionText(e.target.value)}
-                            className="w-full px-3 py-1.5 rounded-lg text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                          />
-                          <div className="flex gap-2 justify-end">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className={`text-xs font-semibold text-[#191919] dark:text-white ${isLong && !isExpanded ? 'line-clamp-2' : ''}`}>
+                                {b.description}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase bg-rose-600 text-white">
+                                {b.severity}
+                              </span>
+                            </div>
+                            {isLong && (
+                              <button
+                                type="button"
+                                onClick={() => setExpandedBlockers(prev => ({ ...prev, [b.id]: !prev[b.id] }))}
+                                className="mt-0.5 text-[10px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
+                              >
+                                {isExpanded ? 'View less' : 'View more'}
+                              </button>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            {!b.resolved && resolvingBlockerId !== b.id && (
+                              <button
+                                type="button"
+                                onClick={() => { setResolvingBlockerId(b.id); setResolutionText(''); }}
+                                className="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#047857] text-white hover:bg-[#065F46]"
+                              >
+                                Resolve
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => setResolvingBlockerId(null)}
-                              className="px-2.5 py-1 text-xs text-[#5F5E5B] dark:text-[#9B9B99] hover:text-white"
+                              onClick={() => deleteBlocker(b.id)}
+                              className="p-1 text-[#7A7976] hover:text-[#B91C1C]"
+                              aria-label="Delete blocker"
                             >
-                              Cancel
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleResolveSubmit(b.id)}
-                              className="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs"
-                            >
-                              Save & Clear Blocker
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
-                      )}
+
+                        <div className="mt-1.5">{meta}</div>
+
+                        {attachments.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {attachments.map((url, i) => (
+                              <a
+                                key={i}
+                                href={url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030] text-[10px] font-medium text-[#2F4D7A] dark:text-[#A8C0E0]"
+                              >
+                                <Paperclip className="w-3 h-3" />
+                                {url.startsWith('data:image') ? `Image ${i + 1}` : `Attachment ${i + 1}`}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+
+                        {b.resolved && b.resolution && (
+                          <p className="mt-2 text-[11px] text-[#37352F] dark:text-[#C4C4C2]">
+                            <span className="font-semibold text-[#047857] dark:text-[#34D399]">Resolution: </span>
+                            {b.resolution}
+                          </p>
+                        )}
+
+                        {!b.resolved && resolvingBlockerId === b.id && (
+                          <div className="mt-2 p-2 rounded-md inset space-y-1.5">
+                            <label className="block text-[11px] font-semibold text-[#37352F] dark:text-[#D4D4D2]">
+                              How was this blocker resolved?
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="How did you clear it?"
+                              value={resolutionText}
+                              onChange={e => setResolutionText(e.target.value)}
+                              className="field w-full px-2 py-1.5 text-xs"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button type="button" onClick={() => setResolvingBlockerId(null)} className="px-2 py-1 text-[10px] text-[#5F5E5B] hover:text-[#191919]">
+                                Cancel
+                              </button>
+                              <button type="button" onClick={() => handleResolveSubmit(b.id)} className="px-2.5 py-1 rounded-md bg-[#047857] text-white text-[10px] font-semibold">
+                                Save
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    {!b.resolved && resolvingBlockerId !== b.id && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setResolvingBlockerId(b.id);
-                          setResolutionText('');
-                        }}
-                        className="px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
-                      >
-                        Resolve & Document
+                ) : (
+                  <div key={b.id} className="px-3 py-2 flex items-center gap-3">
+                    {b.resolved ? <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] flex-shrink-0" /> : <AlertOctagon className="w-3.5 h-3.5 text-[#B91C1C] flex-shrink-0" />}
+                    <span className={`text-xs flex-1 min-w-0 truncate ${isLong && !isExpanded ? '' : ''} ${b.description.length > 110 && !isExpanded ? 'truncate' : ''}`}>
+                      {b.description}
+                    </span>
+                    {isLong && (
+                      <button type="button" onClick={() => setExpandedBlockers(prev => ({ ...prev, [b.id]: !prev[b.id] }))} className="text-[10px] font-semibold text-[#047857] dark:text-[#34D399]">
+                        {isExpanded ? 'Less' : 'More'}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => deleteBlocker(b.id)}
-                      className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
+                    <span className="text-[10px] text-[#7A7976]">{dateText}</span>
+                    <button type="button" onClick={() => deleteBlocker(b.id)} className="p-1 text-[#7A7976] hover:text-[#B91C1C]">
+                      <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
-
       {/* Tab 4: Roadmap & Milestones */}
       {activeTab === 'roadmap' && (
         <div className="space-y-5 animate-fade-in">
@@ -1493,13 +1591,14 @@ export const StartupDetail: React.FC = () => {
                         );
                       })}
 
-                      {selectedRoadmapItem && (
-                        <div className="px-4 py-3 border-t border-[#E7E7E4] dark:border-[#303030]">
-                          {renderMilestonePanel(selectedRoadmapItem)}
-                        </div>
-                      )}
                     </div>
                   </div>
+
+                  {selectedRoadmapItem && (
+                    <div className="px-4 py-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+                      {renderMilestonePanel(selectedRoadmapItem)}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="glass-panel divide-y divide-[#E7E7E4] dark:divide-[#303030]">
@@ -1553,7 +1652,7 @@ export const StartupDetail: React.FC = () => {
               <div>
                 <h2 className="text-sm font-semibold text-[#191919] dark:text-white">New roadmap item</h2>
                 <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-0.5">
-                  Add milestones now so the workstream has a plan
+                  what is the plan my gee?
                 </p>
               </div>
               <button
@@ -1576,6 +1675,19 @@ export const StartupDetail: React.FC = () => {
                   onChange={e => setNewItemTitle(e.target.value)}
                   placeholder="e.g., Public launch"
                   className="field w-full px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                  Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={newItemDescription}
+                  onChange={e => setNewItemDescription(e.target.value)}
+                  placeholder="What is this workstream about?"
+                  className="field w-full px-3 py-2 text-xs resize-none"
                 />
               </div>
 
@@ -1691,6 +1803,7 @@ export const StartupDetail: React.FC = () => {
                     {
                       project_id: startup.id,
                       title: newItemTitle.trim(),
+                      description: newItemDescription.trim(),
                       color: newItemColor,
                       start_date: newItemStart,
                       end_date: newItemEnd,
@@ -1698,6 +1811,7 @@ export const StartupDetail: React.FC = () => {
                     newItemMilestones
                   );
                   setNewItemTitle('');
+                  setNewItemDescription('');
                   setNewItemEnd('');
                   setNewItemMilestones([]);
                   setNewMilestoneTitle('');

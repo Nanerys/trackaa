@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { StartupStage, PriorityLevel } from '../types';
-import { X, Upload, Globe, Calendar, Rocket, Sparkles } from 'lucide-react';
+import { X, Upload, Globe, Calendar, Rocket } from 'lucide-react';
 
 interface NewStartupModalProps {
   isOpen: boolean;
@@ -62,7 +62,7 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
             </div>
             <div>
               <h2 className="text-base font-bold text-[#191919] dark:text-white">Launch New Startup</h2>
-              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Add a portfolio venture to your Trackaa OS</p>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">A journey of a thousand miles start with this step</p>
             </div>
           </div>
           <button
@@ -96,7 +96,7 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
               <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
                 Startup Brand Logo
               </label>
-              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Click avatar box to upload custom brand icon</p>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">click to upload your logo</p>
             </div>
           </div>
 
@@ -212,7 +212,6 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
               type="submit"
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5" />
               <span>Create Startup</span>
             </button>
           </div>

@@ -78,7 +78,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
             </div>
             <div>
               <h2 className="text-sm font-bold text-[#191919] dark:text-white">Log Customer Interaction</h2>
-              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Capture founder discoveries, quotes, and artifacts</p>
+              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">capture feedback from your customers starting from day 1</p>
             </div>
           </div>
           <button
@@ -170,7 +170,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
 
           <div>
             <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
-              Founder & Handler Insights *
+              Insight from conversation
             </label>
             <textarea
               required

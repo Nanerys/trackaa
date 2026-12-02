@@ -125,6 +125,7 @@ export interface Blocker {
   created_at: string;
   resolved_at?: string;
   resolved_by?: string;
+  attachments?: string[];
 }
 
 export interface MilestoneCondition {
@@ -150,6 +151,7 @@ export interface RoadmapItem {
   id: string;
   project_id: string;
   title: string;
+  description?: string;
   color: string;
   start_date: string;
   end_date: string;

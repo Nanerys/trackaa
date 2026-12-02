@@ -37,9 +37,12 @@ export const Dashboard: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 animate-fade-in">
       {/* Page title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
-          My startups
-        </h1>
+        <div>
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
+            My startups
+          </h1>
+          <p className="mt-1 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">All your startups live here</p>
+        </div>
 
         <button
           type="button"
