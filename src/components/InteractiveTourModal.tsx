@@ -58,7 +58,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
 
   // Slide 4: Comms message input
   const [chatMessages, setChatMessages] = useState([
-    { id: 1, sender: 'Mirabel Kalu', role: 'PM2', text: 'Hey team! Attached our latest SAFE pitch deck from the Asset Vault for quick review.', attachment: 'Trackaa Pre-Seed Pitch Deck v2.4 (PDF)' },
+    { id: 1, sender: 'Mirabel Kalu', role: 'PM2', text: 'Hey team! Attached our latest SAFE pitch deck from the Assets Vault for quick review.', attachment: 'Trackaa Pre-Seed Pitch Deck v2.4 (PDF)' },
     { id: 2, sender: 'Triumph Ugoji', role: 'Founder', text: 'Looks crisp. Runway is locked at 18 months, let’s close this round before Friday.', attachment: null },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -135,7 +135,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
     },
     {
       id: 'asset-vault',
-      tabTitle: 'Founder Asset Vault',
+      tabTitle: 'Founder Assets Vault',
       icon: FolderLock,
       badge: 'Step 6 of 6 • Investor Ready',
       title: 'A central vault for your pitch decks and SAFE notes',
@@ -566,13 +566,13 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
               </div>
             )}
 
-            {/* Widget 6: Founder Asset Vault */}
+            {/* Widget 6: Founder Assets Vault */}
             {currentSlide === 5 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] flex items-center gap-1.5">
                     <FolderLock className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Founder Asset Vault</span>
+                    <span>Founder Assets Vault</span>
                   </span>
                   <span className="text-[10px] text-cyan-400 font-semibold">One-Click Investor Access</span>
                 </div>

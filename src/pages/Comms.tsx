@@ -150,6 +150,7 @@ export const Comms: React.FC = () => {
   const filteredProfiles = profiles.filter(
     p =>
       p.id !== currentUser.id &&
+      (!p.startup_ids || p.startup_ids.includes(activeStartup?.id || '')) &&
       (p.full_name.toLowerCase().includes(searchMember.toLowerCase()) ||
         p.role.toLowerCase().includes(searchMember.toLowerCase()) ||
         (p.department && p.department.toLowerCase().includes(searchMember.toLowerCase())))
@@ -815,7 +816,11 @@ export const Comms: React.FC = () => {
         </div>
       )}
 
-      <InviteMemberModal isOpen={isInviteModalOpen} onClose={() => setIsInviteModalOpen(false)} />
+      <InviteMemberModal
+        isOpen={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        startupId={activeStartup?.id || ''}
+      />
     </div>
   );
 };

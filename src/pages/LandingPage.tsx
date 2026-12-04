@@ -460,7 +460,7 @@ export const LandingPage: React.FC = () => {
               <ul className="space-y-3 text-sm text-[#37352F] dark:text-[#D4D4D2]">
                 {[
                   'One operating system — everything you need to ship is visible.',
-                  'The Asset Vault keeps pitch decks and SAFE notes one click away.',
+                  'The Assets Vault keeps pitch decks and SAFE notes one click away.',
                   'Real-time runway: you always know how many months you have.',
                   'Unified Comms lets you tag tasks, blockers, and receipts into chat.',
                 ].map(item => (
@@ -493,7 +493,7 @@ export const LandingPage: React.FC = () => {
               },
               {
                 icon: FolderLock,
-                title: 'Founder Asset Vault',
+                title: 'Founder Assets Vault',
                 body: 'A permanent home for SAFE agreements, pitch decks, incorporation files, and Figma links.',
               },
               {
@@ -616,7 +616,7 @@ export const LandingPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 mb-7 pt-5 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
               {[
                 'Unlimited tasks & milestone condition gates',
-                'Founder Asset Vault (SAFE notes, decks, PRDs)',
+                'Founder Assets Vault (SAFE notes, decks, PRDs)',
                 'Finance & cash runway hub with burn gauge',
                 'Comms hub with Common Room & sub-groups',
                 'Contextual tagging of tasks & receipts in chat',

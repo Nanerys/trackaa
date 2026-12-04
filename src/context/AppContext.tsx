@@ -137,6 +137,7 @@ interface AppContextType {
 
   // Asset Actions
   addAsset: (asset: Omit<StartupAsset, 'id' | 'created_at'>) => void;
+  updateAsset: (id: string, updates: Partial<StartupAsset>) => void;
   deleteAsset: (id: string) => void;
 
   // Finance Actions
@@ -150,6 +151,7 @@ interface AppContextType {
   clearUnreadForUser: (userId: string) => void;
 
   // Team & RBAC
+  updateMember: (id: string, updates: Partial<Profile>) => void;
   inviteMember: (data: {
     email: string;
     full_name: string;
@@ -157,6 +159,7 @@ interface AppContextType {
     department?: string;
     temporary_password?: string;
     permissions: UserPermissions;
+    startup_id: string;
   }) => Profile;
 
   // Financial Metrics
@@ -243,7 +246,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [profiles, setProfiles] = useState<Profile[]>(() => {
     const saved = localStorage.getItem('trackaa_profiles_v3');
-    return saved ? JSON.parse(saved) : initialProfiles;
+    const list: Profile[] = saved ? JSON.parse(saved) : initialProfiles;
+    return list.map(p => ({
+      ...p,
+      startup_ids:
+        p.startup_ids ||
+        (p.is_admin
+          ? initialStartups.map(s => s.id)
+          : [initialStartups[0]?.id || 'startup-trackaa']),
+    }));
   });
 
   const [channels, setChannels] = useState<ChatChannel[]>(() => {
@@ -837,6 +848,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAssets(prev => [newAsset, ...prev]);
   };
 
+  const updateAsset = (id: string, updates: Partial<StartupAsset>) => {
+    setAssets(prev => prev.map(a => (a.id === id ? { ...a, ...updates } : a)));
+  };
+
   const deleteAsset = (id: string) => {
     setAssets(prev => prev.filter(a => a.id !== id));
   };
@@ -896,6 +911,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Team & RBAC
+  const updateMember = (id: string, updates: Partial<Profile>) => {
+    setProfiles(prev => prev.map(p => (p.id === id ? { ...p, ...updates } : p)));
+    if (currentUser.id === id) setCurrentUser(prev => ({ ...prev, ...updates }));
+  };
+
   const inviteMember = (data: {
     email: string;
     full_name: string;
@@ -903,6 +923,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     department?: string;
     temporary_password?: string;
     permissions: UserPermissions;
+    startup_id: string;
   }): Profile => {
     const hierarchy = `${data.full_name} > Trackaa > ${data.role} > ${data.department || 'Operations'}`;
     const newMember: Profile = {
@@ -918,6 +939,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       is_admin: false,
       permissions: data.permissions,
       temporary_password: data.temporary_password || Math.random().toString(36).slice(-8),
+      startup_ids: [data.startup_id],
     };
     setProfiles(prev => [...prev, newMember]);
     return newMember;
@@ -1052,6 +1074,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addInteraction,
         deleteInteraction,
         addAsset,
+        updateAsset,
         deleteAsset,
         addFinance,
         deleteFinance,
@@ -1060,6 +1083,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleUserActiveStatus,
         clearUnreadForUser,
         inviteMember,
+        updateMember,
         getTotalCapitalIn,
         getTotalExpenses,
         getNetCash,

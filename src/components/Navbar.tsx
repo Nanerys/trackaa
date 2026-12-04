@@ -35,6 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   } = useApp();
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -42,6 +43,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const switcherRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
+  const memberStartups = startups.filter(
+    s => !currentUser.startup_ids || currentUser.startup_ids.includes(s.id)
+  );
   const totalUnread = profiles.reduce((sum, p) => sum + (p.unread_count || 0), 0);
   const assignedTasks = tasks.filter(
     t =>
@@ -53,6 +57,30 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
     e => e.event_date >= new Date().toISOString().split('T')[0]
   ).length;
   const hasNotifications = totalUnread > 0 || assignedTasks > 0 || upcomingEvents > 0;
+
+  const notifications = [
+    ...profiles
+      .filter(p => (p.unread_count || 0) > 0)
+      .map(p => ({
+        id: `msg-${p.id}`,
+        label: `${p.unread_count} unread message${p.unread_count === 1 ? '' : 's'} from ${p.full_name}`,
+        path: '/comms',
+      })),
+    ...tasks
+      .filter(t => !t.completed && t.assigned_to === currentUser.id)
+      .map(t => ({
+        id: `task-${t.id}`,
+        label: `Assigned: ${t.title}`,
+        path: `/startups/${t.project_id}`,
+      })),
+    ...calendarEvents
+      .filter(e => e.event_date >= new Date().toISOString().split('T')[0])
+      .map(e => ({
+        id: `event-${e.id}`,
+        label: `Upcoming: ${e.title} · ${e.event_date}`,
+        path: `/startups/${e.project_id}`,
+      })),
+  ];
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -90,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
             <TrackaaLogo size="sm" />
           </Link>
 
-          {isAuthenticated && startups.length > 0 && (
+          {isAuthenticated && memberStartups.length > 0 && (
             <div className="relative" ref={switcherRef}>
               <button
                 type="button"
@@ -120,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                     Your startups
                   </div>
                   <div className="max-h-60 overflow-y-auto space-y-0.5">
-                    {startups.map(s => {
+                    {memberStartups.map(s => {
                       const isActive = s.id === currentStartupId;
                       return (
                         <button
@@ -214,18 +242,48 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
         {/* Right: Actions, Theme, & User Profile */}
         <div className="flex items-center gap-2">
           {isAuthenticated && (
-            <button
-              type="button"
-              onClick={() => navigate('/comms')}
-              aria-label="Notifications"
-              title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s) · ${upcomingEvents} upcoming event(s)`}
-              className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
-            >
-              <Bell className={`w-4 h-4 ${hasNotifications ? 'text-[#047857] dark:text-[#34D399]' : ''}`} />
-              {hasNotifications && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#B91C1C] ring-2 ring-white dark:ring-[#191919]" />
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen(prev => !prev)}
+                aria-label="Notifications"
+                aria-expanded={notificationsOpen}
+                title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s) · ${upcomingEvents} upcoming event(s)`}
+                className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
+              >
+                <Bell className={`w-4 h-4 ${hasNotifications ? 'text-[#047857] dark:text-[#34D399]' : ''}`} />
+                {hasNotifications && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#B91C1C] ring-2 ring-white dark:ring-[#191919]" />
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-2 w-72 glass-dropdown p-1.5 z-50 animate-slide-up">
+                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
+                    Notifications
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] px-2.5 py-3 text-center">
+                      You're all caught up.
+                    </p>
+                  ) : (
+                    notifications.map(item => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          navigate(item.path);
+                        }}
+                        className="w-full text-left px-2.5 py-2 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                      >
+                        {item.label}
+                      </button>
+                    ))
+                  )}
+                </div>
               )}
-            </button>
+            </div>
           )}
 
           <button

@@ -12,6 +12,7 @@ export const Dashboard: React.FC = () => {
     getStartupProgress,
     getActiveBlockerCount,
     getEstimatedRunwayMonths,
+    currentUser,
   } = useApp();
 
   const navigate = useNavigate();
@@ -20,7 +21,10 @@ export const Dashboard: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isNewStartupOpen, setIsNewStartupOpen] = useState(false);
 
-  const filteredStartups = startups.filter(s => {
+  const memberStartups = startups.filter(
+    s => !currentUser.startup_ids || currentUser.startup_ids.includes(s.id)
+  );
+  const filteredStartups = memberStartups.filter(s => {
     const matchesStage = stageFilter === 'all' || s.stage === stageFilter;
     const matchesSearch =
       s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

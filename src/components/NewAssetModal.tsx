@@ -78,7 +78,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
               <FolderLock className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Store in Asset Vault</h2>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Store in Assets Vault</h2>
               <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">Preserve critical startup artifacts & documents</p>
             </div>
           </div>

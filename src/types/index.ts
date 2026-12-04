@@ -55,6 +55,7 @@ export interface Profile {
   permissions?: UserPermissions;
   temporary_password?: string;
   is_admin?: boolean;
+  startup_ids?: string[];
 }
 
 // Pinned Status Report (Post-it note style status update)

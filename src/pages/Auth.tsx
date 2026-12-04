@@ -134,11 +134,24 @@ export const Auth: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#191919] flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-hidden">
-      {/* Pixelated Trackaa monogram pattern behind the auth panels */}
+      {/* Repeating real Trackaa mark behind the auth panels */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-16 opacity-[0.07] dark:opacity-[0.12]"
-        style={{ backgroundImage: 'url(/trackaa-pixel-pattern.svg)', backgroundSize: '96px 96px' }}
+        className="pointer-events-none absolute -inset-16 opacity-[0.06] dark:hidden"
+        style={{
+          backgroundImage: 'url(/trackaa-mark-dark.png)',
+          backgroundSize: '104px 104px',
+          backgroundRepeat: 'repeat',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-16 opacity-[0.07] hidden dark:block"
+        style={{
+          backgroundImage: 'url(/trackaa-mark-light.png)',
+          backgroundSize: '104px 104px',
+          backgroundRepeat: 'repeat',
+        }}
       />
       <div className="relative z-10 w-full max-w-4xl">
         {/* Brand Header */}

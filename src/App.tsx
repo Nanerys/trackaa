@@ -38,8 +38,12 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 export const AppContent: React.FC = () => {
   const { authReady, isAuthenticated } = useApp();
+  const location = useLocation();
 
-  if (isAuthenticated && !authReady) return <LoadingScreen />;
+  const publicRoutes = ['/', '/auth', '/terms', '/privacy'];
+  const isPublicRoute = publicRoutes.includes(location.pathname);
+
+  if (!isPublicRoute && isAuthenticated && !authReady) return <LoadingScreen />;
 
   return (
     <AppLayout>

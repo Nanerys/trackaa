@@ -9,11 +9,13 @@ import { NewBlockerModal } from '../components/NewBlockerModal';
 import { NewMilestoneModal } from '../components/NewMilestoneModal';
 import { NewInteractionModal } from '../components/NewInteractionModal';
 import { NewAssetModal } from '../components/NewAssetModal';
+import { EditAssetModal } from '../components/EditAssetModal';
+import { EditMemberModal } from '../components/EditMemberModal';
 import { NewFinanceModal } from '../components/NewFinanceModal';
 import { InviteMemberModal } from '../components/InviteMemberModal';
 import { StartupSettingsModal } from '../components/StartupSettingsModal';
 import { AddStatusReportModal } from '../components/AddStatusReportModal';
-import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StartupAsset, StatusReport, UserPermissions } from '../types';
+import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StartupAsset, StatusReport, UserPermissions, Profile } from '../types';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -124,6 +126,10 @@ export const StartupDetail: React.FC = () => {
   const [isMilestoneModalOpen, setIsMilestoneModalOpen] = useState(false);
   const [isInteractionModalOpen, setIsInteractionModalOpen] = useState(false);
   const [isAssetModalOpen, setIsAssetModalOpen] = useState(false);
+  const [isEditAssetOpen, setIsEditAssetOpen] = useState(false);
+  const [editingAsset, setEditingAsset] = useState<StartupAsset | null>(null);
+  const [isEditMemberOpen, setIsEditMemberOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<Profile | null>(null);
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -251,6 +257,9 @@ export const StartupDetail: React.FC = () => {
   const startupEvents = calendarEvents
     .filter(e => e.project_id === startup.id)
     .sort((a, b) => a.event_date.localeCompare(b.event_date));
+  const startupProfiles = profiles.filter(
+    p => !p.startup_ids || p.startup_ids.includes(startup.id)
+  );
   const startupStatusReports = statusReports.filter(r => r.startup_id === startup.id);
 
   // Date Grouping for Tasks
@@ -777,7 +786,7 @@ export const StartupDetail: React.FC = () => {
           { id: 'blockers', label: `Blockers (${startupBlockers.length})`, icon: AlertOctagon },
           { id: 'roadmap', label: 'Roadmap', icon: Flag, restricted: !permissions.canViewRoadmap },
           { id: 'interactions', label: `Feedback (${startupInteractions.length})`, icon: MessageSquare, restricted: !permissions.canViewFeedback },
-          { id: 'assets', label: `Asset Vault (${startupAssets.length})`, icon: FolderLock, restricted: !permissions.canViewVault },
+          { id: 'assets', label: `Assets Vault (${startupAssets.length})`, icon: FolderLock, restricted: !permissions.canViewVault },
           { id: 'finances', label: 'Finance', icon: DollarSign, restricted: !permissions.canViewFinances },
           { id: 'comms_team', label: 'Team', icon: MessageSquare },
         ].map(tab => {
@@ -2129,12 +2138,12 @@ export const StartupDetail: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 6: Asset Vault */}
+      {/* Tab 6: Assets Vault */}
       {activeTab === 'assets' && (
         <div className="space-y-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Founder Asset Vault</h2>
+              <h2 className="text-lg font-bold text-[#191919] dark:text-white">Founder Assets Vault</h2>
               <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">Centralized storage for pitch decks, SAFE notes, incorporation docs, and brand marks</p>
             </div>
             <button
@@ -2158,13 +2167,27 @@ export const StartupDetail: React.FC = () => {
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider navy-soft text-[#2F4D7A] dark:text-[#A8C0E0]">
                       {asset.category.replace('_', ' ')}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => deleteAsset(asset.id)}
-                      className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingAsset(asset);
+                          setIsEditAssetOpen(true);
+                        }}
+                        aria-label={`Edit ${asset.title}`}
+                        className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#047857]"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteAsset(asset.id)}
+                        aria-label={`Delete ${asset.title}`}
+                        className="text-[#5F5E5B] dark:text-[#9B9B99] hover:text-rose-400"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <h3 className="text-xs font-bold text-[#191919] dark:text-white line-clamp-2 mb-2">
                     {asset.title}
@@ -2341,10 +2364,22 @@ export const StartupDetail: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {profiles.map(p => (
+            {startupProfiles.map(p => (
               <div
                 key={p.id}
-                className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030]"
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setEditingMember(p);
+                  setIsEditMemberOpen(true);
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    setEditingMember(p);
+                    setIsEditMemberOpen(true);
+                  }
+                }}
+                className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] cursor-pointer hover:border-[#047857]/40 transition-colors"
               >
                 <div className="flex items-start gap-3.5 mb-3">
                   <div className="relative">
@@ -2379,7 +2414,10 @@ export const StartupDetail: React.FC = () => {
                   <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">{p.is_admin ? 'Admin' : 'Member'}</span>
                   <button
                     type="button"
-                    onClick={handleNavigateToComms}
+                    onClick={e => {
+                      e.stopPropagation();
+                      handleNavigateToComms();
+                    }}
                     className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                   >
                     <span>Send Message</span>
@@ -2405,8 +2443,10 @@ export const StartupDetail: React.FC = () => {
       <NewMilestoneModal projectId={startup.id} isOpen={isMilestoneModalOpen} onClose={() => setIsMilestoneModalOpen(false)} />
       <NewInteractionModal projectId={startup.id} isOpen={isInteractionModalOpen} onClose={() => setIsInteractionModalOpen(false)} />
       <NewAssetModal projectId={startup.id} isOpen={isAssetModalOpen} onClose={() => setIsAssetModalOpen(false)} />
+      <EditAssetModal asset={editingAsset} isOpen={isEditAssetOpen} onClose={() => setIsEditAssetOpen(false)} />
+      <EditMemberModal member={editingMember} isOpen={isEditMemberOpen} onClose={() => setIsEditMemberOpen(false)} />
       <NewFinanceModal projectId={startup.id} isOpen={isFinanceModalOpen} onClose={() => setIsFinanceModalOpen(false)} />
-      <InviteMemberModal isOpen={isInviteModalOpen} onClose={() => setIsInviteModalOpen(false)} />
+      <InviteMemberModal isOpen={isInviteModalOpen} onClose={() => setIsInviteModalOpen(false)} startupId={startup.id} />
       <StartupSettingsModal startup={startup} isOpen={isSettingsModalOpen} onClose={() => setIsSettingsModalOpen(false)} />
       <AddStatusReportModal startupId={startup.id} isOpen={isStatusReportModalOpen} onClose={() => setIsStatusReportModalOpen(false)} />
     </div>

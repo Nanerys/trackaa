@@ -18,9 +18,10 @@ import {
 interface InviteMemberModalProps {
   isOpen: boolean;
   onClose: () => void;
+  startupId: string;
 }
 
-export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, onClose }) => {
+export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, onClose, startupId }) => {
   const { inviteMember } = useApp();
 
   const [email, setEmail] = useState('');
@@ -72,6 +73,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
       department: department.trim(),
       temporary_password: tempPassword,
       permissions,
+      startup_id: startupId,
     });
 
     onClose();
@@ -284,7 +286,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 </div>
               </label>
 
-              {/* Asset Vault access */}
+              {/* Assets Vault access */}
               <label
                 onClick={() => togglePermission('canViewVault')}
                 className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
@@ -294,7 +296,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
                 }`}
               >
                 <div className="text-xs">
-                  <div className="font-semibold">Founder Asset Vault</div>
+                  <div className="font-semibold">Founder Assets Vault</div>
                   <div className="text-[10px] opacity-75">Access pitch decks & legal SAFE docs</div>
                 </div>
                 <div
