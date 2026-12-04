@@ -41,6 +41,7 @@ export const Comms: React.FC = () => {
     blockers,
     interactions,
     assets,
+    calendarEvents,
   } = useApp();
 
   const activeStartup = currentStartup || startups[0];
@@ -74,6 +75,7 @@ export const Comms: React.FC = () => {
   const [newSubgroupDesc, setNewSubgroupDesc] = useState('');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [searchMember, setSearchMember] = useState('');
+  const [selectedEventId, setSelectedEventId] = useState('');
   const [isDmListOpen, setIsDmListOpen] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -126,6 +128,7 @@ export const Comms: React.FC = () => {
         `${currentUser.full_name} > ${activeStartup?.name || 'Trackaa'} > Founder`,
       text: inputText.trim(),
       attachment: selectedAttachment || undefined,
+      event_id: selectedEventId || undefined,
     });
 
     setInputText('');
@@ -487,6 +490,11 @@ export const Comms: React.FC = () => {
                         }`}
                       >
                         <p>{msg.text}</p>
+                        {msg.event_id && (
+                          <p className="mt-1.5 text-[10px] font-semibold text-[#6EE7B7]">
+                            Calendar · {calendarEvents.find(e => e.id === msg.event_id)?.title || 'Event'}
+                          </p>
+                        )}
 
                         {msg.attachment && (
                           <div className="mt-2.5 p-2.5 rounded-lg bg-[#0F1E36] border border-[#2B4368] flex items-start gap-2.5">
@@ -710,6 +718,24 @@ export const Comms: React.FC = () => {
                 onChange={e => setInputText(e.target.value)}
                 className="field flex-1 px-4 py-2.5 text-xs"
               />
+
+              {calendarEvents.filter(e => e.project_id === activeStartup?.id).length > 0 && (
+                <select
+                  value={selectedEventId}
+                  onChange={e => setSelectedEventId(e.target.value)}
+                  aria-label="Reference a calendar event"
+                  className="field max-w-[160px] px-2 py-2.5 text-xs"
+                >
+                  <option value="">No event</option>
+                  {calendarEvents
+                    .filter(e => e.project_id === activeStartup?.id)
+                    .map(e => (
+                      <option key={e.id} value={e.id}>
+                        {e.title}
+                      </option>
+                    ))}
+                </select>
+              )}
 
               <button
                 type="submit"

@@ -13,7 +13,7 @@ import { NewFinanceModal } from '../components/NewFinanceModal';
 import { InviteMemberModal } from '../components/InviteMemberModal';
 import { StartupSettingsModal } from '../components/StartupSettingsModal';
 import { AddStatusReportModal } from '../components/AddStatusReportModal';
-import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StatusReport } from '../types';
+import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StartupAsset, StatusReport, UserPermissions } from '../types';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -104,6 +104,9 @@ export const StartupDetail: React.FC = () => {
     getMonthlyBurnRate,
     getStartupProgress,
     getActiveBlockerCount,
+    calendarEvents,
+    addCalendarEvent,
+    deleteCalendarEvent,
   } = useApp();
 
   const startup = startups.find(s => s.id === id) || startups[0];
@@ -126,6 +129,11 @@ export const StartupDetail: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatusReportModalOpen, setIsStatusReportModalOpen] = useState(false);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [calendarTitle, setCalendarTitle] = useState('');
+  const [calendarDate, setCalendarDate] = useState(new Date().toISOString().split('T')[0]);
+  const [calendarTime, setCalendarTime] = useState('');
+  const [calendarConnected, setCalendarConnected] = useState(false);
   const addMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -205,11 +213,19 @@ export const StartupDetail: React.FC = () => {
   }
 
   // Permissions check for current user
-  const permissions = currentUser.permissions || {
+  const permissions: UserPermissions = currentUser.permissions || {
     canViewRoadmap: true,
+    canEditRoadmap: true,
     canViewFeedback: true,
+    canEditFeedback: true,
     canViewFinances: true,
+    canEditFinances: true,
     canViewVault: true,
+    canEditVault: true,
+    canManageTasks: true,
+    canManageBlockers: true,
+    canCreateSubgroups: true,
+    canDirectMessage: true,
   };
 
   const canManageSettings =
@@ -232,6 +248,9 @@ export const StartupDetail: React.FC = () => {
   const startupInteractions = interactions.filter(i => i.project_id === startup.id);
   const startupAssets = assets.filter(a => a.project_id === startup.id);
   const startupFinances = finances.filter(f => f.project_id === startup.id);
+  const startupEvents = calendarEvents
+    .filter(e => e.project_id === startup.id)
+    .sort((a, b) => a.event_date.localeCompare(b.event_date));
   const startupStatusReports = statusReports.filter(r => r.startup_id === startup.id);
 
   // Date Grouping for Tasks
@@ -345,6 +364,25 @@ export const StartupDetail: React.FC = () => {
       (asset.tags && asset.tags.some(t => t.toLowerCase().includes(assetSearch.toLowerCase())));
     return matchesCat && matchesSearch;
   });
+
+  const visibleAssets = filteredAssets.filter(
+    asset =>
+      asset.visible_to !== 'selected' ||
+      asset.created_by === currentUser.id ||
+      Boolean(asset.allowed_member_ids?.includes(currentUser.id))
+  );
+
+  const handleDownloadAsset = (asset: StartupAsset) => {
+    const url = asset.file_url;
+    if (!url) return;
+    if (!window.confirm(`Download "${asset.title}"?`)) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = asset.title || 'download';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
 
   const handleResolveSubmit = (blockerId: string) => {
     if (!resolutionText.trim()) return;
@@ -503,8 +541,101 @@ export const StartupDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: add menu, settings, lifecycle stage */}
+          {/* Right: calendar, add menu, settings, lifecycle stage */}
           <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsCalendarOpen(prev => !prev)}
+                aria-label="Open venture calendar"
+                aria-expanded={isCalendarOpen}
+                className="btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg navy-soft text-[#2F4D7A] dark:text-[#A8C0E0] border border-[#CBD6E6] dark:border-[#2B4368] relative"
+                title="Events and appointments"
+              >
+                <CalendarDays className="w-4 h-4" />
+                {startupEvents.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#B91C1C] text-white text-[9px] flex items-center justify-center">
+                    {startupEvents.length}
+                  </span>
+                )}
+              </button>
+
+              {isCalendarOpen && (
+                <div className="absolute right-0 mt-2 w-80 glass-dropdown p-3 z-40 animate-slide-up">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E7E7E4] dark:border-[#303030]">
+                    <span className="text-xs font-semibold text-[#191919] dark:text-white">
+                      Calendar · {startup.name}
+                    </span>
+                    <button type="button" onClick={() => setIsCalendarOpen(false)} aria-label="Close calendar" className="text-[#5F5E5B] hover:text-[#191919]">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="max-h-36 overflow-y-auto my-2 space-y-1.5">
+                    {startupEvents.length === 0 && (
+                      <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] py-2 text-center">
+                        No events yet. Add one below.
+                      </p>
+                    )}
+                    {startupEvents.map(event => (
+                      <div key={event.id} className="flex items-center gap-2 text-[11px] px-2 py-1.5 rounded-md inset">
+                        <span className="font-medium text-[#191919] dark:text-white truncate flex-1">{event.title}</span>
+                        <span className="text-[#5F5E5B] dark:text-[#B8B8B6] whitespace-nowrap">
+                          {event.event_date}{event.event_time ? ` · ${event.event_time}` : ''}
+                        </span>
+                        <button type="button" onClick={() => deleteCalendarEvent(event.id)} aria-label={`Delete ${event.title}`} className="text-[#7A7976] hover:text-[#B91C1C]">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1.5 pt-2 border-t border-[#E7E7E4] dark:border-[#303030]">
+                    <input value={calendarTitle} onChange={e => setCalendarTitle(e.target.value)} placeholder="Event or appointment" className="field w-full px-2.5 py-1.5 text-[11px]" />
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input type="date" value={calendarDate} onChange={e => setCalendarDate(e.target.value)} className="field px-2 py-1.5 text-[11px]" />
+                      <input type="time" value={calendarTime} onChange={e => setCalendarTime(e.target.value)} className="field px-2 py-1.5 text-[11px]" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!calendarTitle.trim()) return;
+                        addCalendarEvent({
+                          project_id: startup.id,
+                          title: calendarTitle.trim(),
+                          event_date: calendarDate,
+                          event_time: calendarTime || undefined,
+                        });
+                        setCalendarTitle('');
+                      }}
+                      className="w-full py-1.5 rounded-md bg-[#047857] text-white text-[11px] font-semibold hover:bg-[#065F46]"
+                    >
+                      Add event
+                    </button>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setCalendarConnected(prev => !prev)}
+                        className={`flex-1 py-1.5 rounded-md text-[10px] font-semibold border ${
+                          calendarConnected
+                            ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] border-[#C9E5DA]'
+                            : 'border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#B8B8B6]'
+                        }`}
+                      >
+                        {calendarConnected ? 'Google Calendar connected' : 'Connect Google Calendar'}
+                      </button>
+                      <button type="button" className="px-2 py-1.5 rounded-md border border-[#E7E7E4] dark:border-[#303030] text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                        Other calendars
+                      </button>
+                    </div>
+                    <p className="text-[10px] text-[#7A7976] leading-snug">
+                      Events trigger the notification bell and can be referenced in tasks, blockers and messages.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div
               ref={addMenuRef}
               className="relative"
@@ -530,23 +661,27 @@ export const StartupDetail: React.FC = () => {
                       label: 'Task',
                       icon: CheckSquare,
                       action: () => setIsTaskModalOpen(true),
+                      allowed: permissions.canManageTasks,
                     },
                     {
                       label: 'Blocker',
                       icon: AlertOctagon,
                       action: () => setIsBlockerModalOpen(true),
+                      allowed: permissions.canManageBlockers,
                     },
                     {
                       label: 'Asset',
                       icon: FolderLock,
                       action: () => setIsAssetModalOpen(true),
+                      allowed: permissions.canEditVault,
                     },
                     {
                       label: 'Transaction',
                       icon: DollarSign,
                       action: () => setIsFinanceModalOpen(true),
+                      allowed: permissions.canEditFinances,
                     },
-                  ].map(({ label, icon: Icon, action }) => (
+                  ].filter(item => item.allowed).map(({ label, icon: Icon, action }) => (
                     <button
                       key={label}
                       type="button"
@@ -2013,7 +2148,7 @@ export const StartupDetail: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredAssets.map(asset => (
+            {visibleAssets.map(asset => (
               <div
                 key={asset.id}
                 className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] flex flex-col justify-between"
@@ -2049,15 +2184,26 @@ export const StartupDetail: React.FC = () => {
                   <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] uppercase font-mono">
                     {asset.file_extension || 'LINK'}
                   </span>
-                  <a
-                    href={asset.file_url || asset.external_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
-                  >
-                    <span>Open</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {asset.asset_type === 'link' ? (
+                    <a
+                      href={asset.external_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
+                    >
+                      <span>Open link</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadAsset(asset)}
+                      className="text-xs font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
+                    >
+                      <span>Download</span>
+                      <Download className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

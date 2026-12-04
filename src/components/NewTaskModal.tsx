@@ -29,7 +29,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
   visibility = 'team',
   columnId,
 }) => {
-  const { addTask, profiles, milestones, currentUser } = useApp();
+  const { addTask, profiles, milestones, currentUser, calendarEvents } = useApp();
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
   const [priority, setPriority] = useState<PriorityLevel>('medium');
@@ -37,6 +37,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
   const [taggedMembers, setTaggedMembers] = useState<string[]>([]);
   const [milestoneId, setMilestoneId] = useState('');
   const [milestoneConditionId, setMilestoneConditionId] = useState('');
+  const [eventId, setEventId] = useState('');
   const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
 
   // Temp attachment inputs
@@ -86,6 +87,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
       attachments: attachments.length > 0 ? attachments : undefined,
       visibility,
       column_id: columnId,
+      event_id: eventId || undefined,
     });
 
     setTitle('');
@@ -273,6 +275,23 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
                 </select>
               )}
             </div>
+
+            {calendarEvents.filter(e => e.project_id === projectId).length > 0 && (
+              <select
+                value={eventId}
+                onChange={e => setEventId(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-xl text-xs bg-white dark:bg-[#262626] border border-[#D6D5D1] dark:border-[#3D3D3D] text-[#191919] dark:text-white"
+              >
+                <option value="">No calendar event linked</option>
+                {calendarEvents
+                  .filter(e => e.project_id === projectId)
+                  .map(e => (
+                    <option key={e.id} value={e.id}>
+                      {e.title} · {e.event_date}
+                    </option>
+                  ))}
+              </select>
+            )}
           </div>
 
           {/* Attach Documents & Links */}

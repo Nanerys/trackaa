@@ -9,7 +9,7 @@ interface NewInteractionModalProps {
 }
 
 export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projectId, isOpen, onClose }) => {
-  const { addInteraction, profiles, currentUser } = useApp();
+  const { addInteraction, profiles, currentUser, calendarEvents } = useApp();
 
   const [customerName, setCustomerName] = useState('');
   const [customerRole, setCustomerRole] = useState('');
@@ -19,6 +19,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
   const [handlerReport, setHandlerReport] = useState('');
   const [clientNotes, setClientNotes] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [eventId, setEventId] = useState('');
 
   if (!isOpen) return null;
 
@@ -63,6 +64,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
       client_notes: clientNotes.trim(),
       attachment_urls: attachments,
       interaction_type: interactionType,
+      event_id: eventId || undefined,
     });
 
     onClose();
@@ -194,6 +196,23 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
               className="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
             />
           </div>
+
+          {calendarEvents.filter(e => e.project_id === projectId).length > 0 && (
+            <select
+              value={eventId}
+              onChange={e => setEventId(e.target.value)}
+              className="field w-full px-3 py-2 text-xs"
+            >
+              <option value="">Link a calendar event (optional)</option>
+              {calendarEvents
+                .filter(e => e.project_id === projectId)
+                .map(e => (
+                  <option key={e.id} value={e.id}>
+                    {e.title} · {e.event_date}
+                  </option>
+                ))}
+            </select>
+          )}
 
           {/* Multi-File Uploader (Up to 5 files) */}
           <div>

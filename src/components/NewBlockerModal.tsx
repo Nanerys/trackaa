@@ -9,10 +9,11 @@ interface NewBlockerModalProps {
 }
 
 export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isOpen, onClose }) => {
-  const { addBlocker, assets } = useApp();
+  const { addBlocker, assets, calendarEvents } = useApp();
   const [description, setDescription] = useState('');
   const [severity, setSeverity] = useState<'low' | 'medium' | 'high'>('high');
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [eventId, setEventId] = useState('');
   const projectAssets = assets.filter(a => a.project_id === projectId);
 
   const handleFiles = (files: FileList | null) => {
@@ -41,6 +42,7 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
       resolved: false,
       resolution: '',
       attachments: attachments.length ? attachments : undefined,
+      event_id: eventId || undefined,
     });
 
     setDescription('');
@@ -107,6 +109,23 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
               ))}
             </div>
           </div>
+
+          {calendarEvents.filter(e => e.project_id === projectId).length > 0 && (
+            <select
+              value={eventId}
+              onChange={e => setEventId(e.target.value)}
+              className="field w-full px-3 py-2 text-xs"
+            >
+              <option value="">Link a calendar event (optional)</option>
+              {calendarEvents
+                .filter(e => e.project_id === projectId)
+                .map(e => (
+                  <option key={e.id} value={e.id}>
+                    {e.title} · {e.event_date}
+                  </option>
+                ))}
+            </select>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1.5">

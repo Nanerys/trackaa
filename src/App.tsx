@@ -9,6 +9,7 @@ import { Comms } from './pages/Comms';
 import { Settings } from './pages/Settings';
 import { Auth } from './pages/Auth';
 import { Legal } from './pages/Legal';
+import { LoadingScreen } from './components/LoadingScreen';
 import { NewStartupModal } from './components/NewStartupModal';
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -36,6 +37,10 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 export const AppContent: React.FC = () => {
+  const { authReady, isAuthenticated } = useApp();
+
+  if (isAuthenticated && !authReady) return <LoadingScreen />;
+
   return (
     <AppLayout>
       <Routes>

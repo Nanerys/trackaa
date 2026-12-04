@@ -13,10 +13,11 @@ import {
   EyeOff,
   CheckCircle2,
   Camera,
+  Plug,
 } from 'lucide-react';
 
 export const Settings: React.FC = () => {
-  const { resetAllData, currentUser, updateProfile, resetAdminPassword } = useApp();
+  const { resetAllData, currentUser, updateProfile, resetAdminPassword, integrations, toggleIntegration } = useApp();
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -298,6 +299,45 @@ export const Settings: React.FC = () => {
               </button>
             </div>
           </form>
+        </div>
+
+        {/* Integrations */}
+        <div className="glass-panel p-6 sm:p-7">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-8 h-8 rounded-lg bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0] flex items-center justify-center">
+              <Plug className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-[#191919] dark:text-white">Integrations</h2>
+              <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Connect the tools you already use
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {[
+              { key: 'trello', label: 'Trello' },
+              { key: 'gmail', label: 'Gmail' },
+              { key: 'posthog', label: 'PostHog' },
+              { key: 'google_drive', label: 'Google Drive' },
+              { key: 'open_banking', label: 'Open Banking' },
+            ].map(tool => (
+              <button
+                key={tool.key}
+                type="button"
+                onClick={() => toggleIntegration(tool.key)}
+                className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-semibold transition-colors ${
+                  integrations[tool.key]
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] border-[#C9E5DA] dark:border-[#1D5A49]'
+                    : 'bg-white dark:bg-[#202020] text-[#37352F] dark:text-[#D4D4D2] border-[#E7E7E4] dark:border-[#303030] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
+                }`}
+              >
+                <span>{tool.label}</span>
+                <span>{integrations[tool.key] ? 'Connected' : 'Connect'}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Data */}

@@ -358,6 +358,38 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
             </div>
           </div>
 
+          <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+            <p className="text-xs font-semibold text-[#191919] dark:text-white mb-2">
+              Actions they can perform
+            </p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {([
+                ['canEditRoadmap', 'Edit roadmap'],
+                ['canEditFeedback', 'Log & edit feedback'],
+                ['canEditFinances', 'Record transactions'],
+                ['canEditVault', 'Upload to vault'],
+                ['canManageTasks', 'Manage tasks'],
+                ['canManageBlockers', 'Resolve blockers'],
+                ['canCreateSubgroups', 'Create channels'],
+                ['canDirectMessage', 'Direct message'],
+              ] as Array<[keyof UserPermissions, string]>).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => togglePermission(key)}
+                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+                    permissions[key]
+                      ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] border-[#C9E5DA] dark:border-[#1D5A49]'
+                      : 'bg-white dark:bg-[#202020] text-[#5F5E5B] dark:text-[#B8B8B6] border-[#E7E7E4] dark:border-[#303030]'
+                  }`}
+                >
+                  <span>{label}</span>
+                  {permissions[key] && <Check className="w-3 h-3" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"

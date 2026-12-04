@@ -253,6 +253,22 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 
+/* Undulating Trackaa loading animation */
+.undulate {
+  animation: undulate 1.4s ease-in-out infinite;
+}
+.loading-bar {
+  animation: loading-slide 1.2s ease-in-out infinite;
+}
+@keyframes undulate {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  50% { transform: translateY(-9px) rotate(3deg) scale(1.05); }
+}
+@keyframes loading-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
 /* Faint drifting founder words on the landing page */
 .float-word {
   position: absolute;

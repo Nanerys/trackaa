@@ -8,6 +8,7 @@ import {
   Blocker,
   RoadmapMilestone,
   RoadmapItem,
+  CalendarEvent,
   CustomerInteraction,
   StartupAsset,
   StartupFinance,
@@ -51,6 +52,8 @@ interface AppContextType {
   messages: ChatMessage[];
   statusReports: StatusReport[];
   roadmapItems: RoadmapItem[];
+  calendarEvents: CalendarEvent[];
+  integrations: Record<string, boolean>;
   taskColumns: TaskColumn[];
   
   // Active selection
@@ -118,6 +121,11 @@ interface AppContextType {
     milestones: Array<{ title: string; start_date: string; end_date: string }>
   ) => string;
   deleteRoadmapItem: (id: string) => void;
+
+  // Calendar
+  addCalendarEvent: (data: Omit<CalendarEvent, 'id' | 'created_at'>) => void;
+  deleteCalendarEvent: (id: string) => void;
+  toggleIntegration: (key: string) => void;
 
   // Status Bulletin Reports (Post-it notes)
   addStatusReport: (content: string, color?: StatusReport['color'], startupId?: string) => void;
@@ -195,6 +203,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [roadmapItems, setRoadmapItems] = useState<RoadmapItem[]>(() => {
     const saved = localStorage.getItem('trackaa_roadmap_items_v3');
     return saved ? JSON.parse(saved) : [];
+  });
+
+  const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>(() => {
+    const saved = localStorage.getItem('trackaa_calendar_events_v3');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  const [integrations, setIntegrations] = useState<Record<string, boolean>>(() => {
+    const saved = localStorage.getItem('trackaa_integrations_v3');
+    return saved ? JSON.parse(saved) : {};
   });
 
   const [taskColumns, setTaskColumns] = useState<TaskColumn[]>(() => {
@@ -302,7 +320,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   workspaceRef.current = {
     startups, tasks, blockers, milestones, interactions, assets, finances,
     profiles, channels, messages, statusReports, roadmapItems, taskColumns,
-    currentUser, currentStartupId, themeMode,
+    calendarEvents, integrations, currentUser, currentStartupId, themeMode,
   };
 
   const applySession = useCallback(async (session: Session | null) => {
@@ -350,6 +368,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (Array.isArray(saved.statusReports)) setStatusReports(saved.statusReports);
       if (Array.isArray(saved.roadmapItems)) setRoadmapItems(saved.roadmapItems);
       if (Array.isArray(saved.taskColumns)) setTaskColumns(saved.taskColumns);
+      if (Array.isArray(saved.calendarEvents)) setCalendarEvents(saved.calendarEvents);
+      if (saved.integrations && typeof saved.integrations === 'object') setIntegrations(saved.integrations);
       if (saved.currentUser) setCurrentUser(saved.currentUser);
       if (typeof saved.currentStartupId === 'string') setCurrentStartupId(saved.currentStartupId);
       if (saved.themeMode === 'light' || saved.themeMode === 'dark' || saved.themeMode === 'system') {
@@ -393,7 +413,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [
     startups, tasks, blockers, milestones, interactions, assets, finances,
     profiles, channels, messages, statusReports, roadmapItems, taskColumns,
-    currentUser, currentStartupId, themeMode, supabaseUserId, authReady,
+    calendarEvents, integrations, currentUser, currentStartupId, themeMode, supabaseUserId, authReady,
   ]);
 
   // Sync to local storage
@@ -420,6 +440,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('trackaa_roadmap_items_v3', JSON.stringify(roadmapItems));
   }, [roadmapItems]);
+
+  useEffect(() => {
+    localStorage.setItem('trackaa_calendar_events_v3', JSON.stringify(calendarEvents));
+  }, [calendarEvents]);
+
+  useEffect(() => {
+    localStorage.setItem('trackaa_integrations_v3', JSON.stringify(integrations));
+  }, [integrations]);
 
   useEffect(() => {
     localStorage.setItem('trackaa_task_columns_v3', JSON.stringify(taskColumns));
@@ -745,6 +773,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Status Bulletin Reports (Post-it notes)
+  const addCalendarEvent = (data: Omit<CalendarEvent, 'id' | 'created_at'>) => {
+    setCalendarEvents(prev => [
+      ...prev,
+      { ...data, id: `event-${Date.now()}`, created_at: new Date().toISOString() },
+    ]);
+  };
+
+  const deleteCalendarEvent = (id: string) => {
+    setCalendarEvents(prev => prev.filter(e => e.id !== id));
+  };
+
+  const toggleIntegration = (key: string) => {
+    setIntegrations(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const addStatusReport = (
     content: string,
     color: StatusReport['color'] = 'amber',
@@ -959,6 +1002,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         statusReports,
         roadmapItems,
         taskColumns,
+        calendarEvents,
+        addCalendarEvent,
+        deleteCalendarEvent,
+        integrations,
+        toggleIntegration,
         currentStartupId,
         setCurrentStartupId,
         currentStartup,

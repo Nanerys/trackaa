@@ -22,6 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const {
     startups,
     tasks,
+    calendarEvents,
     currentStartupId,
     setCurrentStartupId,
     currentStartup,
@@ -48,7 +49,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
       (t.assigned_to === currentUser.id ||
         (t.visibility === 'personal' && t.project_id === currentStartupId))
   ).length;
-  const hasNotifications = totalUnread > 0 || assignedTasks > 0;
+  const upcomingEvents = calendarEvents.filter(
+    e => e.event_date >= new Date().toISOString().split('T')[0]
+  ).length;
+  const hasNotifications = totalUnread > 0 || assignedTasks > 0 || upcomingEvents > 0;
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -214,7 +218,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
               type="button"
               onClick={() => navigate('/comms')}
               aria-label="Notifications"
-              title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s)`}
+              title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s) · ${upcomingEvents} upcoming event(s)`}
               className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
             >
               <Bell className={`w-4 h-4 ${hasNotifications ? 'text-[#047857] dark:text-[#34D399]' : ''}`} />

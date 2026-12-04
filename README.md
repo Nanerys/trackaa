@@ -41,6 +41,8 @@ Trackaa uses Supabase for authentication and per-user workspace persistence.
 
    **demo@trackaa.app** / **TrackaaDemo2026!**
 
+   Invited member demo (switch between startups from the header): **member@trackaa.app** / **MemberDemo2026!**
+
 Workspace state is synced to `public.trackaa_workspaces` for the signed-in user; theme and demo data are included. Google OAuth can be enabled later in Supabase Auth and wired via `signInWithOAuth`.
 
 ---

@@ -105,6 +105,7 @@ export interface Task {
   milestone_id?: string; // Attached milestone
   milestone_condition_id?: string; // Specific milestone condition fulfilled
   column_id?: string; // Kanban column
+  event_id?: string; // Linked calendar event
   visibility?: 'team' | 'personal'; // Personal to-dos vs shared team tasks
   created_at: string;
 }
@@ -113,6 +114,17 @@ export interface TaskColumn {
   id: string;
   name: string;
   order: number;
+}
+
+export interface CalendarEvent {
+  id: string;
+  project_id: string;
+  title: string;
+  event_date: string;
+  event_time?: string;
+  description?: string;
+  location?: string;
+  created_at: string;
 }
 
 export interface Blocker {
@@ -126,6 +138,7 @@ export interface Blocker {
   resolved_at?: string;
   resolved_by?: string;
   attachments?: string[];
+  event_id?: string;
 }
 
 export interface MilestoneCondition {
@@ -170,6 +183,7 @@ export interface CustomerInteraction {
   client_notes: string;
   attachment_urls: string[];
   interaction_type: string;
+  event_id?: string;
   created_at: string;
 }
 
@@ -188,6 +202,8 @@ export interface StartupAsset {
   file_extension?: string;
   tags?: string[];
   created_by?: string;
+  visible_to?: 'team' | 'selected';
+  allowed_member_ids?: string[];
   created_at: string;
 }
 
@@ -241,6 +257,7 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   attachment?: ChatAttachment;
+  event_id?: string;
 }
 
 export interface ChatChannel {

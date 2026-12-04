@@ -10,7 +10,7 @@ interface NewAssetModalProps {
 }
 
 export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen, onClose }) => {
-  const { addAsset, currentUser } = useApp();
+  const { addAsset, currentUser, profiles } = useApp();
 
   const [assetType, setAssetType] = useState<AssetType>('file');
   const [title, setTitle] = useState('');
@@ -21,6 +21,8 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
   const [fileSize, setFileSize] = useState<number | undefined>(undefined);
   const [fileExtension, setFileExtension] = useState<string | undefined>(undefined);
   const [tagsInput, setTagsInput] = useState('');
+  const [visibleTo, setVisibleTo] = useState<'team' | 'selected'>('team');
+  const [allowedMembers, setAllowedMembers] = useState<string[]>([]);
 
   if (!isOpen) return null;
 
@@ -60,6 +62,8 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
       file_extension: fileExtension,
       tags: tags.length > 0 ? tags : undefined,
       created_by: currentUser.id,
+      visible_to: visibleTo,
+      allowed_member_ids: visibleTo === 'selected' ? allowedMembers : undefined,
     });
 
     onClose();
@@ -199,6 +203,58 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
               />
               <Tag className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1.5">
+              Who can see this
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleTo('team')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                  visibleTo === 'team'
+                    ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] border-[#C9E5DA]'
+                    : 'border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B]'
+                }`}
+              >
+                Whole team
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleTo('selected')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                  visibleTo === 'selected'
+                    ? 'navy-soft text-[#2F4D7A] dark:text-[#A8C0E0] border-[#CBD6E6]'
+                    : 'border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B]'
+                }`}
+              >
+                Selected people
+              </button>
+            </div>
+            {visibleTo === 'selected' && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {profiles.filter(p => p.id !== currentUser.id).map(p => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() =>
+                      setAllowedMembers(prev =>
+                        prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id]
+                      )
+                    }
+                    className={`px-2 py-1 rounded-md text-[10px] font-medium border ${
+                      allowedMembers.includes(p.id)
+                        ? 'bg-[#0F1E36] text-white border-[#0F1E36]'
+                        : 'bg-white dark:bg-[#202020] text-[#5F5E5B] dark:text-[#B8B8B6] border-[#E7E7E4] dark:border-[#303030]'
+                    }`}
+                  >
+                    @{p.full_name.split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">

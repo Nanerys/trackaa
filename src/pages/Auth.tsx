@@ -511,9 +511,10 @@ export const Auth: React.FC = () => {
 
             {/* Quick Demo Access at Bottom */}
             <div className="mt-5 pt-4 border-t border-black/5 dark:border-white/10 text-center">
-              <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mb-2">
-                Demo: demo@trackaa.app · TrackaaDemo2026!
-              </p>
+              <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mb-2 space-y-0.5">
+                <p>Founder demo: demo@trackaa.app · TrackaaDemo2026!</p>
+                <p>Invited member: member@trackaa.app · MemberDemo2026!</p>
+              </div>
               <button
                 type="button"
                 onClick={handleDemo}
