@@ -1772,10 +1772,11 @@ export const StartupDetail: React.FC = () => {
                                 aria-label={`More options for ${item.title}`}
                                 onClick={e => {
                                   e.stopPropagation();
+                                  const anchor = e.currentTarget;
                                   setRoadmapMenu(prev =>
-                                    prev?.item.id === item.id && prev.anchor === e.currentTarget
+                                    prev?.item.id === item.id && prev.anchor === anchor
                                       ? null
-                                      : { anchor: e.currentTarget, item }
+                                      : { anchor, item }
                                   );
                                 }}
                                 className="absolute top-2.5 right-2 p-1 rounded-md text-[#7A7976] hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white"
@@ -2246,13 +2247,14 @@ export const StartupDetail: React.FC = () => {
                       <button
                         type="button"
                         aria-label={`More options for ${ci.customer_name} feedback`}
-                        onClick={e =>
+                        onClick={e => {
+                          const anchor = e.currentTarget;
                           setFeedbackMenu(prev =>
-                            prev?.item.id === ci.id && prev.anchor === e.currentTarget
+                            prev?.item.id === ci.id && prev.anchor === anchor
                               ? null
-                              : { anchor: e.currentTarget, item: ci }
-                          )
-                        }
+                              : { anchor, item: ci }
+                          );
+                        }}
                         className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#191919] dark:hover:text-white"
                       >
                         <MoreHorizontal className="w-4 h-4" />

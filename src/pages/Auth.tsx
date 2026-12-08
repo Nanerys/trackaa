@@ -260,7 +260,7 @@ export const Auth: React.FC = () => {
                         <input
                           type="email"
                           required
-                          placeholder="Trylonofficial@gmail.com"
+                          placeholder="founder@mail.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
                           className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-[#5F5E5B] dark:text-[#B8B8B6] focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
@@ -441,7 +441,7 @@ export const Auth: React.FC = () => {
                         <input
                           type="email"
                           required
-                          placeholder="Trylonofficial@gmail.com"
+                          placeholder="founder@mail.com"
                           value={email}
                           onChange={e => setEmail(e.target.value)}
                           className="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
@@ -466,7 +466,7 @@ export const Auth: React.FC = () => {
                 {forgotStep === 'reset' && (
                   <form onSubmit={handleForgotSubmit} className="space-y-3.5 animate-slide-up">
                     <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400">
-                      Verification code auto-verified for <strong>{email || 'Trylonofficial@gmail.com'}</strong>.
+                      Verification code auto-verified for <strong>{email || 'founder@mail.com'}</strong>.
                     </div>
 
                     <div>
@@ -591,7 +591,7 @@ export const Auth: React.FC = () => {
             <div className="mt-4 space-y-2">
               <button
                 type="button"
-                onClick={() => handleGoogleSelect('Trylonofficial@gmail.com', 'Triumph Ugoji')}
+                onClick={() => handleGoogleSelect('founder@mail.com', 'Triumph Ugoji')}
                 className="w-full flex items-center gap-3 p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-[#047857]/15 transition-all text-left group"
               >
                 <img
@@ -603,7 +603,7 @@ export const Auth: React.FC = () => {
                   <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#047857] dark:text-[#34D399] truncate">
                     Triumph Ugoji
                   </div>
-                  <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">Trylonofficial@gmail.com</div>
+                  <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] truncate">founder@mail.com</div>
                 </div>
                 <span className="text-[10px] font-semibold text-[#047857] dark:text-[#34D399] bg-[#047857]/10 px-2 py-0.5 rounded-full">
                   Admin
