@@ -13,6 +13,7 @@ import { EditAssetModal } from '../components/EditAssetModal';
 import { EditMemberModal } from '../components/EditMemberModal';
 import { EditInteractionModal } from '../components/EditInteractionModal';
 import { CalendarModal } from '../components/CalendarModal';
+import { PortalMenu } from '../components/PortalMenu';
 import { NewFinanceModal } from '../components/NewFinanceModal';
 import { InviteMemberModal } from '../components/InviteMemberModal';
 import { StartupSettingsModal } from '../components/StartupSettingsModal';
@@ -136,7 +137,7 @@ export const StartupDetail: React.FC = () => {
   const [editingMember, setEditingMember] = useState<Profile | null>(null);
   const [editingInteraction, setEditingInteraction] = useState<CustomerInteraction | null>(null);
   const [isEditInteractionOpen, setIsEditInteractionOpen] = useState(false);
-  const [openFeedbackMenuId, setOpenFeedbackMenuId] = useState<string | null>(null);
+  const [feedbackMenu, setFeedbackMenu] = useState<{ anchor: HTMLElement; item: CustomerInteraction } | null>(null);
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -187,7 +188,7 @@ export const StartupDetail: React.FC = () => {
   // Roadmap
   const [roadmapView, setRoadmapView] = useState<'calendar' | 'list'>('calendar');
   const [selectedRoadmapItemId, setSelectedRoadmapItemId] = useState<string | null>(null);
-  const [openRoadmapMenuId, setOpenRoadmapMenuId] = useState<string | null>(null);
+  const [roadmapMenu, setRoadmapMenu] = useState<{ anchor: HTMLElement; item: RoadmapItem } | null>(null);
   const [editingRoadmapItemId, setEditingRoadmapItemId] = useState<string | null>(null);
   const [isRoadmapItemModalOpen, setIsRoadmapItemModalOpen] = useState(false);
   const [newItemTitle, setNewItemTitle] = useState('');
@@ -460,7 +461,7 @@ export const StartupDetail: React.FC = () => {
     setNewItemStart(item.start_date);
     setNewItemEnd(item.end_date);
     setNewItemMilestones([]);
-    setOpenRoadmapMenuId(null);
+    setRoadmapMenu(null);
     setIsRoadmapItemModalOpen(true);
   };
 
@@ -1771,17 +1772,18 @@ export const StartupDetail: React.FC = () => {
                                 aria-label={`More options for ${item.title}`}
                                 onClick={e => {
                                   e.stopPropagation();
-                                  setOpenRoadmapMenuId(openRoadmapMenuId === item.id ? null : item.id);
+                                  setRoadmapMenu(prev =>
+                                    prev?.item.id === item.id && prev.anchor === e.currentTarget
+                                      ? null
+                                      : { anchor: e.currentTarget, item }
+                                  );
                                 }}
                                 className="absolute top-2.5 right-2 p-1 rounded-md text-[#7A7976] hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white"
                               >
                                 <MoreHorizontal className="w-3.5 h-3.5" />
                               </button>
-                              {openRoadmapMenuId === item.id && (
-                                <div
-                                  className="absolute right-2 top-8 w-32 glass-dropdown p-1 z-30"
-                                  onClick={e => e.stopPropagation()}
-                                >
+                              {roadmapMenu?.item.id === item.id && (
+                                <PortalMenu anchor={roadmapMenu.anchor} onClose={() => setRoadmapMenu(null)}>
                                   <button
                                     type="button"
                                     onClick={() => handleEditRoadmapItem(item)}
@@ -1793,14 +1795,14 @@ export const StartupDetail: React.FC = () => {
                                     type="button"
                                     onClick={() => {
                                       deleteRoadmapItem(item.id);
-                                      setOpenRoadmapMenuId(null);
+                                      setRoadmapMenu(null);
                                       if (selectedRoadmapItem?.id === item.id) setSelectedRoadmapItemId(null);
                                     }}
                                     className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
                                   >
                                     Delete item
                                   </button>
-                                </div>
+                                </PortalMenu>
                               )}
                             </div>
 
@@ -1891,17 +1893,18 @@ export const StartupDetail: React.FC = () => {
                             aria-label={`More options for ${item.title}`}
                             onClick={e => {
                               e.stopPropagation();
-                              setOpenRoadmapMenuId(openRoadmapMenuId === item.id ? null : item.id);
+                              setRoadmapMenu(prev =>
+                                prev?.item.id === item.id && prev.anchor === e.currentTarget
+                                  ? null
+                                  : { anchor: e.currentTarget, item }
+                              );
                             }}
                             className="p-1 rounded-md text-[#7A7976] hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A]"
                           >
                             <MoreHorizontal className="w-4 h-4" />
                           </button>
-                          {openRoadmapMenuId === item.id && (
-                            <div
-                              className="absolute right-3 top-10 w-32 glass-dropdown p-1 z-30"
-                              onClick={e => e.stopPropagation()}
-                            >
+                          {roadmapMenu?.item.id === item.id && (
+                            <PortalMenu anchor={roadmapMenu.anchor} onClose={() => setRoadmapMenu(null)}>
                               <button
                                 type="button"
                                 onClick={() => handleEditRoadmapItem(item)}
@@ -1913,14 +1916,14 @@ export const StartupDetail: React.FC = () => {
                                 type="button"
                                 onClick={() => {
                                   deleteRoadmapItem(item.id);
-                                  setOpenRoadmapMenuId(null);
+                                  setRoadmapMenu(null);
                                   if (selectedRoadmapItem?.id === item.id) setSelectedRoadmapItemId(null);
                                 }}
                                 className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
                               >
                                 Delete item
                               </button>
-                            </div>
+                            </PortalMenu>
                           )}
                         </div>
                         {isSelected && (
@@ -2243,21 +2246,25 @@ export const StartupDetail: React.FC = () => {
                       <button
                         type="button"
                         aria-label={`More options for ${ci.customer_name} feedback`}
-                        onClick={() =>
-                          setOpenFeedbackMenuId(openFeedbackMenuId === ci.id ? null : ci.id)
+                        onClick={e =>
+                          setFeedbackMenu(prev =>
+                            prev?.item.id === ci.id && prev.anchor === e.currentTarget
+                              ? null
+                              : { anchor: e.currentTarget, item: ci }
+                          )
                         }
                         className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#191919] dark:hover:text-white"
                       >
                         <MoreHorizontal className="w-4 h-4" />
                       </button>
-                      {openFeedbackMenuId === ci.id && (
-                        <div className="absolute right-0 top-8 w-36 glass-dropdown p-1 z-30">
+                      {feedbackMenu?.item.id === ci.id && (
+                        <PortalMenu anchor={feedbackMenu.anchor} onClose={() => setFeedbackMenu(null)}>
                           <button
                             type="button"
                             onClick={() => {
                               setEditingInteraction(ci);
                               setIsEditInteractionOpen(true);
-                              setOpenFeedbackMenuId(null);
+                              setFeedbackMenu(null);
                             }}
                             className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
                           >
@@ -2267,13 +2274,13 @@ export const StartupDetail: React.FC = () => {
                             type="button"
                             onClick={() => {
                               deleteInteraction(ci.id);
-                              setOpenFeedbackMenuId(null);
+                              setFeedbackMenu(null);
                             }}
                             className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
                           >
                             Delete feedback
                           </button>
-                        </div>
+                        </PortalMenu>
                       )}
                     </div>
                   </div>

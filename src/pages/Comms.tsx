@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { ChatAttachment, ActiveStatus, ChatChannel, Profile } from '../types';
 import { InviteMemberModal } from '../components/InviteMemberModal';
@@ -19,6 +20,7 @@ import {
   Sparkles,
   UserPlus,
   Briefcase,
+  ArrowLeft,
   ChevronDown,
   PanelLeft,
   MoreHorizontal,
@@ -94,6 +96,7 @@ export const Comms: React.FC = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [searchMember, setSearchMember] = useState('');
   const [selectedEventId, setSelectedEventId] = useState('');
+  const navigate = useNavigate();
   const [isDmListOpen, setIsDmListOpen] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -197,6 +200,18 @@ export const Comms: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E7E7E4] dark:border-[#303030] gap-3">
         <div>
+          <button
+            type="button"
+            onClick={() => {
+              if (!activeStartup) return;
+              setCurrentStartupId(activeStartup.id);
+              navigate(`/startups/${activeStartup.id}`);
+            }}
+            className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to {activeStartup?.name || 'startup'}
+          </button>
           <div className="flex items-center gap-3">
             <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[#191919] dark:text-white">
               Comms
