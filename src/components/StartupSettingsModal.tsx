@@ -8,6 +8,7 @@ import {
   Users,
   Globe,
   Image as ImageIcon,
+  Upload,
   Check,
   AlertTriangle,
   Lock,
@@ -144,18 +145,48 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1">
-                Logo Image URL
-              </label>
-              <div className="relative">
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={logoUrl}
-                  onChange={e => setLogoUrl(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-[#F1F1EF] dark:bg-[#262626] border border-black/10 dark:border-white/10 text-[#191919] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
-                />
-                <ImageIcon className="w-3.5 h-3.5 text-[#5F5E5B] dark:text-[#9B9B99] absolute left-2.5 top-2.5" />
+              <span className="block text-xs font-semibold text-[#37352F] dark:text-[#C4C4C2] mb-1.5">
+                Startup Logo
+              </span>
+              <div className="flex items-center gap-3">
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={`${startup.name} logo`}
+                    className="w-12 h-12 rounded-xl object-cover border border-[#E7E7E4] dark:border-[#303030]"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] flex items-center justify-center border border-[#C9E5DA] dark:border-[#1D5A49]">
+                    <ImageIcon className="w-4 h-4" />
+                  </div>
+                )}
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E7E7E4] dark:border-[#303030] text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] cursor-pointer hover:bg-[#F7F7F5] dark:hover:bg-[#252525]">
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload logo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={e => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === 'string') setLogoUrl(reader.result);
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
+                {logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setLogoUrl('')}
+                    className="text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5] hover:underline"
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
           </div>

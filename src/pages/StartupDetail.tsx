@@ -486,6 +486,12 @@ export const StartupDetail: React.FC = () => {
           </button>
         </div>
 
+        {item.description && (
+          <p className="text-xs leading-relaxed text-[#5F5E5B] dark:text-[#B8B8B6] border-l-2 border-[#047857]/50 pl-2.5">
+            {item.description}
+          </p>
+        )}
+
         {itemMilestones.length === 0 && (
           <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
             No milestones yet — add one below.
@@ -495,15 +501,27 @@ export const StartupDetail: React.FC = () => {
         {itemMilestones.map(m => (
           <div
             key={m.id}
-            className="flex items-center justify-between gap-3 text-xs px-2 py-1.5 rounded-md bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030]"
+            className={`flex items-center justify-between gap-3 text-xs px-2 py-1.5 rounded-md border transition-colors ${
+              m.status === 'achieved'
+                ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#C9E5DA] dark:border-[#1D5A49]'
+                : 'bg-white dark:bg-[#202020] border-[#E7E7E4] dark:border-[#303030]'
+            }`}
           >
             <span className="flex items-center gap-2 min-w-0">
+              {m.status === 'achieved' ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] dark:text-[#6EE7B7] flex-shrink-0" />
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F1E36] dark:bg-[#A8C0E0] flex-shrink-0" />
+              )}
               <span
-                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                  m.status === 'achieved' ? 'bg-[#047857]' : 'bg-[#0F1E36] dark:bg-[#A8C0E0]'
+                className={`truncate ${
+                  m.status === 'achieved'
+                    ? 'font-medium text-[#047857] dark:text-[#6EE7B7]'
+                    : 'text-[#37352F] dark:text-[#D4D4D2]'
                 }`}
-              />
-              <span className="truncate text-[#37352F] dark:text-[#D4D4D2]">{m.title}</span>
+              >
+                {m.title}
+              </span>
             </span>
             <span className="text-[10px] text-[#7A7976] whitespace-nowrap">{m.end_date}</span>
             <button
