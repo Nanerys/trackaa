@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { TrackaaMark } from './TrackaaLogo';
 import {
   X,
   ChevronLeft,
@@ -232,9 +233,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
       <div className="relative w-full max-w-5xl glass-dropdown rounded-2xl p-6 sm:p-8 shadow-xl border border-[#E7E7E4] dark:border-[#303030] animate-slide-up my-auto max-h-[94vh] flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between pb-4 border-b border-[#E7E7E4] dark:border-[#303030]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
-            </div>
+            <TrackaaMark size={36} className="rounded-lg" />
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-[#191919] dark:text-white">
@@ -292,7 +291,7 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
             <p className="text-xs sm:text-sm text-[#5F5E5B] dark:text-[#B8B8B6] leading-relaxed">
               {activeSlideData.description}
             </p>
-            <div className="p-3.5 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-xs font-medium text-[#37352F] dark:text-[#D4D4D2]">
+            <div className="p-3.5 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] border border-[#C9E5DA] dark:border-[#1D5A49] text-xs font-medium text-[#0F1E36] dark:text-[#A8C0E0]">
               {activeSlideData.takeaway}
             </div>
             <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] flex items-center gap-1.5 pt-1">
@@ -301,7 +300,13 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
             </div>
           </div>
 
-          <div className="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-[#F7F7F5] dark:bg-[#191919] border border-[#E7E7E4] dark:border-[#303030] min-h-[320px]">
+          <div
+            className="lg:col-span-7 p-4 sm:p-5 rounded-xl border border-[#E7E7E4] dark:border-[#303030] min-h-[320px]"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(4,120,87,0.07) 0%, rgba(15,30,54,0.04) 55%, transparent 100%), var(--bg-surface)',
+            }}
+          >
             {currentSlide === 0 && (
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
@@ -325,8 +330,15 @@ export const InteractiveTourModal: React.FC<InteractiveTourModalProps> = ({ isOp
                     ['Active blockers', '1'],
                     ['Estimated runway', '22 months'],
                     ['Customer feedback', '3'],
-                  ].map(([label, value]) => (
-                    <div key={label} className="p-2.5 rounded-lg bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030]">
+                  ].map(([label, value], idx) => (
+                    <div
+                      key={label}
+                      className={`p-2.5 rounded-lg bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030] border-t-2 ${
+                        idx % 2 === 0
+                          ? 'border-t-[#047857] dark:border-t-[#6EE7B7]'
+                          : 'border-t-[#0F1E36] dark:border-t-[#A8C0E0]'
+                      }`}
+                    >
                       <div className="text-[10px] uppercase tracking-wider text-[#7A7976]">{label}</div>
                       <div className="text-sm font-semibold text-[#0F1E36] dark:text-[#A8C0E0] mt-0.5">{value}</div>
                     </div>

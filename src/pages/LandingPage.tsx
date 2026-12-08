@@ -233,7 +233,15 @@ export const LandingPage: React.FC = () => {
 
       {/* Hero */}
       <section className="relative px-5 sm:px-8 pt-20 sm:pt-28 pb-16 text-center">
-        <div className="max-w-4xl mx-auto">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[480px] z-0"
+          style={{
+            background:
+              'radial-gradient(65% 55% at 50% 0%, rgba(4,120,87,0.12) 0%, rgba(15,30,54,0.06) 45%, transparent 100%)',
+          }}
+        />
+        <div className="relative z-10 max-w-4xl mx-auto">
           <h1 className="text-5xl sm:text-7xl lg:text-[84px] font-bold tracking-[-0.045em] leading-[1.03] text-[#191919] dark:text-white">
             Build your first startup
             <br />
@@ -275,132 +283,41 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Product preview */}
-        <div className="mt-14 max-w-5xl mx-auto">
-          <div className="rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020] shadow-sm overflow-hidden text-left">
-            {/* Window chrome */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E9E9E7] dark:border-[#2F2F2F] bg-[#F7F7F5] dark:bg-[#1C1C1C]">
+        {/* Real product screenshot */}
+        <div className="relative z-10 mt-14 max-w-5xl mx-auto">
+          <div className="rounded-xl border border-[#E7E7E4] dark:border-[#303030] bg-white dark:bg-[#202020] shadow-sm overflow-hidden text-left">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E7E7E4] dark:border-[#303030] bg-[#F7F7F5] dark:bg-[#1C1C1C]">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E3E2E0] dark:bg-[#3A3A3A]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E3E2E0] dark:bg-[#3A3A3A]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E3E2E0] dark:bg-[#3A3A3A]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D6D5D1] dark:bg-[#3A3A3A]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D6D5D1] dark:bg-[#3A3A3A]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D6D5D1] dark:bg-[#3A3A3A]" />
                 <span className="ml-3 text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
-                  Trackaa — Founder workspace
+                  Trackaa workspace
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTourOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#047857] dark:text-[#6EE7B7] hover:underline"
+                className="text-xs font-semibold text-[#047857] dark:text-[#6EE7B7] hover:underline inline-flex items-center gap-1"
               >
                 Open walkthrough
                 <ArrowRight className="w-3 h-3" />
               </button>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#E9E9E7] dark:bg-[#2F2F2F]">
-              {/* Widget 1: Execution */}
-              <div className="p-5 bg-white dark:bg-[#202020]">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
-                    Today
-                  </span>
-                  <span className="text-[10px] font-medium text-[#047857] dark:text-[#6EE7B7] bg-[#EAF4F0] dark:bg-[#123B31] px-2 py-0.5 rounded-full">
-                    Click to tick
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  {demoTasks.map(t => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => toggleDemoTask(t.id)}
-                      className="w-full flex items-start gap-2.5 p-2 rounded-md text-left hover:bg-[#F7F7F5] dark:hover:bg-[#2A2A2A] transition-colors"
-                    >
-                      <div
-                        className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-colors ${
-                          t.done
-                            ? 'bg-[#047857] border-[#047857] text-white'
-                            : 'border-[#D4D4D2] dark:border-[#4A4A4A]'
-                        }`}
-                      >
-                        {t.done && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                      <div className="min-w-0">
-                        <span
-                          className={`text-xs block font-medium ${
-                            t.done ? 'line-through text-[#5F5E5B] dark:text-[#B8B8B6]' : 'text-[#37352F] dark:text-[#D4D4D2]'
-                          }`}
-                        >
-                          {t.text}
-                        </span>
-                        <span className="text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">{t.tag}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Widget 2: Runway */}
-              <div className="p-5 bg-white dark:bg-[#202020] flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
-                      Runway
-                    </span>
-                    <Flame className="w-4 h-4 text-[#D97706]" />
-                  </div>
-                  <div className="text-3xl font-semibold text-[#191919] dark:text-white tracking-tight">
-                    $157,000
-                  </div>
-                  <div className="mt-1 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">in the bank</div>
-                  <div className="mt-4 flex items-center gap-2 text-xs">
-                    <span className="px-2 py-0.5 rounded-md bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] font-semibold">
-                      18.4 months
-                    </span>
-                    <span className="text-[#5F5E5B] dark:text-[#B8B8B6]">Burn $8,500/mo</span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#E9E9E7] dark:border-[#2F2F2F] flex items-center justify-between text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
-                  <span>Pre-Seed SAFE: $150k</span>
-                  <span className="text-[#047857] dark:text-[#6EE7B7] font-medium">No spreadsheets</span>
-                </div>
-              </div>
-
-              {/* Widget 3: Bulletin */}
-              <div className="p-5 bg-white dark:bg-[#202020] flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5B] dark:text-[#B8B8B6]">
-                      Pinned bulletin
-                    </span>
-                    <StickyNote className="w-4 h-4 text-[#D97706]" />
-                  </div>
-                  <div className="p-3 rounded-lg bg-[#FDF6E9] dark:bg-[#2A2418] border border-[#F0E3C8] dark:border-[#3D3524] text-xs text-[#5C4A1E] dark:text-[#E8D9B5]">
-                    <p className="font-medium leading-snug">
-                      "Meeting tomorrow at 10 AM with the Bluecrest angel syndicate to review final SAFE terms."
-                    </p>
-                    <div className="mt-2 text-[10px] opacity-70 flex justify-between">
-                      <span>Triumph · Founder</span>
-                      <span>Today, 10:15 AM</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#E9E9E7] dark:border-[#2F2F2F] text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] flex items-center justify-between">
-                  <span>Active blockers: 1</span>
-                  <span className="text-[#047857] dark:text-[#6EE7B7] font-medium">Zero critical</span>
-                </div>
-              </div>
-            </div>
+            <img
+              src="/app-preview.png"
+              alt="Trackaa startup overview with progress, blockers, runway and customer feedback"
+              className="w-full h-auto block"
+            />
           </div>
         </div>
 
         {/* Quiet social proof */}
-        <div className="mt-14 max-w-4xl mx-auto">
-          <p className="text-xs uppercase tracking-widest text-[#5F5E5B] dark:text-[#B8B8B6] mb-5">
+        <div className="mt-14 max-w-4xl mx-auto rounded-2xl border border-[#E7E7E4] dark:border-[#303030] bg-[#F7F7F5] dark:bg-[#1C1C1C] px-5 py-6">
+          <p className="text-xs uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7] mb-5 font-semibold">
             Built for founders from
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-9 gap-y-4 text-sm font-semibold text-[#5F5E5B] dark:text-[#B8B8B6]">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-9 gap-y-4 text-sm font-semibold text-[#37352F] dark:text-[#D4D4D2]">
             <span>Y Combinator</span>
             <span>Techstars</span>
             <span>Antler</span>
@@ -448,9 +365,9 @@ export const LandingPage: React.FC = () => {
               </ul>
             </div>
 
-            <div className="p-6 sm:p-8 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020]">
+            <div className="p-6 sm:p-8 rounded-xl border border-[#C9E5DA] dark:border-[#1D5A49] bg-[#EAF4F0]/60 dark:bg-[#123B31]/40">
               <div className="flex items-center gap-2.5 mb-5">
-                <span className="w-7 h-7 rounded-md bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] flex items-center justify-center text-sm font-semibold">
+                <span className="w-7 h-7 rounded-md bg-[#047857] text-white flex items-center justify-center text-sm font-semibold">
                   ✓
                 </span>
                 <h3 className="text-base font-semibold text-[#191919] dark:text-white">
@@ -459,7 +376,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <ul className="space-y-3 text-sm text-[#37352F] dark:text-[#D4D4D2]">
                 {[
-                  'One operating system — everything you need to ship is visible.',
+                  'One operating system. Everything you need to ship is visible.',
                   'The Assets Vault keeps pitch decks and SAFE notes one click away.',
                   'Real-time runway: you always know how many months you have.',
                   'Unified Comms lets you tag tasks, blockers, and receipts into chat.',
@@ -506,12 +423,21 @@ export const LandingPage: React.FC = () => {
                 title: 'Comms & town hall',
                 body: 'An isolated Common Room per startup. Tag tasks, blockers, and receipts into conversation.',
               },
-            ].map(({ icon: Icon, title, body }) => (
+            ].map(({ icon: Icon, title, body }, idx) => (
               <div
                 key={title}
-                className="p-5 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020] hover:border-[#D4D4D2] dark:hover:border-[#3A3A3A] transition-colors"
+                className="p-5 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020] hover:border-[#047857]/40 dark:hover:border-[#6EE7B7]/40 transition-colors"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] flex items-center justify-center mb-4">
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center mb-4 ${
+                    [
+                      'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]',
+                      'bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0]',
+                      'bg-[#FFFBEB] dark:bg-[#3A2E18] text-[#B45309] dark:text-[#FCD34D]',
+                      'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7]',
+                    ][idx]
+                  }`}
+                >
                   <Icon className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-semibold text-[#191919] dark:text-white mb-2">
@@ -534,7 +460,7 @@ export const LandingPage: React.FC = () => {
               Pricing scaled for early-stage founders
             </h2>
             <p className="mt-3 text-sm text-[#5F5E5B] dark:text-[#B8B8B6]">
-              Starts at $3/month for solo founders — less than one shawarma a month. Adjust the
+              Starts at $3/month for solo founders, less than one shawarma a month. Adjust the
               slider to see your exact rate.
             </p>
 
@@ -644,13 +570,13 @@ export const LandingPage: React.FC = () => {
 
       {/* Vision */}
       <section id="vision" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
-        <div className="max-w-2xl mx-auto text-center">
-          <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#191919] dark:text-white leading-tight">
+        <div className="max-w-3xl mx-auto rounded-2xl border border-[#CBD6E6] dark:border-[#2B4368] bg-[#EAF0F8] dark:bg-[#1B2B45] px-6 sm:px-10 py-10 text-center">
+          <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F1E36] dark:text-white leading-tight">
             You don't need another enterprise tool with 200 knobs. You need momentum.
           </p>
-          <p className="mt-4 text-sm sm:text-base text-[#5F5E5B] dark:text-[#B8B8B6] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-[#2F4D7A] dark:text-[#A8C0E0] leading-relaxed">
             Trackaa was created because first-time founders deserve software that gets out of the
-            way — software that keeps you focused on shipping, unblocking your team, closing your
+            way. Software that keeps you focused on shipping, unblocking your team, closing your
             next investor, and listening to users.
           </p>
         </div>
@@ -699,10 +625,14 @@ export const LandingPage: React.FC = () => {
                 role: 'Co-founder, Northstar Health',
                 avatar: 'photo-1544005313-94ddf0286df2',
               },
-            ].map(story => (
+            ].map((story, idx) => (
               <div
                 key={story.name}
-                className="p-6 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-[#F7F7F5] dark:bg-[#1C1C1C]"
+                className={`p-6 rounded-xl border bg-[#F7F7F5] dark:bg-[#1C1C1C] ${
+                  idx % 2 === 0
+                    ? 'border-l-4 border-l-[#047857] border-[#E9E9E7] dark:border-[#2F2F2F]'
+                    : 'border-l-4 border-l-[#0F1E36] dark:border-l-[#A8C0E0] border-[#E9E9E7] dark:border-[#2F2F2F]'
+                }`}
               >
                 <p className="text-sm text-[#191919] dark:text-[#EDEDEC] leading-relaxed">
                   “{story.quote}”
