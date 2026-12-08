@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ChatAttachment, ActiveStatus } from '../types';
+import { ChatAttachment, ActiveStatus, ChatChannel, Profile } from '../types';
 import { InviteMemberModal } from '../components/InviteMemberModal';
+import { EditMemberModal } from '../components/EditMemberModal';
 import {
   Hash,
   MessageSquare,
@@ -20,6 +21,10 @@ import {
   Briefcase,
   ChevronDown,
   PanelLeft,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  Check,
 } from 'lucide-react';
 
 export const Comms: React.FC = () => {
@@ -33,6 +38,9 @@ export const Comms: React.FC = () => {
     messages,
     sendMessage,
     createSubgroup,
+    updateChannel,
+    deleteChannel,
+    updateMember,
     currentUser,
     toggleUserActiveStatus,
     clearUnreadForUser,
@@ -73,6 +81,16 @@ export const Comms: React.FC = () => {
   const [isNewSubgroupOpen, setIsNewSubgroupOpen] = useState(false);
   const [newSubgroupName, setNewSubgroupName] = useState('');
   const [newSubgroupDesc, setNewSubgroupDesc] = useState('');
+  const [newSubgroupMembers, setNewSubgroupMembers] = useState<string[]>([]);
+  const [editingChannel, setEditingChannel] = useState<ChatChannel | null>(null);
+  const [isEditChannelOpen, setIsEditChannelOpen] = useState(false);
+  const [editChannelName, setEditChannelName] = useState('');
+  const [editChannelDesc, setEditChannelDesc] = useState('');
+  const [editChannelMembers, setEditChannelMembers] = useState<string[]>([]);
+  const [openChannelMenuId, setOpenChannelMenuId] = useState<string | null>(null);
+  const [openMemberMenuId, setOpenMemberMenuId] = useState<string | null>(null);
+  const [editingMember, setEditingMember] = useState<Profile | null>(null);
+  const [isEditMemberOpen, setIsEditMemberOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [searchMember, setSearchMember] = useState('');
   const [selectedEventId, setSelectedEventId] = useState('');
@@ -140,9 +158,14 @@ export const Comms: React.FC = () => {
     e.preventDefault();
     if (!newSubgroupName.trim()) return;
 
-    const created = createSubgroup(newSubgroupName.trim(), newSubgroupDesc.trim());
+    const created = createSubgroup(
+      newSubgroupName.trim(),
+      newSubgroupDesc.trim(),
+      newSubgroupMembers
+    );
     setNewSubgroupName('');
     setNewSubgroupDesc('');
+    setNewSubgroupMembers([]);
     setIsNewSubgroupOpen(false);
     handleSelectChannel(created.id);
   };
@@ -255,7 +278,7 @@ export const Comms: React.FC = () => {
                   className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>Sub-group</span>
+                  <span>Sub room</span>
                 </button>
               </div>
 
@@ -263,27 +286,71 @@ export const Comms: React.FC = () => {
                 {startupChannels.map(chan => {
                   const isActive = !activeDmUserId && activeChannelId === chan.id;
                   return (
-                    <button
-                      key={chan.id}
-                      type="button"
-                      onClick={() => handleSelectChannel(chan.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-all ${
-                        isActive
-                          ? 'segment-active font-semibold'
-                          : 'text-[#37352F] dark:text-[#C4C4C2] hover:bg-white/70 dark:hover:bg-white/5'
-                      }`}
-                    >
-                      {chan.is_common_room ? (
-                        <div className={`w-5 h-5 rounded-md flex items-center justify-center ${isActive ? 'bg-white/15 dark:bg-[#0F1E36]/10' : 'bg-[#EAF0F8] dark:bg-[#1B2B45]'}`}>
-                          <Users className={`w-3.5 h-3.5 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#2F4D7A] dark:text-[#A8C0E0]'}`} />
-                        </div>
-                      ) : (
-                        <Hash className={`w-4 h-4 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#5F5E5B] dark:text-[#9B9B99]'}`} />
+                    <div key={chan.id} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChannel(chan.id)}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-all ${
+                          isActive
+                            ? 'segment-active font-semibold'
+                            : 'text-[#37352F] dark:text-[#C4C4C2] hover:bg-white/70 dark:hover:bg-white/5'
+                        }`}
+                      >
+                        {chan.is_common_room ? (
+                          <div className={`w-5 h-5 rounded-md flex items-center justify-center ${isActive ? 'bg-white/15 dark:bg-[#0F1E36]/10' : 'bg-[#EAF0F8] dark:bg-[#1B2B45]'}`}>
+                            <Users className={`w-3.5 h-3.5 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#2F4D7A] dark:text-[#A8C0E0]'}`} />
+                          </div>
+                        ) : (
+                          <Hash className={`w-4 h-4 ${isActive ? 'text-white dark:text-[#0F1E36]' : 'text-[#5F5E5B] dark:text-[#9B9B99]'}`} />
+                        )}
+                        <span className="flex-1 truncate">
+                          {chan.is_common_room ? 'Common Room' : chan.name}
+                        </span>
+                      </button>
+                      {!chan.is_common_room && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`More options for ${chan.name}`}
+                            onClick={() =>
+                              setOpenChannelMenuId(openChannelMenuId === chan.id ? null : chan.id)
+                            }
+                            className="absolute right-1.5 top-1.5 p-1 rounded-md text-[#7A7976] hover:text-[#191919] dark:hover:text-white hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A]"
+                          >
+                            <MoreHorizontal className="w-3.5 h-3.5" />
+                          </button>
+                          {openChannelMenuId === chan.id && (
+                            <div className="absolute right-1.5 top-8 w-40 glass-dropdown p-1 z-40">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingChannel(chan);
+                                  setEditChannelName(chan.name);
+                                  setEditChannelDesc(chan.description);
+                                  setEditChannelMembers(chan.member_ids);
+                                  setOpenChannelMenuId(null);
+                                  setIsEditChannelOpen(true);
+                                }}
+                                className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                              >
+                                Edit & manage members
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteChannel(chan.id);
+                                  setOpenChannelMenuId(null);
+                                  if (activeChannelId === chan.id) setActiveChannelId('');
+                                }}
+                                className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
+                              >
+                                Delete sub room
+                              </button>
+                            </div>
+                          )}
+                        </>
                       )}
-                      <span className="flex-1 truncate">
-                        {chan.is_common_room ? 'Common Room' : chan.name}
-                      </span>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -316,8 +383,8 @@ export const Comms: React.FC = () => {
                   const unreadCount = member.unread_count || 0;
 
                   return (
+                    <div key={member.id} className="relative">
                     <button
-                      key={member.id}
                       type="button"
                       onClick={() => handleSelectDm(member)}
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all ${
@@ -357,6 +424,32 @@ export const Comms: React.FC = () => {
                         </div>
                       </div>
                     </button>
+                    <button
+                      type="button"
+                      aria-label={`More options for ${member.full_name}`}
+                      onClick={() =>
+                        setOpenMemberMenuId(openMemberMenuId === member.id ? null : member.id)
+                      }
+                      className="absolute right-1.5 top-1.5 p-1 rounded-md text-[#7A7976] hover:text-[#191919] dark:hover:text-white hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A]"
+                    >
+                      <MoreHorizontal className="w-3.5 h-3.5" />
+                    </button>
+                    {openMemberMenuId === member.id && (
+                      <div className="absolute right-1.5 top-8 w-36 glass-dropdown p-1 z-40">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMember(member);
+                            setIsEditMemberOpen(true);
+                            setOpenMemberMenuId(null);
+                          }}
+                          className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                        >
+                          Edit member
+                        </button>
+                      </div>
+                    )}
+                    </div>
                   );
                 })}
               </div>
@@ -754,7 +847,7 @@ export const Comms: React.FC = () => {
           <div className="relative w-full max-w-md glass-dropdown p-6 animate-slide-up">
             <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
               <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
-                Create {activeStartup?.name} sub-group
+                Create {activeStartup?.name} sub room
               </h2>
               <button
                 type="button"
@@ -789,11 +882,38 @@ export const Comms: React.FC = () => {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="What is this sub-group channel focused on?"
+                  placeholder="What is this sub room focused on?"
                   value={newSubgroupDesc}
                   onChange={e => setNewSubgroupDesc(e.target.value)}
                   className="field w-full px-3 py-2 text-xs resize-none"
                 />
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">
+                  Members in this room
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {filteredProfiles.map(m => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() =>
+                        setNewSubgroupMembers(prev =>
+                          prev.includes(m.id) ? prev.filter(id => id !== m.id) : [...prev, m.id]
+                        )
+                      }
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium border ${
+                        newSubgroupMembers.includes(m.id)
+                          ? 'bg-[#0F1E36] text-white border-[#0F1E36]'
+                          : 'border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#B8B8B6]'
+                      }`}
+                    >
+                      @{m.full_name.split(' ')[0]}
+                      {newSubgroupMembers.includes(m.id) && <Check className="w-3 h-3" />}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
@@ -808,13 +928,85 @@ export const Comms: React.FC = () => {
                   type="submit"
                   className="btn-press px-4 py-1.5 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
                 >
-                  Create sub-group
+                  Create sub room
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {isEditChannelOpen && editingChannel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
+          <div className="relative w-full max-w-md glass-dropdown p-6 animate-slide-up">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
+              <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
+                Manage sub room
+              </h2>
+              <button type="button" onClick={() => setIsEditChannelOpen(false)} aria-label="Close" className="text-[#5F5E5B] hover:text-[#191919]">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">Room name</label>
+                <input value={editChannelName} onChange={e => setEditChannelName(e.target.value)} className="field w-full px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">Description</label>
+                <textarea rows={2} value={editChannelDesc} onChange={e => setEditChannelDesc(e.target.value)} className="field w-full px-3 py-2 text-xs resize-none" />
+              </div>
+              <div>
+                <span className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-1.5">Members</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {filteredProfiles.map(m => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() =>
+                        setEditChannelMembers(prev =>
+                          prev.includes(m.id) ? prev.filter(id => id !== m.id) : [...prev, m.id]
+                        )
+                      }
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium border ${
+                        editChannelMembers.includes(m.id)
+                          ? 'bg-[#0F1E36] text-white border-[#0F1E36]'
+                          : 'border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B]'
+                      }`}
+                    >
+                      @{m.full_name.split(' ')[0]}
+                      {editChannelMembers.includes(m.id) && <Check className="w-3 h-3" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+                <button type="button" onClick={() => setIsEditChannelOpen(false)} className="px-3.5 py-1.5 text-xs text-[#5F5E5B] hover:text-[#191919]">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateChannel(editingChannel.id, {
+                      name: editChannelName.trim(),
+                      description: editChannelDesc.trim(),
+                      member_ids: editChannelMembers,
+                    });
+                    setIsEditChannelOpen(false);
+                  }}
+                  className="btn-press px-4 py-1.5 rounded-lg bg-[#047857] text-white text-xs font-semibold"
+                >
+                  Save room
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <EditMemberModal
+        member={editingMember}
+        isOpen={isEditMemberOpen}
+        onClose={() => setIsEditMemberOpen(false)}
+      />
 
       <InviteMemberModal
         isOpen={isInviteModalOpen}

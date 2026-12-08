@@ -11,11 +11,13 @@ import { NewInteractionModal } from '../components/NewInteractionModal';
 import { NewAssetModal } from '../components/NewAssetModal';
 import { EditAssetModal } from '../components/EditAssetModal';
 import { EditMemberModal } from '../components/EditMemberModal';
+import { EditInteractionModal } from '../components/EditInteractionModal';
+import { CalendarModal } from '../components/CalendarModal';
 import { NewFinanceModal } from '../components/NewFinanceModal';
 import { InviteMemberModal } from '../components/InviteMemberModal';
 import { StartupSettingsModal } from '../components/StartupSettingsModal';
 import { AddStatusReportModal } from '../components/AddStatusReportModal';
-import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StartupAsset, StatusReport, UserPermissions, Profile } from '../types';
+import { AssetCategory, Task, RoadmapMilestone, RoadmapItem, StartupAsset, StatusReport, UserPermissions, Profile, CustomerInteraction } from '../types';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -51,6 +53,7 @@ import {
   ChevronUp,
   ChevronRight,
   Pencil,
+  MoreHorizontal,
   GripVertical,
   X,
   LayoutGrid,
@@ -87,6 +90,7 @@ export const StartupDetail: React.FC = () => {
     deleteMilestone,
     roadmapItems,
     addRoadmapItem,
+    updateRoadmapItem,
     deleteRoadmapItem,
     interactions,
     deleteInteraction,
@@ -130,6 +134,9 @@ export const StartupDetail: React.FC = () => {
   const [editingAsset, setEditingAsset] = useState<StartupAsset | null>(null);
   const [isEditMemberOpen, setIsEditMemberOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Profile | null>(null);
+  const [editingInteraction, setEditingInteraction] = useState<CustomerInteraction | null>(null);
+  const [isEditInteractionOpen, setIsEditInteractionOpen] = useState(false);
+  const [openFeedbackMenuId, setOpenFeedbackMenuId] = useState<string | null>(null);
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -140,6 +147,7 @@ export const StartupDetail: React.FC = () => {
   const [calendarDate, setCalendarDate] = useState(new Date().toISOString().split('T')[0]);
   const [calendarTime, setCalendarTime] = useState('');
   const [calendarConnected, setCalendarConnected] = useState(false);
+  const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
   const addMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -179,6 +187,8 @@ export const StartupDetail: React.FC = () => {
   // Roadmap
   const [roadmapView, setRoadmapView] = useState<'calendar' | 'list'>('calendar');
   const [selectedRoadmapItemId, setSelectedRoadmapItemId] = useState<string | null>(null);
+  const [openRoadmapMenuId, setOpenRoadmapMenuId] = useState<string | null>(null);
+  const [editingRoadmapItemId, setEditingRoadmapItemId] = useState<string | null>(null);
   const [isRoadmapItemModalOpen, setIsRoadmapItemModalOpen] = useState(false);
   const [newItemTitle, setNewItemTitle] = useState('');
   const [newItemDescription, setNewItemDescription] = useState('');
@@ -393,6 +403,24 @@ export const StartupDetail: React.FC = () => {
     link.remove();
   };
 
+  const handleInteractionAttachment = (url: string, index: number, name: string) => {
+    const isFile = url.startsWith('data:');
+    const message = isFile
+      ? `Download attachment ${index + 1} from ${name}?`
+      : `View attachment ${index + 1} from ${name}?`;
+    if (!window.confirm(message)) return;
+    if (isFile) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `attachment-${index + 1}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const handleResolveSubmit = (blockerId: string) => {
     if (!resolutionText.trim()) return;
     resolveBlocker(blockerId, resolutionText.trim());
@@ -422,6 +450,18 @@ export const StartupDetail: React.FC = () => {
   const handleNavigateToComms = () => {
     setCurrentStartupId(startup.id);
     navigate('/comms');
+  };
+
+  const handleEditRoadmapItem = (item: RoadmapItem) => {
+    setEditingRoadmapItemId(item.id);
+    setNewItemTitle(item.title);
+    setNewItemDescription(item.description || '');
+    setNewItemColor(item.color);
+    setNewItemStart(item.start_date);
+    setNewItemEnd(item.end_date);
+    setNewItemMilestones([]);
+    setOpenRoadmapMenuId(null);
+    setIsRoadmapItemModalOpen(true);
   };
 
   const renderMilestonePanel = (item: RoadmapItem) => {
@@ -572,9 +612,21 @@ export const StartupDetail: React.FC = () => {
               {isCalendarOpen && (
                 <div className="absolute right-0 mt-2 w-80 glass-dropdown p-3 z-40 animate-slide-up">
                   <div className="flex items-center justify-between pb-2 border-b border-[#E7E7E4] dark:border-[#303030]">
-                    <span className="text-xs font-semibold text-[#191919] dark:text-white">
-                      Calendar · {startup.name}
-                    </span>
+                    <div>
+                      <span className="text-xs font-semibold text-[#191919] dark:text-white">
+                        Calendar · {startup.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsCalendarOpen(false);
+                          setIsCalendarModalOpen(true);
+                        }}
+                        className="block mt-0.5 text-[10px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline"
+                      >
+                        Open full calendar
+                      </button>
+                    </div>
                     <button type="button" onClick={() => setIsCalendarOpen(false)} aria-label="Close calendar" className="text-[#5F5E5B] hover:text-[#191919]">
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1628,7 +1680,13 @@ export const StartupDetail: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setIsRoadmapItemModalOpen(true)}
+                    onClick={() => {
+                      setEditingRoadmapItemId(null);
+                      setNewItemTitle('');
+                      setNewItemDescription('');
+                      setNewItemMilestones([]);
+                      setIsRoadmapItemModalOpen(true);
+                    }}
                     className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
@@ -1678,16 +1736,20 @@ export const StartupDetail: React.FC = () => {
                             key={item.id}
                             className="flex border-b border-[#E7E7E4] dark:border-[#303030] last:border-0"
                           >
-                            <button
-                              type="button"
+                            <div
+                              role="button"
+                              tabIndex={0}
                               onClick={() => setSelectedRoadmapItemId(item.id)}
-                              className={`w-48 flex-shrink-0 sticky left-0 z-10 text-left px-3 py-3 border-r border-[#E7E7E4] dark:border-[#303030] ${
+                              onKeyDown={e => {
+                                if (e.key === 'Enter') setSelectedRoadmapItemId(item.id);
+                              }}
+                              className={`relative w-48 flex-shrink-0 sticky left-0 z-10 text-left px-3 py-3 border-r border-[#E7E7E4] dark:border-[#303030] cursor-pointer ${
                                 isSelected
                                   ? 'bg-[#F7F7F5] dark:bg-[#252525]'
                                   : 'bg-white dark:bg-[#202020] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
                               }`}
                             >
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 pr-5">
                                 <span
                                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                                   style={{ background: item.color }}
@@ -1699,7 +1761,48 @@ export const StartupDetail: React.FC = () => {
                               <div className="text-[10px] text-[#7A7976] mt-1 pl-4.5">
                                 {item.start_date} → {item.end_date}
                               </div>
-                            </button>
+                              {isSelected && item.description && (
+                                <p className="mt-1.5 text-[10px] leading-snug text-[#5F5E5B] dark:text-[#B8B8B6] pl-4.5">
+                                  {item.description}
+                                </p>
+                              )}
+                              <button
+                                type="button"
+                                aria-label={`More options for ${item.title}`}
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  setOpenRoadmapMenuId(openRoadmapMenuId === item.id ? null : item.id);
+                                }}
+                                className="absolute top-2.5 right-2 p-1 rounded-md text-[#7A7976] hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white"
+                              >
+                                <MoreHorizontal className="w-3.5 h-3.5" />
+                              </button>
+                              {openRoadmapMenuId === item.id && (
+                                <div
+                                  className="absolute right-2 top-8 w-32 glass-dropdown p-1 z-30"
+                                  onClick={e => e.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEditRoadmapItem(item)}
+                                    className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                                  >
+                                    Edit item
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      deleteRoadmapItem(item.id);
+                                      setOpenRoadmapMenuId(null);
+                                      if (selectedRoadmapItem?.id === item.id) setSelectedRoadmapItemId(null);
+                                    }}
+                                    className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
+                                  >
+                                    Delete item
+                                  </button>
+                                </div>
+                              )}
+                            </div>
 
                             <div
                               className="relative h-14"
@@ -1751,10 +1854,14 @@ export const StartupDetail: React.FC = () => {
                     const count = milestones.filter(m => m.item_id === item.id).length;
                     return (
                       <div key={item.id}>
-                        <button
-                          type="button"
+                        <div
+                          role="button"
+                          tabIndex={0}
                           onClick={() => setSelectedRoadmapItemId(item.id)}
-                          className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') setSelectedRoadmapItemId(item.id);
+                          }}
+                          className="relative w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F7F7F5] dark:hover:bg-[#252525] cursor-pointer"
                         >
                           <span
                             className="w-3 h-3 rounded-full flex-shrink-0"
@@ -1768,13 +1875,54 @@ export const StartupDetail: React.FC = () => {
                               {item.start_date} → {item.end_date} · {count} milestone
                               {count === 1 ? '' : 's'}
                             </span>
+                            {isSelected && item.description && (
+                              <span className="block text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-1">
+                                {item.description}
+                              </span>
+                            )}
                           </span>
                           <ChevronRight
                             className={`w-4 h-4 text-[#5F5E5B] dark:text-[#B8B8B6] transition-transform ${
                               isSelected ? 'rotate-90' : ''
                             }`}
                           />
-                        </button>
+                          <button
+                            type="button"
+                            aria-label={`More options for ${item.title}`}
+                            onClick={e => {
+                              e.stopPropagation();
+                              setOpenRoadmapMenuId(openRoadmapMenuId === item.id ? null : item.id);
+                            }}
+                            className="p-1 rounded-md text-[#7A7976] hover:bg-[#EDEDEB] dark:hover:bg-[#2A2A2A]"
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                          </button>
+                          {openRoadmapMenuId === item.id && (
+                            <div
+                              className="absolute right-3 top-10 w-32 glass-dropdown p-1 z-30"
+                              onClick={e => e.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleEditRoadmapItem(item)}
+                                className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                              >
+                                Edit item
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteRoadmapItem(item.id);
+                                  setOpenRoadmapMenuId(null);
+                                  if (selectedRoadmapItem?.id === item.id) setSelectedRoadmapItemId(null);
+                                }}
+                                className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
+                              >
+                                Delete item
+                              </button>
+                            </div>
+                          )}
+                        </div>
                         {isSelected && (
                           <div className="px-4 pb-3">{renderMilestonePanel(item)}</div>
                         )}
@@ -1794,7 +1942,9 @@ export const StartupDetail: React.FC = () => {
           <div className="relative w-full max-w-lg glass-dropdown p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
               <div>
-                <h2 className="text-sm font-semibold text-[#191919] dark:text-white">New roadmap item</h2>
+                <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
+                  {editingRoadmapItemId ? 'Edit roadmap item' : 'New roadmap item'}
+                </h2>
                 <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] mt-0.5">
                   what is the plan my gee?
                 </p>
@@ -1943,17 +2093,28 @@ export const StartupDetail: React.FC = () => {
                 type="button"
                 onClick={() => {
                   if (!newItemTitle.trim() || !newItemEnd) return;
-                  addRoadmapItem(
-                    {
-                      project_id: startup.id,
+                  if (editingRoadmapItemId) {
+                    updateRoadmapItem(editingRoadmapItemId, {
                       title: newItemTitle.trim(),
                       description: newItemDescription.trim(),
                       color: newItemColor,
                       start_date: newItemStart,
                       end_date: newItemEnd,
-                    },
-                    newItemMilestones
-                  );
+                    });
+                  } else {
+                    addRoadmapItem(
+                      {
+                        project_id: startup.id,
+                        title: newItemTitle.trim(),
+                        description: newItemDescription.trim(),
+                        color: newItemColor,
+                        start_date: newItemStart,
+                        end_date: newItemEnd,
+                      },
+                      newItemMilestones
+                    );
+                  }
+                  setEditingRoadmapItemId(null);
                   setNewItemTitle('');
                   setNewItemDescription('');
                   setNewItemEnd('');
@@ -2078,14 +2239,43 @@ export const StartupDetail: React.FC = () => {
                       </div>
                       <span className="text-[11px] text-[#7A7976] flex-shrink-0">{ci.date}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteInteraction(ci.id)}
-                      aria-label={`Delete ${ci.customer_name} feedback`}
-                      className="m-3 ml-0 p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#B91C1C] flex-shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="relative m-3 ml-0 flex-shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`More options for ${ci.customer_name} feedback`}
+                        onClick={() =>
+                          setOpenFeedbackMenuId(openFeedbackMenuId === ci.id ? null : ci.id)
+                        }
+                        className="p-1.5 text-[#5F5E5B] dark:text-[#9B9B99] hover:text-[#191919] dark:hover:text-white"
+                      >
+                        <MoreHorizontal className="w-4 h-4" />
+                      </button>
+                      {openFeedbackMenuId === ci.id && (
+                        <div className="absolute right-0 top-8 w-36 glass-dropdown p-1 z-30">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingInteraction(ci);
+                              setIsEditInteractionOpen(true);
+                              setOpenFeedbackMenuId(null);
+                            }}
+                            className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                          >
+                            Edit feedback
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteInteraction(ci.id);
+                              setOpenFeedbackMenuId(null);
+                            }}
+                            className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1D1D]"
+                          >
+                            Delete feedback
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {isExpanded && (
@@ -2093,6 +2283,22 @@ export const StartupDetail: React.FC = () => {
                       <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                         Handled by {ci.handler_name}
                       </div>
+                      {ci.event_id && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const event = calendarEvents.find(e => e.id === ci.event_id);
+                            if (event) {
+                              setCurrentStartupId(event.project_id);
+                              navigate(`/startups/${event.project_id}`);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md navy-soft text-[11px] font-semibold text-[#2F4D7A] dark:text-[#A8C0E0]"
+                        >
+                          <CalendarDays className="w-3.5 h-3.5" />
+                          Calendar · {calendarEvents.find(e => e.id === ci.event_id)?.title || 'Event'}
+                        </button>
+                      )}
                       <div className="inset p-3 text-xs leading-relaxed">
                         <span className="eyebrow block mb-1.5">Internal insights</span>
                         <p className="text-[#37352F] dark:text-[#D4D4D2]">{ci.handler_report}</p>
@@ -2110,16 +2316,19 @@ export const StartupDetail: React.FC = () => {
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {ci.attachment_urls.map((url, idx) => (
-                              <a
+                              <button
                                 key={idx}
-                                href={url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg inset text-xs font-medium text-[#37352F] dark:text-[#C4C4C2]"
+                                type="button"
+                                onClick={() => handleInteractionAttachment(url, idx, ci.customer_name)}
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg inset text-xs font-medium text-[#37352F] dark:text-[#C4C4C2] hover:border-[#047857]/40"
                               >
-                                <ExternalLink className="w-3 h-3 text-[#2F4D7A] dark:text-[#A8C0E0]" />
-                                <span>Attachment {idx + 1}</span>
-                              </a>
+                                {url.startsWith('data:') ? (
+                                  <Download className="w-3 h-3 text-[#2F4D7A] dark:text-[#A8C0E0]" />
+                                ) : (
+                                  <ExternalLink className="w-3 h-3 text-[#2F4D7A] dark:text-[#A8C0E0]" />
+                                )}
+                                <span>{url.startsWith('data:') ? 'Download' : 'View'} attachment {idx + 1}</span>
+                              </button>
                             ))}
                           </div>
                         </div>
@@ -2445,6 +2654,17 @@ export const StartupDetail: React.FC = () => {
       <NewAssetModal projectId={startup.id} isOpen={isAssetModalOpen} onClose={() => setIsAssetModalOpen(false)} />
       <EditAssetModal asset={editingAsset} isOpen={isEditAssetOpen} onClose={() => setIsEditAssetOpen(false)} />
       <EditMemberModal member={editingMember} isOpen={isEditMemberOpen} onClose={() => setIsEditMemberOpen(false)} />
+      <EditInteractionModal
+        interaction={editingInteraction}
+        isOpen={isEditInteractionOpen}
+        onClose={() => setIsEditInteractionOpen(false)}
+      />
+      <CalendarModal
+        projectId={startup.id}
+        startupName={startup.name}
+        isOpen={isCalendarModalOpen}
+        onClose={() => setIsCalendarModalOpen(false)}
+      />
       <NewFinanceModal projectId={startup.id} isOpen={isFinanceModalOpen} onClose={() => setIsFinanceModalOpen(false)} />
       <InviteMemberModal isOpen={isInviteModalOpen} onClose={() => setIsInviteModalOpen(false)} startupId={startup.id} />
       <StartupSettingsModal startup={startup} isOpen={isSettingsModalOpen} onClose={() => setIsSettingsModalOpen(false)} />

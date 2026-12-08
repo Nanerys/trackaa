@@ -120,6 +120,7 @@ interface AppContextType {
     data: Omit<RoadmapItem, 'id' | 'created_at'>,
     milestones: Array<{ title: string; start_date: string; end_date: string }>
   ) => string;
+  updateRoadmapItem: (id: string, updates: Partial<RoadmapItem>) => void;
   deleteRoadmapItem: (id: string) => void;
 
   // Calendar
@@ -133,6 +134,7 @@ interface AppContextType {
 
   // Interaction Actions
   addInteraction: (interaction: Omit<CustomerInteraction, 'id' | 'created_at'>) => void;
+  updateInteraction: (id: string, updates: Partial<CustomerInteraction>) => void;
   deleteInteraction: (id: string) => void;
 
   // Asset Actions
@@ -146,7 +148,9 @@ interface AppContextType {
 
   // Comms Actions
   sendMessage: (msg: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
-  createSubgroup: (name: string, description: string) => ChatChannel;
+  createSubgroup: (name: string, description: string, memberIds?: string[]) => ChatChannel;
+  updateChannel: (id: string, updates: Partial<ChatChannel>) => void;
+  deleteChannel: (id: string) => void;
   toggleUserActiveStatus: (status: ActiveStatus) => void;
   clearUnreadForUser: (userId: string) => void;
 
@@ -778,6 +782,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return id;
   };
 
+  const updateRoadmapItem = (id: string, updates: Partial<RoadmapItem>) => {
+    setRoadmapItems(prev => prev.map(item => (item.id === id ? { ...item, ...updates } : item)));
+  };
+
   const deleteRoadmapItem = (id: string) => {
     setRoadmapItems(prev => prev.filter(item => item.id !== id));
     setMilestones(prev => prev.filter(m => m.item_id !== id));
@@ -834,6 +842,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setInteractions(prev => [newInteraction, ...prev]);
   };
 
+  const updateInteraction = (id: string, updates: Partial<CustomerInteraction>) => {
+    setInteractions(prev => prev.map(i => (i.id === id ? { ...i, ...updates } : i)));
+  };
+
   const deleteInteraction = (id: string) => {
     setInteractions(prev => prev.filter(i => i.id !== id));
   };
@@ -882,7 +894,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setMessages(prev => [...prev, newMsg]);
   };
 
-  const createSubgroup = (name: string, description: string): ChatChannel => {
+  const createSubgroup = (name: string, description: string, memberIds?: string[]): ChatChannel => {
     const newChan: ChatChannel = {
       id: `sub-${Date.now()}`,
       startup_id: currentStartupId,
@@ -891,10 +903,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       is_common_room: false,
       is_subgroup: true,
       created_by: currentUser.id,
-      member_ids: profiles.map(p => p.id),
+      member_ids: memberIds && memberIds.length > 0 ? memberIds : profiles.map(p => p.id),
     };
     setChannels(prev => [...prev, newChan]);
     return newChan;
+  };
+
+  const updateChannel = (id: string, updates: Partial<ChatChannel>) => {
+    setChannels(prev => prev.map(c => (c.id === id ? { ...c, ...updates } : c)));
+  };
+
+  const deleteChannel = (id: string) => {
+    setChannels(prev => prev.filter(c => c.id !== id));
+    setMessages(prev => prev.filter(m => m.channel_id !== id));
   };
 
   const toggleUserActiveStatus = (status: ActiveStatus) => {
@@ -1068,10 +1089,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addMilestoneCondition,
         deleteMilestone,
         addRoadmapItem,
+        updateRoadmapItem,
         deleteRoadmapItem,
         addStatusReport,
         deleteStatusReport,
         addInteraction,
+        updateInteraction,
         deleteInteraction,
         addAsset,
         updateAsset,
@@ -1080,6 +1103,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteFinance,
         sendMessage,
         createSubgroup,
+        updateChannel,
+        deleteChannel,
         toggleUserActiveStatus,
         clearUnreadForUser,
         inviteMember,
