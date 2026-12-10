@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
 import { X, HelpCircle, MessageSquare, Send, CheckCircle2 } from 'lucide-react';
 
@@ -107,7 +108,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, ini
     ]);
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
       <div className="relative w-full max-w-xl glass-dropdown p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between pb-4 border-b border-[#047857]/25">
@@ -218,6 +219,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, ini
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
