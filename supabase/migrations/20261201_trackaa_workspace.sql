@@ -168,3 +168,15 @@ create policy "Admins manage all tickets"
   on public.support_tickets for all
   using (coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin')
   with check (coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin');
+
+-- Threaded conversation between user and admin on each ticket
+alter table public.support_tickets
+  add column if not exists conversation jsonb not null default '[]'::jsonb;
+
+update public.support_tickets
+set conversation = jsonb_build_array(
+  jsonb_build_object('sender','user','message',message,'created_at',created_at)
+) || case when reply is not null and reply <> '' then
+  jsonb_build_array(jsonb_build_object('sender','admin','message',reply,'created_at',updated_at))
+else '[]'::jsonb end
+where jsonb_array_length(conversation) = 0;

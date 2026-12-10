@@ -7,6 +7,7 @@ interface SupportModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: 'faq' | 'message';
+  initialTicketId?: string | null;
 }
 
 const faqs = [
@@ -42,10 +43,16 @@ type Ticket = {
   message: string;
   status: string;
   reply: string | null;
+  conversation: Array<{ sender: string; message: string; created_at: string }>;
   created_at: string;
 };
 
-export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, initialTab = 'faq' }) => {
+export const SupportModal: React.FC<SupportModalProps> = ({
+  isOpen,
+  onClose,
+  initialTab = 'faq',
+  initialTicketId = null,
+}) => {
   const [tab, setTab] = useState<'faq' | 'message'>(initialTab);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -53,20 +60,23 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, ini
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [openTicketId, setOpenTicketId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
     setTab(initialTab);
+    setOpenTicketId(initialTicketId);
     void supabase.auth.getUser().then(({ data }) => {
       if (!data.user) return;
       void supabase
         .from('support_tickets')
-        .select('id,subject,message,status,reply,created_at')
+        .select('id,subject,message,status,reply,conversation,created_at')
         .eq('user_id', data.user.id)
         .order('created_at', { ascending: false })
         .then(({ data: rows }) => setTickets((rows || []) as Ticket[]));
     });
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, initialTicketId]);
 
   if (!isOpen) return null;
 
@@ -86,6 +96,13 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, ini
       email: data.user.email || '',
       subject: subject.trim(),
       message: message.trim(),
+      conversation: [
+        {
+          sender: 'user',
+          message: message.trim(),
+          created_at: new Date().toISOString(),
+        },
+      ],
     });
     setSending(false);
     if (insertError) {
@@ -102,10 +119,37 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, ini
         message: message.trim(),
         status: 'open',
         reply: null,
+        conversation: [
+          {
+            sender: 'user',
+            message: message.trim(),
+            created_at: new Date().toISOString(),
+          },
+        ],
         created_at: new Date().toISOString(),
       },
       ...prev,
     ]);
+  };
+
+  const sendUserReply = async (ticket: Ticket) => {
+    if (!replyDraft.trim()) return;
+    const entry = {
+      sender: 'user',
+      message: replyDraft.trim(),
+      created_at: new Date().toISOString(),
+    };
+    const conversation = [...(ticket.conversation || []), entry];
+    const { error: updateError } = await supabase
+      .from('support_tickets')
+      .update({ conversation, status: 'open' })
+      .eq('id', ticket.id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setTickets(prev => prev.map(t => (t.id === ticket.id ? { ...t, conversation } : t)));
+    setReplyDraft('');
   };
 
   return createPortal(
@@ -202,17 +246,69 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose, ini
                   Your messages
                 </div>
                 <div className="space-y-1.5 max-h-44 overflow-y-auto">
-                  {tickets.map(ticket => (
-                    <div key={ticket.id} className="p-2.5 rounded-lg inset">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#191919] dark:text-white">{ticket.subject}</span>
-                        <span className="text-[10px] font-medium text-[#047857] dark:text-[#34D399] capitalize">{ticket.status.replace('_', ' ')}</span>
+                  {tickets.map(ticket => {
+                    const expanded = openTicketId === ticket.id;
+                    const thread = ticket.conversation || [];
+                    return (
+                      <div key={ticket.id} className="rounded-lg inset overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenTicketId(expanded ? null : ticket.id);
+                            setReplyDraft('');
+                          }}
+                          className="w-full p-2.5 flex items-center justify-between gap-2 text-left"
+                        >
+                          <span className="text-xs font-semibold text-[#191919] dark:text-white">{ticket.subject}</span>
+                          <span className="text-[10px] font-medium text-[#047857] dark:text-[#34D399] capitalize">
+                            {ticket.status.replace('_', ' ')}
+                          </span>
+                        </button>
+                        {expanded && (
+                          <div className="px-2.5 pb-2.5 space-y-1.5 border-t border-[#047857]/25 pt-2">
+                            {thread.length === 0 && (
+                              <p className="text-[11px] text-[#5F5E5B] text-center py-2">No messages yet.</p>
+                            )}
+                            {thread.map((entry, idx) => (
+                              <div
+                                key={idx}
+                                className={`max-w-[85%] px-2.5 py-1.5 rounded-lg text-[11px] leading-relaxed ${
+                                  entry.sender === 'admin'
+                                    ? 'ml-auto bg-[#EAF4F0] dark:bg-[#123B31] text-[#0F1E36] dark:text-[#A8C0E0]'
+                                    : 'mr-auto bg-white dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-[#37352F] dark:text-[#D4D4D2]'
+                                }`}
+                              >
+                                <div className="text-[9px] font-semibold uppercase tracking-wider opacity-60 mb-0.5">
+                                  {entry.sender === 'admin' ? 'Trackaa support' : 'You'}
+                                </div>
+                                {entry.message}
+                              </div>
+                            ))}
+                            {ticket.reply && thread.length === 0 && (
+                              <div className="ml-auto max-w-[85%] px-2.5 py-1.5 rounded-lg text-[11px] bg-[#EAF4F0] dark:bg-[#123B31] text-[#0F1E36] dark:text-[#A8C0E0]">
+                                Trackaa support: {ticket.reply}
+                              </div>
+                            )}
+                            <div className="flex items-center gap-1.5 pt-1">
+                              <input
+                                value={replyDraft}
+                                onChange={e => setReplyDraft(e.target.value)}
+                                placeholder="Write a follow-up..."
+                                className="field flex-1 px-2.5 py-1.5 text-[11px]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => sendUserReply(ticket)}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#047857] text-white text-[10px] font-semibold"
+                              >
+                                Send
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      {ticket.reply && (
-                        <p className="mt-1 text-[11px] text-[#37352F] dark:text-[#D4D4D2]">Admin: {ticket.reply}</p>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

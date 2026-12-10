@@ -28,6 +28,7 @@ type Ticket = {
   message: string;
   status: string;
   reply: string | null;
+  conversation: Array<{ sender: string; message: string; created_at: string }>;
   created_at: string;
 };
 
@@ -45,7 +46,8 @@ export const Admin: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<WorkspaceRow | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [ticketReplies, setTicketReplies] = useState<Record<string, string>>({});
+  const [chatTicket, setChatTicket] = useState<Ticket | null>(null);
+  const [chatReply, setChatReply] = useState('');
 
   const loadWorkspaces = async () => {
     const { data, error: fetchError } = await supabase
@@ -61,7 +63,7 @@ export const Admin: React.FC = () => {
   const loadTickets = async () => {
     const { data, error: fetchError } = await supabase
       .from('support_tickets')
-      .select('id,user_id,email,subject,message,status,reply,created_at')
+      .select('id,user_id,email,subject,message,status,reply,conversation,created_at')
       .order('created_at', { ascending: false });
     if (fetchError) {
       setError(fetchError.message);
@@ -80,6 +82,36 @@ export const Admin: React.FC = () => {
       return;
     }
     await loadTickets();
+  };
+
+  const handleChatReply = async (ticket: Ticket) => {
+    if (!chatReply.trim()) return;
+    const entry = {
+      sender: 'admin',
+      message: chatReply.trim(),
+      created_at: new Date().toISOString(),
+    };
+    const conversation = [...(ticket.conversation || []), entry];
+    const { error: updateError } = await supabase
+      .from('support_tickets')
+      .update({
+        conversation,
+        reply: chatReply.trim(),
+        status: ticket.status === 'open' ? 'in_progress' : ticket.status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', ticket.id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setChatReply('');
+    await loadTickets();
+  };
+
+  const userNameForTicket = (ticket: Ticket) => {
+    const match = workspaces.find(row => row.user_id === ticket.user_id);
+    return match?.state?.currentUser?.full_name || 'Trackaa user';
   };
 
   useEffect(() => {
@@ -360,7 +392,7 @@ export const Admin: React.FC = () => {
                     <div>
                       <div className="text-xs font-semibold text-[#191919] dark:text-white">{ticket.subject}</div>
                       <div className="text-[10px] text-[#7A7976]">
-                        {ticket.email} · {new Date(ticket.created_at).toLocaleDateString('en-US', {
+                        {userNameForTicket(ticket)} · {ticket.email} · {new Date(ticket.created_at).toLocaleDateString('en-US', {
                           month: 'short', day: 'numeric', year: 'numeric',
                         })}
                       </div>
@@ -369,7 +401,6 @@ export const Admin: React.FC = () => {
                       value={ticket.status}
                       onChange={e => {
                         const nextStatus = e.target.value;
-                        setTicketReplies(prev => ({ ...prev, [ticket.id]: ticket.reply || '' }));
                         void handleTicketUpdate(ticket, nextStatus, ticket.reply || '');
                       }}
                       className="field px-3 py-1.5 text-[11px]"
@@ -379,31 +410,20 @@ export const Admin: React.FC = () => {
                       <option value="resolved">Resolved</option>
                     </select>
                   </div>
-                  <p className="text-[11px] text-[#37352F] dark:text-[#D4D4D2]">{ticket.message}</p>
-                  {ticket.reply && (
-                    <p className="text-[11px] text-[#047857] dark:text-[#6EE7B7]">Reply: {ticket.reply}</p>
-                  )}
-                  <div className="flex items-center gap-2">
-                    <input
-                      value={ticketReplies[ticket.id] ?? ticket.reply ?? ''}
-                      onChange={e => setTicketReplies(prev => ({ ...prev, [ticket.id]: e.target.value }))}
-                      placeholder="Write a reply..."
-                      className="field flex-1 px-3 py-1.5 text-[11px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleTicketUpdate(
-                          ticket,
-                          ticket.status === 'open' ? 'in_progress' : ticket.status,
-                          ticketReplies[ticket.id] || ''
-                        )
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-[#047857] text-white text-[11px] font-semibold"
-                    >
-                      Reply
-                    </button>
-                  </div>
+                  <p className="text-[11px] text-[#37352F] dark:text-[#D4D4D2] line-clamp-2">{ticket.message}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChatTicket(ticket);
+                      setChatReply('');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#047857]/30 text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:bg-[#EAF4F0] dark:hover:bg-[#123B31]"
+                  >
+                    <MessageSquare className="w-3 h-3" />
+                    Open chat
+                    {(ticket.conversation || []).length > 0 &&
+                      ` (${(ticket.conversation || []).length} messages)`}
+                  </button>
                 </div>
               ))}
             </div>
@@ -458,6 +478,68 @@ export const Admin: React.FC = () => {
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remove workspace
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {chatTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
+          <div className="relative w-full max-w-lg glass-dropdown p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between pb-3 border-b border-[#047857]/25">
+              <div>
+                <h2 className="text-sm font-semibold text-[#191919] dark:text-white">{chatTicket.subject}</h2>
+                <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                  {userNameForTicket(chatTicket)} · {chatTicket.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setChatTicket(null)}
+                aria-label="Close chat"
+                className="text-[#5F5E5B] hover:text-[#191919]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="py-4 space-y-2 max-h-72 overflow-y-auto">
+              {(chatTicket.conversation || []).length === 0 && (
+                <p className="text-[11px] text-[#5F5E5B] text-center py-3">
+                  No conversation recorded. The user message was: {chatTicket.message}
+                </p>
+              )}
+              {(chatTicket.conversation || []).map((entry, idx) => (
+                <div
+                  key={idx}
+                  className={`max-w-[85%] px-3 py-2 rounded-lg text-xs leading-relaxed ${
+                    entry.sender === 'admin'
+                      ? 'ml-auto bg-[#0F1E36] text-white'
+                      : 'mr-auto bg-[#F1F1EF] dark:bg-[#262626] border border-[#047857]/25 text-[#37352F] dark:text-[#D4D4D2]'
+                  }`}
+                >
+                  <div className="text-[9px] font-semibold uppercase tracking-wider opacity-70 mb-0.5">
+                    {entry.sender === 'admin' ? 'You' : userNameForTicket(chatTicket)}
+                  </div>
+                  {entry.message}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 pt-3 border-t border-[#047857]/25">
+              <input
+                value={chatReply}
+                onChange={e => setChatReply(e.target.value)}
+                placeholder="Write a reply..."
+                className="field flex-1 px-3 py-2 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => handleChatReply(chatTicket)}
+                className="px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold"
+              >
+                Send
               </button>
             </div>
           </div>

@@ -3,11 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { TrackaaLogo } from './TrackaaLogo';
 import { SupportModal } from './SupportModal';
+import { supabase } from '../lib/supabase';
 import {
   Plus,
   Bell,
   HelpCircle,
-  Mail,
   Sun,
   Moon,
   ChevronDown,
@@ -41,6 +41,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportTab, setSupportTab] = useState<'faq' | 'message'>('faq');
+  const [supportTicketId, setSupportTicketId] = useState<string | null>(null);
+  const [supportTickets, setSupportTickets] = useState<
+    Array<{ id: string; subject: string; reply: string | null; conversation: Array<{ sender: string }> }>
+  >([]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -61,9 +65,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const upcomingEvents = calendarEvents.filter(
     e => e.event_date >= new Date().toISOString().split('T')[0]
   ).length;
-  const hasNotifications = totalUnread > 0 || assignedTasks > 0 || upcomingEvents > 0;
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    void supabase
+      .from('support_tickets')
+      .select('id,subject,reply,conversation')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => setSupportTickets((data || []) as typeof supportTickets));
+  }, [isAuthenticated, currentUser.id]);
 
-  const notifications = [
+  const supportReplies = supportTickets.filter(
+    ticket =>
+      Boolean(ticket.reply) ||
+      (ticket.conversation || []).some(entry => entry.sender === 'admin')
+  );
+  const hasNotifications =
+    totalUnread > 0 || assignedTasks > 0 || upcomingEvents > 0 || supportReplies.length > 0;
+
+  const notifications: Array<{ id: string; label: string; path: string; ticketId?: string }> = [
     ...profiles
       .filter(p => (p.unread_count || 0) > 0)
       .map(p => ({
@@ -85,6 +105,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
         label: `Upcoming: ${e.title} · ${e.event_date}`,
         path: `/startups/${e.project_id}`,
       })),
+    ...supportReplies.map(ticket => ({
+      id: `support-${ticket.id}`,
+      label: `Support reply: ${ticket.subject}`,
+      path: '__support__',
+      ticketId: ticket.id,
+    })),
   ];
 
   useEffect(() => {
@@ -253,22 +279,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                 aria-label="Help and FAQs"
                 onClick={() => {
                   setSupportTab('faq');
+                  setSupportTicketId(null);
                   setSupportOpen(true);
                 }}
                 className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors"
               >
                 <HelpCircle className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Message support"
-                onClick={() => {
-                  setSupportTab('message');
-                  setSupportOpen(true);
-                }}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors"
-              >
-                <Mail className="w-4 h-4" />
               </button>
             </>
           )}
@@ -279,7 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                 onClick={() => setNotificationsOpen(prev => !prev)}
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
-                title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s) · ${upcomingEvents} upcoming event(s)`}
+                title={`${totalUnread} unread message(s) · ${assignedTasks} open assigned task(s) · ${upcomingEvents} upcoming event(s) · ${supportReplies.length} support repl${supportReplies.length === 1 ? 'y' : 'ies'}`}
                 className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#191919] dark:hover:text-white transition-colors"
               >
                 <Bell className={`w-4 h-4 ${hasNotifications ? 'text-[#047857] dark:text-[#34D399]' : ''}`} />
@@ -304,6 +320,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                         type="button"
                         onClick={() => {
                           setNotificationsOpen(false);
+                          if (item.path === '__support__') {
+                            setSupportTab('message');
+                            setSupportTicketId(item.ticketId || null);
+                            setSupportOpen(true);
+                            return;
+                          }
                           navigate(item.path);
                         }}
                         className="w-full text-left px-2.5 py-2 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
@@ -411,6 +433,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
       <SupportModal
         isOpen={supportOpen}
         initialTab={supportTab}
+        initialTicketId={supportTicketId}
         onClose={() => setSupportOpen(false)}
       />
     </header>
