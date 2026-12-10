@@ -129,7 +129,8 @@ interface AppContextType {
   toggleIntegration: (key: string) => void;
 
   // Status Bulletin Reports (Post-it notes)
-  addStatusReport: (content: string, color?: StatusReport['color'], startupId?: string) => void;
+  addStatusReport: (content: string, color?: StatusReport['color'], startupId?: string, customColor?: string) => void;
+  updateStatusReport: (id: string, updates: Partial<StatusReport>) => void;
   deleteStatusReport: (id: string) => void;
 
   // Interaction Actions
@@ -810,7 +811,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addStatusReport = (
     content: string,
     color: StatusReport['color'] = 'amber',
-    startupId?: string
+    startupId?: string,
+    customColor?: string
   ) => {
     if (!content.trim()) return;
     const now = new Date();
@@ -824,8 +826,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       author_avatar: currentUser.avatar_url,
       created_at: timeStr,
       color,
+      customColor,
     };
     setStatusReports(prev => [newReport, ...prev]);
+  };
+
+  const updateStatusReport = (id: string, updates: Partial<StatusReport>) => {
+    setStatusReports(prev => prev.map(r => (r.id === id ? { ...r, ...updates } : r)));
   };
 
   const deleteStatusReport = (id: string) => {
@@ -1092,6 +1099,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateRoadmapItem,
         deleteRoadmapItem,
         addStatusReport,
+        updateStatusReport,
         deleteStatusReport,
         addInteraction,
         updateInteraction,

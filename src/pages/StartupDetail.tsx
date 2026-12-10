@@ -100,6 +100,7 @@ export const StartupDetail: React.FC = () => {
     finances,
     deleteFinance,
     statusReports,
+    updateStatusReport,
     deleteStatusReport,
     profiles,
     currentUser,
@@ -142,6 +143,9 @@ export const StartupDetail: React.FC = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatusReportModalOpen, setIsStatusReportModalOpen] = useState(false);
+  const [editingReportId, setEditingReportId] = useState<string | null>(null);
+  const [editReportContent, setEditReportContent] = useState('');
+  const [editReportColor, setEditReportColor] = useState('#F59E0B');
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [calendarTitle, setCalendarTitle] = useState('');
@@ -344,9 +348,12 @@ export const StartupDetail: React.FC = () => {
     monthCursor.setTime(next.getTime());
   }
 
-  // Next Milestone for Overview
+  // Next Milestone for Overview, taken from the same milestones used by the roadmap
   const nextMilestone =
-    startupMilestones.find(m => m.status !== 'achieved') || startupMilestones[0];
+    [...startupMilestones]
+      .filter(m => m.status !== 'achieved')
+      .sort((a, b) => a.end_date.localeCompare(b.end_date))[0] || startupMilestones[0];
+  const nextRoadmapItem = startupRoadmapItems.find(item => item.id === nextMilestone?.item_id);
   const nextMilestoneConditions = nextMilestone?.conditions || [];
   const completedConditionsCount = nextMilestoneConditions.filter(c => c.completed).length;
   const conditionsProgress =
@@ -504,7 +511,7 @@ export const StartupDetail: React.FC = () => {
             className={`flex items-center justify-between gap-3 text-xs px-2 py-1.5 rounded-md border transition-colors ${
               m.status === 'achieved'
                 ? 'bg-[#EAF4F0] dark:bg-[#123B31] border-[#C9E5DA] dark:border-[#1D5A49]'
-                : 'bg-white dark:bg-[#202020] border-[#E7E7E4] dark:border-[#303030]'
+                : 'bg-white dark:bg-[#202020] border-[#047857]/30 dark:border-[#6EE7B7]/25'
             }`}
           >
             <span className="flex items-center gap-2 min-w-0">
@@ -583,7 +590,6 @@ export const StartupDetail: React.FC = () => {
                 <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#191919] dark:text-white tracking-[-0.03em]">
                   {startup.name}
                 </h1>
-                <PriorityBadge priority={startup.priority} size="md" />
               </div>
 
               {/* Sub-meta: target launch date & website */}
@@ -630,7 +636,7 @@ export const StartupDetail: React.FC = () => {
 
               {isCalendarOpen && (
                 <div className="absolute right-0 mt-2 w-80 glass-dropdown p-3 z-40 animate-slide-up">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E7E7E4] dark:border-[#303030]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#047857]/30 dark:border-[#6EE7B7]/25">
                     <div>
                       <span className="text-xs font-semibold text-[#191919] dark:text-white">
                         Calendar · {startup.name}
@@ -670,7 +676,7 @@ export const StartupDetail: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="space-y-1.5 pt-2 border-t border-[#E7E7E4] dark:border-[#303030]">
+                  <div className="space-y-1.5 pt-2 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
                     <input value={calendarTitle} onChange={e => setCalendarTitle(e.target.value)} placeholder="Event or appointment" className="field w-full px-2.5 py-1.5 text-[11px]" />
                     <div className="grid grid-cols-2 gap-1.5">
                       <input type="date" value={calendarDate} onChange={e => setCalendarDate(e.target.value)} className="field px-2 py-1.5 text-[11px]" />
@@ -699,12 +705,12 @@ export const StartupDetail: React.FC = () => {
                         className={`flex-1 py-1.5 rounded-md text-[10px] font-semibold border ${
                           calendarConnected
                             ? 'bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#6EE7B7] border-[#C9E5DA]'
-                            : 'border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#B8B8B6]'
+                            : 'border-[#047857]/30 dark:border-[#6EE7B7]/25 text-[#5F5E5B] dark:text-[#B8B8B6]'
                         }`}
                       >
                         {calendarConnected ? 'Google Calendar connected' : 'Connect Google Calendar'}
                       </button>
-                      <button type="button" className="px-2 py-1.5 rounded-md border border-[#E7E7E4] dark:border-[#303030] text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">
+                      <button type="button" className="px-2 py-1.5 rounded-md border border-[#047857]/30 dark:border-[#6EE7B7]/25 text-[10px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                         Other calendars
                       </button>
                     </div>
@@ -733,7 +739,7 @@ export const StartupDetail: React.FC = () => {
 
               {isAddMenuOpen && (
                 <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-56 glass-dropdown p-1.5 z-30 animate-slide-up before:absolute before:-top-2 before:left-0 before:right-0 before:h-2 before:content-['']">
-                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
+                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#047857]/30 dark:border-[#6EE7B7]/25 mb-1">
                     Add to this venture
                   </div>
                   {[
@@ -783,7 +789,7 @@ export const StartupDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSettingsModalOpen(true)}
-                className="btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#E7E7E4] dark:hover:bg-[#333333] border border-[#E7E7E4] dark:border-[#303030]"
+                className="btn-press w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#E7E7E4] dark:hover:bg-[#333333] border border-[#047857]/30 dark:border-[#6EE7B7]/25"
                 title="Startup Settings & Access Delegation"
                 aria-label="Startup settings"
               >
@@ -796,7 +802,7 @@ export const StartupDetail: React.FC = () => {
         </div>
 
         {/* Dynamic Metric Ribbon */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#E7E7E4] dark:border-[#303030] text-center sm:text-left">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 text-center sm:text-left">
           <div className="p-3 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626]">
             <div className="eyebrow">
               Execution Progress
@@ -850,7 +856,7 @@ export const StartupDetail: React.FC = () => {
       </div>
 
       {/* Apple-style Translucent Tab Navigation */}
-      <div className="segmented flex items-center gap-0.5 mb-6 overflow-x-auto">
+      <div className="segmented mx-auto w-fit max-w-full flex items-center gap-0.5 mb-6 overflow-x-auto">
         {[
           { id: 'overview', label: 'Overview', icon: BarChart3 },
           { id: 'tasks', label: `Tasks (${startupTasks.length})`, icon: CheckSquare },
@@ -887,7 +893,7 @@ export const StartupDetail: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
           <div className="lg:col-span-2 space-y-6">
             {/* Startup Overview Card */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-bold text-[#191919] dark:text-white uppercase tracking-wider">
                   Startup Overview
@@ -910,7 +916,7 @@ export const StartupDetail: React.FC = () => {
 
             {/* Next Milestone & On-Track Velocity Card */}
             {nextMilestone && (
-              <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030] relative overflow-hidden">
+              <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25 relative overflow-hidden">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
@@ -923,6 +929,15 @@ export const StartupDetail: React.FC = () => {
                       <h4 className="text-sm font-bold text-[#191919] dark:text-white">
                         {nextMilestone.title}
                       </h4>
+                      {nextRoadmapItem && (
+                        <span className="inline-flex items-center gap-1.5 mt-1 text-[10px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{ background: nextRoadmapItem.color }}
+                          />
+                          {nextRoadmapItem.title}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -953,7 +968,7 @@ export const StartupDetail: React.FC = () => {
                 </p>
 
                 {/* Progress Bar & Conditions Met */}
-                <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#047857]/30 dark:border-[#6EE7B7]/25 space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#37352F] dark:text-[#C4C4C2]">
                       Milestone Readiness ({conditionsProgress}%)
@@ -972,7 +987,7 @@ export const StartupDetail: React.FC = () => {
 
                   {/* Conditions checklist preview */}
                   {nextMilestoneConditions.length > 0 && (
-                    <div className="pt-2 border-t border-[#E7E7E4] dark:border-[#303030] space-y-2">
+                    <div className="pt-2 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 space-y-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] block">
                         Fulfillment Checklist:
                       </span>
@@ -1011,7 +1026,7 @@ export const StartupDetail: React.FC = () => {
             )}
 
             {/* Pinned Status Bulletin (Post-it note corkboard) */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
@@ -1072,6 +1087,14 @@ export const StartupDetail: React.FC = () => {
                     return (
                       <div
                         key={report.id}
+                        style={
+                          report.customColor
+                            ? {
+                                backgroundColor: `${report.customColor}22`,
+                                borderColor: report.customColor,
+                              }
+                            : undefined
+                        }
                         className={`p-4 rounded-2xl border shadow-md transition-all duration-200 relative group flex flex-col justify-between ${rotateClass} ${colorStyles}`}
                       >
                         {/* Pin Head Icon */}
@@ -1080,9 +1103,49 @@ export const StartupDetail: React.FC = () => {
                         </div>
 
                         <div>
-                          <p className="text-xs font-medium leading-relaxed mb-3 mt-1 font-sans">
-                            "{report.content}"
-                          </p>
+                          {editingReportId === report.id ? (
+                            <div className="space-y-2 mt-1 mb-3">
+                              <textarea
+                                rows={2}
+                                value={editReportContent}
+                                onChange={e => setEditReportContent(e.target.value)}
+                                className="w-full text-xs rounded-lg border border-black/10 dark:border-white/10 bg-white/70 dark:bg-black/20 p-2 resize-none focus:outline-none"
+                              />
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="color"
+                                  value={editReportColor}
+                                  onChange={e => setEditReportColor(e.target.value)}
+                                  className="w-7 h-7 rounded border border-black/10 dark:border-white/10 bg-transparent cursor-pointer"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (!editReportContent.trim()) return;
+                                    updateStatusReport(report.id, {
+                                      content: editReportContent.trim(),
+                                      customColor: editReportColor,
+                                    });
+                                    setEditingReportId(null);
+                                  }}
+                                  className="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#047857] text-white"
+                                >
+                                  Save
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingReportId(null)}
+                                  className="text-[10px] font-medium opacity-70 hover:opacity-100"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-xs font-medium leading-relaxed mb-3 mt-1 font-sans">
+                              "{report.content}"
+                            </p>
+                          )}
                         </div>
 
                         <div className="pt-2 border-t border-black/10 dark:border-white/10 flex items-center justify-between text-[11px] opacity-80">
@@ -1100,14 +1163,28 @@ export const StartupDetail: React.FC = () => {
                           </div>
 
                           {isAuthorOrAdmin && (
-                            <button
-                              type="button"
-                              onClick={() => deleteStatusReport(report.id)}
-                              className="text-black/50 hover:text-rose-600 dark:text-white/50 dark:hover:text-rose-400 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                              title="Remove bulletin"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingReportId(report.id);
+                                  setEditReportContent(report.content);
+                                  setEditReportColor(report.customColor || '#F59E0B');
+                                }}
+                                className="text-black/50 hover:text-[#047857] dark:text-white/50 dark:hover:text-[#6EE7B7] p-1"
+                                title="Edit bulletin"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteStatusReport(report.id)}
+                                className="text-black/50 hover:text-rose-600 dark:text-white/50 dark:hover:text-rose-400 p-1"
+                                title="Remove bulletin"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -1118,7 +1195,7 @@ export const StartupDetail: React.FC = () => {
             </div>
 
             {/* Next Urgent Tasks */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-bold text-[#191919] dark:text-white">Next Focus Priorities</h3>
                 <button
@@ -1148,7 +1225,7 @@ export const StartupDetail: React.FC = () => {
 
           {/* Right Column: Runway Snapshot & Assets Quick Links */}
           <div className="space-y-6">
-            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99]">
                   Runway Health
@@ -1182,7 +1259,7 @@ export const StartupDetail: React.FC = () => {
             </div>
 
             {/* Quick Comms Action */}
-            <div className="rounded-3xl glass-panel p-6 border border-[#E7E7E4] dark:border-[#303030]">
+            <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99]">
                   {startup.name} Comms
@@ -1585,7 +1662,7 @@ export const StartupDetail: React.FC = () => {
                                 href={url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white dark:bg-[#202020] border border-[#E7E7E4] dark:border-[#303030] text-[10px] font-medium text-[#2F4D7A] dark:text-[#A8C0E0]"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white dark:bg-[#202020] border border-[#047857]/30 dark:border-[#6EE7B7]/25 text-[10px] font-medium text-[#2F4D7A] dark:text-[#A8C0E0]"
                               >
                                 <Paperclip className="w-3 h-3" />
                                 {url.startsWith('data:image') ? `Image ${i + 1}` : `Attachment ${i + 1}`}
@@ -1728,15 +1805,15 @@ export const StartupDetail: React.FC = () => {
                   <div className="max-h-[560px] overflow-auto">
                     <div style={{ width: timelineWidth + 192 }}>
                       {/* Month ruler */}
-                      <div className="flex sticky top-0 z-20 bg-white dark:bg-[#202020] border-b border-[#E7E7E4] dark:border-[#303030]">
-                        <div className="w-48 flex-shrink-0 sticky left-0 z-30 bg-white dark:bg-[#202020] border-r border-[#E7E7E4] dark:border-[#303030] px-3 py-2 eyebrow">
+                      <div className="flex sticky top-0 z-20 bg-white dark:bg-[#202020] border-b border-[#047857]/30 dark:border-[#6EE7B7]/25">
+                        <div className="w-48 flex-shrink-0 sticky left-0 z-30 bg-white dark:bg-[#202020] border-r border-[#047857]/30 dark:border-[#6EE7B7]/25 px-3 py-2 eyebrow">
                           Workstream
                         </div>
                         <div className="relative h-10" style={{ width: timelineWidth }}>
                           {monthSegments.map(segment => (
                             <div
                               key={segment.label}
-                              className="absolute top-0 h-10 border-l border-[#E7E7E4] dark:border-[#303030] px-2 flex items-center"
+                              className="absolute top-0 h-10 border-l border-[#047857]/30 dark:border-[#6EE7B7]/25 px-2 flex items-center"
                               style={{ left: segment.left, width: segment.width }}
                             >
                               <span className="text-[11px] font-semibold text-[#5F5E5B] dark:text-[#B8B8B6] truncate">
@@ -1753,7 +1830,7 @@ export const StartupDetail: React.FC = () => {
                         return (
                           <div
                             key={item.id}
-                            className="flex border-b border-[#E7E7E4] dark:border-[#303030] last:border-0"
+                            className="flex border-b border-[#047857]/30 dark:border-[#6EE7B7]/25 last:border-0"
                           >
                             <div
                               role="button"
@@ -1762,7 +1839,7 @@ export const StartupDetail: React.FC = () => {
                               onKeyDown={e => {
                                 if (e.key === 'Enter') setSelectedRoadmapItemId(item.id);
                               }}
-                              className={`relative w-48 flex-shrink-0 sticky left-0 z-10 text-left px-3 py-3 border-r border-[#E7E7E4] dark:border-[#303030] cursor-pointer ${
+                              className={`relative w-48 flex-shrink-0 sticky left-0 z-10 text-left px-3 py-3 border-r border-[#047857]/30 dark:border-[#6EE7B7]/25 cursor-pointer ${
                                 isSelected
                                   ? 'bg-[#F7F7F5] dark:bg-[#252525]'
                                   : 'bg-white dark:bg-[#202020] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]'
@@ -1863,7 +1940,7 @@ export const StartupDetail: React.FC = () => {
                   </div>
 
                   {selectedRoadmapItem && (
-                    <div className="px-4 py-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+                    <div className="px-4 py-3 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
                       {renderMilestonePanel(selectedRoadmapItem)}
                     </div>
                   )}
@@ -1962,7 +2039,7 @@ export const StartupDetail: React.FC = () => {
       {isRoadmapItemModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 dark:bg-black/60 animate-fade-in">
           <div className="relative w-full max-w-lg glass-dropdown p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E7E7E4] dark:border-[#303030]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div>
                 <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
                   {editingRoadmapItemId ? 'Edit roadmap item' : 'New roadmap item'}
@@ -2024,6 +2101,15 @@ export const StartupDetail: React.FC = () => {
                       style={{ background: color }}
                     />
                   ))}
+                  <label className="ml-1 flex items-center gap-1.5 text-[11px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6] cursor-pointer">
+                    Custom
+                    <input
+                      type="color"
+                      value={newItemColor}
+                      onChange={e => setNewItemColor(e.target.value)}
+                      className="w-8 h-8 rounded-lg border border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-transparent cursor-pointer"
+                    />
+                  </label>
                 </div>
               </div>
 
@@ -2052,7 +2138,7 @@ export const StartupDetail: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
+              <div className="pt-3 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
                 <span className="block text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] mb-2">
                   Milestones ({newItemMilestones.length})
                 </span>
@@ -2095,7 +2181,7 @@ export const StartupDetail: React.FC = () => {
                       ]);
                       setNewMilestoneTitle('');
                     }}
-                    className="btn-press px-3 py-2 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] border border-[#E7E7E4] dark:border-[#303030]"
+                    className="btn-press px-3 py-2 rounded-lg bg-[#F1F1EF] dark:bg-[#2A2A2A] text-xs font-semibold text-[#37352F] dark:text-[#D4D4D2] border border-[#047857]/30 dark:border-[#6EE7B7]/25"
                   >
                     Add
                   </button>
@@ -2103,7 +2189,7 @@ export const StartupDetail: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-[#E7E7E4] dark:border-[#303030]">
+            <div className="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <button
                 type="button"
                 onClick={() => setIsRoadmapItemModalOpen(false)}
@@ -2200,7 +2286,7 @@ export const StartupDetail: React.FC = () => {
               </button>
               {isFeedbackFilterOpen && (
                 <div className="absolute right-0 mt-2 w-52 glass-dropdown p-1.5 z-30 animate-slide-up">
-                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#E7E7E4] dark:border-[#303030] mb-1">
+                  <div className="eyebrow px-2.5 py-1.5 border-b border-[#047857]/30 dark:border-[#6EE7B7]/25 mb-1">
                     Filter by type
                   </div>
                   {['all', ...feedbackTypes].map(type => (
@@ -2306,7 +2392,7 @@ export const StartupDetail: React.FC = () => {
                   </div>
 
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-1 border-t border-[#E7E7E4] dark:border-[#303030] space-y-3">
+                    <div className="px-4 pb-4 pt-1 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 space-y-3">
                       <div className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
                         Handled by {ci.handler_name}
                       </div>
@@ -2396,7 +2482,7 @@ export const StartupDetail: React.FC = () => {
             {visibleAssets.map(asset => (
               <div
                 key={asset.id}
-                className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] flex flex-col justify-between"
+                className="rounded-3xl glass-panel p-5 border border-[#047857]/30 dark:border-[#6EE7B7]/25 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -2439,7 +2525,7 @@ export const StartupDetail: React.FC = () => {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs">
+                <div className="pt-3 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 flex items-center justify-between text-xs">
                   <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6] uppercase font-mono">
                     {asset.file_extension || 'LINK'}
                   </span>
@@ -2519,7 +2605,7 @@ export const StartupDetail: React.FC = () => {
           <div className="glass-panel p-5 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7E7E4] dark:border-[#303030] text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[#047857]/30 dark:border-[#6EE7B7]/25 text-[#5F5E5B] dark:text-[#9B9B99] uppercase tracking-wider text-[10px]">
                   <th className="pb-3 font-semibold">Date</th>
                   <th className="pb-3 font-semibold">Description</th>
                   <th className="pb-3 font-semibold">Category</th>
@@ -2615,7 +2701,7 @@ export const StartupDetail: React.FC = () => {
                     setIsEditMemberOpen(true);
                   }
                 }}
-                className="rounded-3xl glass-panel p-5 border border-[#E7E7E4] dark:border-[#303030] cursor-pointer hover:border-[#047857]/40 transition-colors"
+                className="rounded-3xl glass-panel p-5 border border-[#047857]/30 dark:border-[#6EE7B7]/25 cursor-pointer hover:border-[#047857]/40 transition-colors"
               >
                 <div className="flex items-start gap-3.5 mb-3">
                   <div className="relative">
@@ -2642,11 +2728,11 @@ export const StartupDetail: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-2 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#E7E7E4] dark:border-[#303030] text-[10px] font-mono text-[#5F5E5B] dark:text-[#9B9B99] truncate mb-3">
+                <div className="p-2 rounded-xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#047857]/30 dark:border-[#6EE7B7]/25 text-[10px] font-mono text-[#5F5E5B] dark:text-[#9B9B99] truncate mb-3">
                   {p.hierarchy_path || `${p.full_name} > Trackaa > ${p.role}`}
                 </div>
 
-                <div className="pt-2 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 flex items-center justify-between text-xs">
                   <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">{p.is_admin ? 'Admin' : 'Member'}</span>
                   <button
                     type="button"

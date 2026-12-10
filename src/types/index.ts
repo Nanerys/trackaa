@@ -68,6 +68,7 @@ export interface StatusReport {
   author_avatar?: string;
   created_at: string;
   color?: 'amber' | 'emerald' | 'blue' | 'rose' | 'purple';
+  customColor?: string;
 }
 
 export interface Startup {

@@ -9,7 +9,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Sparkles,
   ShieldCheck,
   CheckCircle2,
   KeyRound,
@@ -41,7 +40,7 @@ export const Auth: React.FC = () => {
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
   const [customGoogleEmail, setCustomGoogleEmail] = useState('');
 
-  const { login, signIn, signUp, resetAdminPassword } = useApp();
+  const { signIn, signUp, resetAdminPassword } = useApp();
   const navigate = useNavigate();
   const [authError, setAuthError] = useState('');
 
@@ -79,16 +78,6 @@ export const Auth: React.FC = () => {
     if (needsConfirmation) {
       setAuthError('Check your email to confirm your account, then sign in.');
       setMode('signin');
-      return;
-    }
-    navigate('/dashboard');
-  };
-
-  const handleDemo = async () => {
-    setAuthError('');
-    const { error } = await login('demo@trackaa.app', 'Demo Founder');
-    if (error) {
-      setAuthError(error);
       return;
     }
     navigate('/dashboard');
@@ -363,14 +352,24 @@ export const Auth: React.FC = () => {
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                           Password
                         </label>
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          required
-                          placeholder="Min 6 chars"
-                          value={password}
-                          onChange={e => setPassword(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
-                        />
+                        <div className="relative">
+                          <input
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            placeholder="Min 6 chars"
+                            value={password}
+                            onChange={e => setPassword(e.target.value)}
+                            className="w-full px-3 pr-9 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(prev => !prev)}
+                            aria-label={showPassword ? 'Hide password' : 'View password'}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5F5E5B] dark:text-[#B8B8B6] hover:text-[#191919] dark:hover:text-white"
+                          >
+                            {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -528,14 +527,9 @@ export const Auth: React.FC = () => {
                 <p>Founder demo: demo@trackaa.app · TrackaaDemo2026!</p>
                 <p>Invited member: member@trackaa.app · MemberDemo2026!</p>
               </div>
-              <button
-                type="button"
-                onClick={handleDemo}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#047857]/10 text-[#047857] dark:text-[#34D399] font-semibold text-xs hover:bg-[#047857]/20 transition-all flex items-center justify-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Instant Guest Mode (One-Click Tour)</span>
-              </button>
+              <p className="text-[10px] text-[#7A7976]">
+                Use these details in the sign in form above.
+              </p>
             </div>
           </div>
         </div>

@@ -177,7 +177,7 @@ export const LandingPage: React.FC = () => {
 
       <div className="relative z-10">
       {/* Quiet top navigation */}
-      <nav className="sticky top-0 z-40 bg-white/90 dark:bg-[#191919]/90 backdrop-blur border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
+      <nav className="sticky top-0 z-40 bg-white/90 dark:bg-[#191919]/90 backdrop-blur border-b border-[#047857]/30 dark:border-[#6EE7B7]/25">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center">
             <TrackaaLogo size="sm" />
@@ -285,8 +285,8 @@ export const LandingPage: React.FC = () => {
 
         {/* Real product screenshot */}
         <div className="relative z-10 mt-14 max-w-5xl mx-auto">
-          <div className="rounded-xl border border-[#E7E7E4] dark:border-[#303030] bg-white dark:bg-[#202020] shadow-sm overflow-hidden text-left">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E7E7E4] dark:border-[#303030] bg-[#F7F7F5] dark:bg-[#1C1C1C]">
+          <div className="rounded-xl border border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-white dark:bg-[#202020] shadow-sm overflow-hidden text-left">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-[#F7F7F5] dark:bg-[#1C1C1C]">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D6D5D1] dark:bg-[#3A3A3A]" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D6D5D1] dark:bg-[#3A3A3A]" />
@@ -313,7 +313,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Quiet social proof */}
-        <div className="mt-14 max-w-4xl mx-auto rounded-2xl border border-[#E7E7E4] dark:border-[#303030] bg-[#F7F7F5] dark:bg-[#1C1C1C] px-5 py-6">
+        <div className="mt-14 max-w-4xl mx-auto rounded-2xl border border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-[#F7F7F5] dark:bg-[#1C1C1C] px-5 py-6">
           <p className="text-xs uppercase tracking-widest text-[#047857] dark:text-[#6EE7B7] mb-5 font-semibold">
             Built for founders from
           </p>
@@ -329,7 +329,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* How it works / comparison */}
-      <section id="how-it-works" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
+      <section id="how-it-works" className="py-20 px-5 sm:px-8 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
         <div className="max-w-5xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
@@ -341,7 +341,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-6 sm:p-8 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-[#F7F7F5] dark:bg-[#1C1C1C]">
+            <div className="p-6 sm:p-8 rounded-xl border border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-[#F7F7F5] dark:bg-[#1C1C1C]">
               <div className="flex items-center gap-2.5 mb-5">
                 <span className="w-7 h-7 rounded-md bg-white dark:bg-[#2A2A2A] border border-[#E9E9E7] dark:border-[#3A3A3A] text-[#B91C1C] flex items-center justify-center text-sm font-semibold">
                   ✕
@@ -393,11 +393,11 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Feature grid */}
-      <section className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
+      <section className="py-20 px-5 sm:px-8 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
-              Built for velocity, not enterprise meetings
+              Built for Founders who want to stay Organized
             </h2>
           </div>
 
@@ -426,7 +426,7 @@ export const LandingPage: React.FC = () => {
             ].map(({ icon: Icon, title, body }, idx) => (
               <div
                 key={title}
-                className="p-5 rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020] hover:border-[#047857]/40 dark:hover:border-[#6EE7B7]/40 transition-colors"
+                className="p-5 rounded-xl border border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-white dark:bg-[#202020] hover:border-[#047857]/40 dark:hover:border-[#6EE7B7]/40 transition-colors"
               >
                 <div
                   className={`w-9 h-9 rounded-lg flex items-center justify-center mb-4 ${
@@ -453,7 +453,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
+      <section id="pricing" className="py-20 px-5 sm:px-8 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
         <div className="max-w-4xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-white">
@@ -493,8 +493,8 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] bg-white dark:bg-[#202020] p-6 sm:p-9">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-6 border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
+          <div className="rounded-xl border border-[#047857]/30 dark:border-[#6EE7B7]/25 bg-white dark:bg-[#202020] p-6 sm:p-9">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-6 border-b border-[#047857]/30 dark:border-[#6EE7B7]/25">
               <div>
                 <div className="text-xs font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">Team size</div>
                 <div className="mt-1 text-xl sm:text-2xl font-semibold text-[#191919] dark:text-white flex items-center gap-2 flex-wrap">
@@ -539,7 +539,7 @@ export const LandingPage: React.FC = () => {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 mb-7 pt-5 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 mb-7 pt-5 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
               {[
                 'Unlimited tasks & milestone condition gates',
                 'Founder Assets Vault (SAFE notes, decks, PRDs)',
@@ -569,7 +569,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Vision */}
-      <section id="vision" className="py-20 px-5 sm:px-8 border-t border-[#E9E9E7] dark:border-[#2F2F2F]">
+      <section id="vision" className="py-20 px-5 sm:px-8 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25">
         <div className="max-w-3xl mx-auto rounded-2xl border border-[#CBD6E6] dark:border-[#2B4368] bg-[#EAF0F8] dark:bg-[#1B2B45] px-6 sm:px-10 py-10 text-center">
           <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F1E36] dark:text-white leading-tight">
             You don't need another enterprise tool with 200 knobs. You need momentum.
@@ -630,8 +630,8 @@ export const LandingPage: React.FC = () => {
                 key={story.name}
                 className={`p-6 rounded-xl border bg-[#F7F7F5] dark:bg-[#1C1C1C] ${
                   idx % 2 === 0
-                    ? 'border-l-4 border-l-[#047857] border-[#E9E9E7] dark:border-[#2F2F2F]'
-                    : 'border-l-4 border-l-[#0F1E36] dark:border-l-[#A8C0E0] border-[#E9E9E7] dark:border-[#2F2F2F]'
+                    ? 'border-l-4 border-l-[#047857] border-[#047857]/30 dark:border-[#6EE7B7]/25'
+                    : 'border-l-4 border-l-[#0F1E36] dark:border-l-[#A8C0E0] border-[#047857]/30 dark:border-[#6EE7B7]/25'
                 }`}
               >
                 <p className="text-sm text-[#191919] dark:text-[#EDEDEC] leading-relaxed">
@@ -664,7 +664,7 @@ export const LandingPage: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#E9E9E7] dark:border-[#2F2F2F] py-10 px-5 sm:px-8">
+      <footer className="border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 py-10 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
           <div className="flex items-center gap-3">
             <TrackaaLogo size="sm" />
@@ -683,6 +683,9 @@ export const LandingPage: React.FC = () => {
             </a>
             <Link to="/auth?mode=signin" className="hover:text-[#191919] dark:hover:text-white transition-colors font-medium">
               Founder login
+            </Link>
+            <Link to="/admin" className="hover:text-[#047857] dark:hover:text-[#34D399] transition-colors font-medium">
+              Admin login
             </Link>
             <Link to="/terms" className="hover:text-[#191919] dark:hover:text-white transition-colors">
               Terms

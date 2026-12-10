@@ -9,6 +9,7 @@ import { Comms } from './pages/Comms';
 import { Settings } from './pages/Settings';
 import { Auth } from './pages/Auth';
 import { Legal } from './pages/Legal';
+import { Admin } from './pages/Admin';
 import { LoadingScreen } from './components/LoadingScreen';
 import { NewStartupModal } from './components/NewStartupModal';
 
@@ -40,7 +41,7 @@ export const AppContent: React.FC = () => {
   const { authReady, isAuthenticated } = useApp();
   const location = useLocation();
 
-  const publicRoutes = ['/', '/auth', '/terms', '/privacy'];
+  const publicRoutes = ['/', '/auth', '/terms', '/privacy', '/admin'];
   const isPublicRoute = publicRoutes.includes(location.pathname);
 
   if (!isPublicRoute && isAuthenticated && !authReady) return <LoadingScreen />;
@@ -52,6 +53,7 @@ export const AppContent: React.FC = () => {
         <Route path="/auth" element={<Auth />} />
         <Route path="/terms" element={<Legal type="terms" />} />
         <Route path="/privacy" element={<Legal type="privacy" />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/startups/:id" element={<StartupDetail />} />
         <Route path="/comms" element={<Comms />} />

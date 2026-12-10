@@ -17,6 +17,7 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
   const { addStatusReport, currentStartup } = useApp();
   const [content, setContent] = useState('');
   const [color, setColor] = useState<StatusReport['color']>('amber');
+  const [customColor, setCustomColor] = useState('');
 
   if (!isOpen) return null;
 
@@ -32,9 +33,10 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
     e.preventDefault();
     if (!content.trim()) return;
 
-    addStatusReport(content.trim(), color, startupId);
+    addStatusReport(content.trim(), color, startupId, customColor || undefined);
     setContent('');
     setColor('amber');
+    setCustomColor('');
     onClose();
   };
 
@@ -68,6 +70,11 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
               Status Memo Content *
             </label>
             <div
+              style={
+                customColor
+                  ? { backgroundColor: `${customColor}22`, borderColor: customColor }
+                  : undefined
+              }
               className={`p-4 rounded-2xl border shadow-inner transition-colors ${
                 color === 'amber'
                   ? 'bg-amber-100/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/50 text-amber-950 dark:text-amber-100'
@@ -108,6 +115,26 @@ export const AddStatusReportModal: React.FC<AddStatusReportModalProps> = ({
                   title={opt.label}
                 />
               ))}
+            </div>
+            <div className="mt-2.5 flex items-center gap-2">
+              <label className="text-[11px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
+                Custom colour
+              </label>
+              <input
+                type="color"
+                value={customColor || '#F59E0B'}
+                onChange={e => setCustomColor(e.target.value)}
+                className="w-8 h-8 rounded border border-[#E7E7E4] dark:border-[#303030] bg-transparent cursor-pointer"
+              />
+              {customColor && (
+                <button
+                  type="button"
+                  onClick={() => setCustomColor('')}
+                  className="text-[11px] font-medium text-[#B91C1C] hover:underline"
+                >
+                  Clear
+                </button>
+              )}
             </div>
           </div>
 
