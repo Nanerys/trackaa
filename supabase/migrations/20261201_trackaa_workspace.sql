@@ -137,3 +137,34 @@ create policy "Admins manage all workspaces"
   on public.trackaa_workspaces for all
   using (coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin')
   with check (coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin');
+
+-- Support tickets from app users, visible and manageable by admins
+create table if not exists public.support_tickets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  email text not null,
+  subject text not null,
+  message text not null,
+  status text not null default 'open' check (status in ('open','in_progress','resolved')),
+  reply text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.support_tickets enable row level security;
+
+drop policy if exists "Users create their own tickets" on public.support_tickets;
+create policy "Users create their own tickets"
+  on public.support_tickets for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users read their own tickets" on public.support_tickets;
+create policy "Users read their own tickets"
+  on public.support_tickets for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Admins manage all tickets" on public.support_tickets;
+create policy "Admins manage all tickets"
+  on public.support_tickets for all
+  using (coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin')
+  with check (coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin');

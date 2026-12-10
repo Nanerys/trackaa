@@ -348,30 +348,29 @@ export const StartupDetail: React.FC = () => {
     monthCursor.setTime(next.getTime());
   }
 
-  // Next Milestone for Overview, taken from the same milestones used by the roadmap
-  const nextMilestone =
-    [...startupMilestones]
-      .filter(m => m.status !== 'achieved')
-      .sort((a, b) => a.end_date.localeCompare(b.end_date))[0] || startupMilestones[0];
-  const nextRoadmapItem = startupRoadmapItems.find(item => item.id === nextMilestone?.item_id);
-  const nextMilestoneConditions = nextMilestone?.conditions || [];
-  const completedConditionsCount = nextMilestoneConditions.filter(c => c.completed).length;
-  const conditionsProgress =
-    nextMilestoneConditions.length > 0
-      ? Math.round((completedConditionsCount / nextMilestoneConditions.length) * 100)
-      : nextMilestone?.status === 'achieved'
-      ? 100
-      : 40;
+  // Next Milestone Target comes from the roadmap workstreams and their milestones.
+  // Once every milestone on a workstream is ticked, the next workstream becomes the target.
+  const targetRoadmapItem =
+    [...startupRoadmapItems]
+      .filter(item => {
+        const itemMilestones = milestones.filter(m => m.item_id === item.id);
+        return itemMilestones.length > 0 && itemMilestones.some(m => m.status !== 'achieved');
+      })
+      .sort((a, b) => a.end_date.localeCompare(b.end_date))[0] || startupRoadmapItems[0];
+  const targetMilestones = milestones.filter(m => m.item_id === targetRoadmapItem?.id);
+  const completedTargetMilestones = targetMilestones.filter(m => m.status === 'achieved').length;
+  const targetProgress =
+    targetMilestones.length > 0
+      ? Math.round((completedTargetMilestones / targetMilestones.length) * 100)
+      : 0;
 
-  // Next Milestone Target Date & Days Left
   let daysUntilMilestone: number | null = null;
   let isMilestoneOverdue = false;
-  if (nextMilestone) {
-    const end = new Date(nextMilestone.end_date);
-    const today = new Date();
-    const diffTime = end.getTime() - today.getTime();
+  if (targetRoadmapItem) {
+    const end = new Date(targetRoadmapItem.end_date);
+    const diffTime = end.getTime() - new Date().getTime();
     daysUntilMilestone = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    isMilestoneOverdue = daysUntilMilestone < 0 && nextMilestone.status !== 'achieved';
+    isMilestoneOverdue = daysUntilMilestone < 0 && targetProgress < 100;
   }
 
   // Financial calculations
@@ -914,9 +913,9 @@ export const StartupDetail: React.FC = () => {
               </p>
             </div>
 
-            {/* Next Milestone & On-Track Velocity Card */}
-            {nextMilestone && (
-              <div className="rounded-3xl glass-panel p-6 border border-[#047857]/30 dark:border-[#6EE7B7]/25 relative overflow-hidden">
+            {/* Next Milestone Target, driven by the roadmap */}
+            {targetRoadmapItem && (
+              <div className="rounded-3xl glass-panel p-6 relative overflow-hidden">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-xl bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
@@ -927,17 +926,15 @@ export const StartupDetail: React.FC = () => {
                         Next Milestone Target
                       </span>
                       <h4 className="text-sm font-bold text-[#191919] dark:text-white">
-                        {nextMilestone.title}
+                        {targetRoadmapItem.title}
                       </h4>
-                      {nextRoadmapItem && (
-                        <span className="inline-flex items-center gap-1.5 mt-1 text-[10px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
-                          <span
-                            className="w-1.5 h-1.5 rounded-full"
-                            style={{ background: nextRoadmapItem.color }}
-                          />
-                          {nextRoadmapItem.title}
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-1.5 mt-1 text-[10px] font-medium text-[#5F5E5B] dark:text-[#B8B8B6]">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ background: targetRoadmapItem.color }}
+                        />
+                        {targetRoadmapItem.start_date} to {targetRoadmapItem.end_date}
+                      </span>
                     </div>
                   </div>
 
@@ -945,7 +942,7 @@ export const StartupDetail: React.FC = () => {
                     {isMilestoneOverdue ? (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#B91C1C] text-white flex items-center gap-1">
                         <AlertCircle className="w-3 h-3" />
-                        <span>Overdue</span>
+                        Overdue
                       </span>
                     ) : daysUntilMilestone !== null && daysUntilMilestone >= 0 ? (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold navy-soft text-[#0F1E36] dark:text-[#A8C0E0] border border-[#CBD6E6] dark:border-[#2B4368]">
@@ -963,63 +960,72 @@ export const StartupDetail: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="text-xs text-[#37352F] dark:text-[#C4C4C2] mb-3 leading-relaxed">
-                  {nextMilestone.description}
-                </p>
+                {targetRoadmapItem.description && (
+                  <p className="text-xs text-[#37352F] dark:text-[#C4C4C2] mb-3 leading-relaxed">
+                    {targetRoadmapItem.description}
+                  </p>
+                )}
 
-                {/* Progress Bar & Conditions Met */}
                 <div className="p-4 rounded-2xl bg-[#F1F1EF] dark:bg-[#262626] border border-[#047857]/30 dark:border-[#6EE7B7]/25 space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#37352F] dark:text-[#C4C4C2]">
-                      Milestone Readiness ({conditionsProgress}%)
+                      Milestone readiness ({targetProgress}%)
                     </span>
                     <span className="text-[#5F5E5B] dark:text-[#9B9B99] font-mono text-[11px]">
-                      {completedConditionsCount}/{nextMilestoneConditions.length} conditions fulfilled
+                      {completedTargetMilestones}/{targetMilestones.length} milestones done
                     </span>
                   </div>
 
                   <div className="w-full h-2 rounded-full bg-[#E7E7E4] dark:bg-[#333333] overflow-hidden">
                     <div
                       className="h-full bg-[#047857] rounded-full transition-all duration-500"
-                      style={{ width: `${conditionsProgress}%` }}
+                      style={{ width: `${targetProgress}%` }}
                     />
                   </div>
 
-                  {/* Conditions checklist preview */}
-                  {nextMilestoneConditions.length > 0 && (
-                    <div className="pt-2 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 space-y-2">
+                  {targetMilestones.length > 0 ? (
+                    <div className="pt-2 border-t border-[#047857]/30 dark:border-[#6EE7B7]/25 space-y-1.5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F5E5B] dark:text-[#9B9B99] block">
-                        Fulfillment Checklist:
+                        Milestones
                       </span>
-                      <div className="space-y-1.5">
-                        {nextMilestoneConditions.map(cond => (
-                          <div
-                            key={cond.id}
-                            onClick={() => toggleMilestoneCondition(nextMilestone.id, cond.id)}
-                            className="flex items-center gap-2.5 cursor-pointer group"
+                      {targetMilestones.map(milestone => {
+                        const done = milestone.status === 'achieved';
+                        return (
+                          <button
+                            key={milestone.id}
+                            type="button"
+                            onClick={() =>
+                              updateMilestoneStatus(milestone.id, done ? 'planned' : 'achieved')
+                            }
+                            className="w-full flex items-center gap-2.5 text-left group"
                           >
-                            <div
-                              className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
-                                cond.completed
-                                  ? 'bg-[#047857] border-trackaa-green text-white'
-                                  : 'border-slate-400 group-hover:border-trackaa-green'
+                            <span
+                              className={`w-4 h-4 rounded-md border flex items-center justify-center flex-shrink-0 transition-all ${
+                                done
+                                  ? 'bg-[#047857] border-[#047857] text-white'
+                                  : 'border-[#A8A29E] group-hover:border-[#047857]'
                               }`}
                             >
-                              {cond.completed && <Check className="w-3 h-3 stroke-[3]" />}
-                            </div>
+                              {done && <Check className="w-3 h-3 stroke-[3]" />}
+                            </span>
                             <span
                               className={`text-xs ${
-                                cond.completed
+                                done
                                   ? 'line-through text-[#5F5E5B] dark:text-[#9B9B99]'
-                                  : 'text-[#37352F] dark:text-[#C4C4C2]'
+                                  : 'text-[#37352F] dark:text-[#D4D4D2]'
                               }`}
                             >
-                              {cond.text}
+                              {milestone.title}
                             </span>
-                          </div>
-                        ))}
-                      </div>
+                            <span className="ml-auto text-[10px] text-[#7A7976]">{milestone.end_date}</span>
+                          </button>
+                        );
+                      })}
                     </div>
+                  ) : (
+                    <p className="text-[11px] text-[#5F5E5B] dark:text-[#9B9B99]">
+                      No milestones on this workstream yet. Add them in the Roadmap tab.
+                    </p>
                   )}
                 </div>
               </div>

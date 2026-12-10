@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import {
-  ArrowLeft,
   LogOut,
   Search,
   ShieldCheck,
@@ -22,6 +20,17 @@ type WorkspaceRow = {
   updated_at: string;
 };
 
+type Ticket = {
+  id: string;
+  user_id: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: string;
+  reply: string | null;
+  created_at: string;
+};
+
 const countArray = (value: unknown) => (Array.isArray(value) ? value.length : 0);
 const asArray = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 
@@ -35,6 +44,8 @@ export const Admin: React.FC = () => {
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[]>([]);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<WorkspaceRow | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [ticketReplies, setTicketReplies] = useState<Record<string, string>>({});
 
   const loadWorkspaces = async () => {
     const { data, error: fetchError } = await supabase
@@ -47,6 +58,30 @@ export const Admin: React.FC = () => {
     setWorkspaces((data || []) as WorkspaceRow[]);
   };
 
+  const loadTickets = async () => {
+    const { data, error: fetchError } = await supabase
+      .from('support_tickets')
+      .select('id,user_id,email,subject,message,status,reply,created_at')
+      .order('created_at', { ascending: false });
+    if (fetchError) {
+      setError(fetchError.message);
+      return;
+    }
+    setTickets((data || []) as Ticket[]);
+  };
+
+  const handleTicketUpdate = async (ticket: Ticket, status: string, reply: string) => {
+    const { error: updateError } = await supabase
+      .from('support_tickets')
+      .update({ status, reply: reply || null, updated_at: new Date().toISOString() })
+      .eq('id', ticket.id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    await loadTickets();
+  };
+
   useEffect(() => {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
@@ -54,7 +89,7 @@ export const Admin: React.FC = () => {
       const user = data.user;
       if (user && user.app_metadata?.role === 'admin') {
         setIsAdmin(true);
-        await loadWorkspaces();
+        await Promise.all([loadWorkspaces(), loadTickets()]);
       } else if (user) {
         await supabase.auth.signOut();
       }
@@ -83,7 +118,7 @@ export const Admin: React.FC = () => {
       return;
     }
     setIsAdmin(true);
-    await loadWorkspaces();
+    await Promise.all([loadWorkspaces(), loadTickets()]);
     setLoading(false);
   };
 
@@ -118,10 +153,10 @@ export const Admin: React.FC = () => {
     return (
       <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#191919] flex items-center justify-center p-4">
         <div className="w-full max-w-md glass-panel p-7">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5F5E5B] hover:text-[#047857] mb-6">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Trackaa
-          </Link>
+          <div className="mb-6 text-xs font-semibold text-[#5F5E5B] dark:text-[#9B9B99] flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" />
+            Separate admin access
+          </div>
           <div className="flex items-center gap-2.5 mb-5">
             <div className="w-9 h-9 rounded-lg bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0] flex items-center justify-center">
               <ShieldCheck className="w-4 h-4" />
@@ -213,9 +248,6 @@ export const Admin: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/" className="px-3 py-2 rounded-lg text-xs font-semibold text-[#5F5E5B] hover:text-[#047857] border border-[#047857]/25">
-              Landing page
-            </Link>
             <button
               type="button"
               onClick={handleSignOut}
@@ -307,6 +339,75 @@ export const Admin: React.FC = () => {
               <p className="text-xs text-[#5F5E5B] py-6 text-center">No users match this search.</p>
             )}
           </div>
+        </div>
+
+        <div className="glass-panel p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <MessageSquare className="w-4 h-4 text-[#047857] dark:text-[#6EE7B7]" />
+            <h2 className="text-sm font-semibold text-[#191919] dark:text-white">Support tickets</h2>
+            <span className="text-[11px] text-[#7A7976]">{tickets.length} total</span>
+          </div>
+
+          {tickets.length === 0 ? (
+            <p className="text-xs text-[#5F5E5B] dark:text-[#9B9B99] py-4 text-center">
+              No support messages yet.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {tickets.map(ticket => (
+                <div key={ticket.id} className="p-3 rounded-lg inset space-y-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-semibold text-[#191919] dark:text-white">{ticket.subject}</div>
+                      <div className="text-[10px] text-[#7A7976]">
+                        {ticket.email} · {new Date(ticket.created_at).toLocaleDateString('en-US', {
+                          month: 'short', day: 'numeric', year: 'numeric',
+                        })}
+                      </div>
+                    </div>
+                    <select
+                      value={ticket.status}
+                      onChange={e => {
+                        const nextStatus = e.target.value;
+                        setTicketReplies(prev => ({ ...prev, [ticket.id]: ticket.reply || '' }));
+                        void handleTicketUpdate(ticket, nextStatus, ticket.reply || '');
+                      }}
+                      className="field px-3 py-1.5 text-[11px]"
+                    >
+                      <option value="open">Open</option>
+                      <option value="in_progress">In progress</option>
+                      <option value="resolved">Resolved</option>
+                    </select>
+                  </div>
+                  <p className="text-[11px] text-[#37352F] dark:text-[#D4D4D2]">{ticket.message}</p>
+                  {ticket.reply && (
+                    <p className="text-[11px] text-[#047857] dark:text-[#6EE7B7]">Reply: {ticket.reply}</p>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={ticketReplies[ticket.id] ?? ticket.reply ?? ''}
+                      onChange={e => setTicketReplies(prev => ({ ...prev, [ticket.id]: e.target.value }))}
+                      placeholder="Write a reply..."
+                      className="field flex-1 px-3 py-1.5 text-[11px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleTicketUpdate(
+                          ticket,
+                          ticket.status === 'open' ? 'in_progress' : ticket.status,
+                          ticketReplies[ticket.id] || ''
+                        )
+                      }
+                      className="px-3 py-1.5 rounded-lg bg-[#047857] text-white text-[11px] font-semibold"
+                    >
+                      Reply
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

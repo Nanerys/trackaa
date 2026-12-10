@@ -20,10 +20,11 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Landing page has its own specialized hero header
   const isLandingPage = location.pathname === '/';
   const isAuthPage = location.pathname === '/auth';
+  const isAdminPage = location.pathname === '/admin';
 
   return (
     <div className="min-h-screen text-[#191919] dark:text-[#EDEDEC] transition-colors duration-200 flex flex-col">
-      {!isLandingPage && !isAuthPage && (
+      {!isLandingPage && !isAuthPage && !isAdminPage && (
         <Navbar onOpenNewStartup={() => setIsNewStartupOpen(true)} />
       )}
 

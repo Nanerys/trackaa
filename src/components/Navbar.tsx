@@ -2,9 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { TrackaaLogo } from './TrackaaLogo';
+import { SupportModal } from './SupportModal';
 import {
   Plus,
   Bell,
+  HelpCircle,
+  Mail,
   Sun,
   Moon,
   ChevronDown,
@@ -36,6 +39,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportTab, setSupportTab] = useState<'faq' | 'message'>('faq');
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -242,6 +247,32 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
         {/* Right: Actions, Theme, & User Profile */}
         <div className="flex items-center gap-2">
           {isAuthenticated && (
+            <>
+              <button
+                type="button"
+                aria-label="Help and FAQs"
+                onClick={() => {
+                  setSupportTab('faq');
+                  setSupportOpen(true);
+                }}
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Message support"
+                onClick={() => {
+                  setSupportTab('message');
+                  setSupportOpen(true);
+                }}
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5F5E5B] dark:text-[#B8B8B6] hover:bg-[#F1F1EF] dark:hover:bg-[#2A2A2A] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          {isAuthenticated && (
             <div className="relative">
               <button
                 type="button"
@@ -376,6 +407,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
           )}
         </div>
       </div>
+
+      <SupportModal
+        isOpen={supportOpen}
+        initialTab={supportTab}
+        onClose={() => setSupportOpen(false)}
+      />
     </header>
   );
 };
