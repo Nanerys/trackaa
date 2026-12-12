@@ -2,6 +2,14 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import {
+  EAGLE_KEYS,
+  emptySnapshot,
+  ensureProfile,
+  loadEntities,
+  syncEntities,
+  type EagleSnapshot,
+} from '../lib/eagle';
+import {
   Startup,
   Task,
   TaskColumn,
@@ -38,6 +46,19 @@ import {
   defaultMemberPermissions,
 } from '../data/mockData';
 
+export interface PendingInvitation {
+  id: string;
+  email: string;
+  full_name: string | null;
+  startup_id: string;
+  token: string;
+  role: string | null;
+  permissions: UserPermissions;
+  invited_by: string | null;
+  expires_at: string;
+  accepted_at: string | null;
+}
+
 interface AppContextType {
   // Data
   startups: Startup[];
@@ -55,7 +76,8 @@ interface AppContextType {
   calendarEvents: CalendarEvent[];
   integrations: Record<string, boolean>;
   taskColumns: TaskColumn[];
-  
+  invitations: PendingInvitation[];
+
   // Active selection
   currentStartupId: string;
   setCurrentStartupId: (id: string) => void;
@@ -157,6 +179,8 @@ interface AppContextType {
 
   // Team & RBAC
   updateMember: (id: string, updates: Partial<Profile>) => void;
+  getInvitation: (token: string) => Promise<Record<string, any> | null>;
+  acceptInvitation: (token: string) => Promise<{ error?: string; startup_id?: string }>;
   inviteMember: (data: {
     email: string;
     full_name: string;
@@ -272,6 +296,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : initialMessages;
   });
 
+  const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
+
   const [currentStartupId, setCurrentStartupId] = useState<string>(() => {
     return initialStartups[0]?.id || '';
   });
@@ -331,13 +357,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('trackaa_current_user_v3', JSON.stringify(currentUser));
   }, [currentUser]);
 
-  // Latest workspace snapshot, used for Supabase sync without stale closures
-  const workspaceRef = useRef<Record<string, unknown>>({});
-  workspaceRef.current = {
+  // The blob now holds UI preferences only. Product data lives in EAGLE tables.
+  const preferencesRef = useRef<Record<string, unknown>>({});
+  preferencesRef.current = { currentUser, currentStartupId, themeMode, integrations };
+
+  // Latest entities plus the last snapshot successfully written to Supabase.
+  const entityRef = useRef<EagleSnapshot>(emptySnapshot());
+  entityRef.current = {
     startups, tasks, blockers, milestones, interactions, assets, finances,
-    profiles, channels, messages, statusReports, roadmapItems, taskColumns,
-    calendarEvents, integrations, currentUser, currentStartupId, themeMode,
-  };
+    channels, messages, statusReports, roadmapItems, taskColumns, calendarEvents,
+  } as EagleSnapshot;
+  const persistedRef = useRef<EagleSnapshot>(emptySnapshot());
 
   const applySession = useCallback(async (session: Session | null) => {
     if (!session?.user) {
@@ -363,39 +393,62 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     loadedUserRef.current = uid;
     setAuthReady(false);
 
-    const { data } = await supabase
+    await ensureProfile(session.user);
+
+    const { entities, profiles: storedProfiles, invitations: inviteRows } = await loadEntities();
+    setStartups(entities.startups as Startup[]);
+    setTasks(entities.tasks as Task[]);
+    setBlockers(entities.blockers as Blocker[]);
+    setMilestones(entities.milestones as RoadmapMilestone[]);
+    setInteractions(entities.interactions as CustomerInteraction[]);
+    setAssets(entities.assets as StartupAsset[]);
+    setFinances(entities.finances as StartupFinance[]);
+    setChannels(entities.channels as ChatChannel[]);
+    setMessages(entities.messages as ChatMessage[]);
+    setStatusReports(entities.statusReports as StatusReport[]);
+    setRoadmapItems(entities.roadmapItems as RoadmapItem[]);
+    setTaskColumns(entities.taskColumns as TaskColumn[]);
+    setCalendarEvents(entities.calendarEvents as CalendarEvent[]);
+    const pending = (inviteRows || []).filter(
+      (row: PendingInvitation) => !row.accepted_at
+    ) as PendingInvitation[];
+    setInvitations(pending);
+
+    const pendingProfiles = pending.map(row => ({
+      id: `invite-${row.id}`,
+      full_name: row.full_name || row.email.split('@')[0],
+      email: row.email,
+      role: row.role || 'Member',
+      department: 'Team',
+      hierarchy_path: `${row.full_name || row.email} > Trackaa > ${row.role || 'Member'}`,
+      active_status: 'offline' as ActiveStatus,
+      unread_count: 0,
+      is_admin: false,
+      permissions: row.permissions,
+      startup_ids: [row.startup_id],
+    })) as Profile[];
+    setProfiles([...(storedProfiles as Profile[]), ...pendingProfiles]);
+
+    const ownProfile = storedProfiles.find((p: any) => p.user_id === uid);
+    if (ownProfile) setCurrentUser({ ...ownProfile, id: uid } as Profile);
+
+    persistedRef.current = entities;
+
+    // UI preferences stay in the blob while EAGLE rolls out.
+    const { data: pref } = await supabase
       .from('trackaa_workspaces')
       .select('state')
       .eq('user_id', uid)
       .maybeSingle();
-
-    const saved = data?.state as Record<string, any> | null;
+    const saved = pref?.state as Record<string, any> | null;
     if (saved && typeof saved === 'object') {
-      if (Array.isArray(saved.startups)) setStartups(saved.startups);
-      if (Array.isArray(saved.tasks)) setTasks(saved.tasks);
-      if (Array.isArray(saved.blockers)) setBlockers(saved.blockers);
-      if (Array.isArray(saved.milestones)) setMilestones(saved.milestones);
-      if (Array.isArray(saved.interactions)) setInteractions(saved.interactions);
-      if (Array.isArray(saved.assets)) setAssets(saved.assets);
-      if (Array.isArray(saved.finances)) setFinances(saved.finances);
-      if (Array.isArray(saved.profiles)) setProfiles(saved.profiles);
-      if (Array.isArray(saved.channels)) setChannels(saved.channels);
-      if (Array.isArray(saved.messages)) setMessages(saved.messages);
-      if (Array.isArray(saved.statusReports)) setStatusReports(saved.statusReports);
-      if (Array.isArray(saved.roadmapItems)) setRoadmapItems(saved.roadmapItems);
-      if (Array.isArray(saved.taskColumns)) setTaskColumns(saved.taskColumns);
-      if (Array.isArray(saved.calendarEvents)) setCalendarEvents(saved.calendarEvents);
       if (saved.integrations && typeof saved.integrations === 'object') setIntegrations(saved.integrations);
-      if (saved.currentUser) setCurrentUser(saved.currentUser);
       if (typeof saved.currentStartupId === 'string') setCurrentStartupId(saved.currentStartupId);
       if (saved.themeMode === 'light' || saved.themeMode === 'dark' || saved.themeMode === 'system') {
         setThemeMode(saved.themeMode);
       }
     } else {
-      await supabase.from('trackaa_workspaces').upsert({
-        user_id: uid,
-        state: workspaceRef.current,
-      });
+      await supabase.from('trackaa_workspaces').upsert({ user_id: uid, state: preferencesRef.current });
     }
     setAuthReady(true);
   }, []);
@@ -418,17 +471,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!supabaseUserId || !authReady) return;
     const timer = window.setTimeout(() => {
       void (async () => {
+        await syncEntities(persistedRef.current, entityRef.current);
+        persistedRef.current = JSON.parse(JSON.stringify(entityRef.current)) as EagleSnapshot;
+
+        // The blob is kept as a compatibility mirror for the admin dashboard
+        // and as a rollback copy. EAGLE reads and enforces via normalized tables.
         const { error } = await supabase.from('trackaa_workspaces').upsert({
           user_id: supabaseUserId,
-          state: workspaceRef.current,
+          state: { ...preferencesRef.current, ...entityRef.current },
         });
-        if (error) console.error('Workspace sync failed:', error.message);
+        if (error) console.error('Preference sync failed:', error.message);
       })();
     }, 500);
     return () => window.clearTimeout(timer);
   }, [
     startups, tasks, blockers, milestones, interactions, assets, finances,
-    profiles, channels, messages, statusReports, roadmapItems, taskColumns,
+    channels, messages, statusReports, roadmapItems, taskColumns,
     calendarEvents, integrations, currentUser, currentStartupId, themeMode, supabaseUserId, authReady,
   ]);
 
@@ -488,7 +546,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateProfile = (updates: Partial<Profile>) => {
-    setCurrentUser(prev => ({ ...prev, ...updates }));
+    setCurrentUser(prev => {
+      const next = { ...prev, ...updates };
+      if (supabaseUserId) {
+        void supabase.from('profiles').update({
+          email: next.email,
+          full_name: next.full_name,
+          role: next.role,
+          department: next.department,
+          hierarchy_path: next.hierarchy_path,
+          avatar_url: next.avatar_url,
+          active_status: next.active_status,
+          unread_count: next.unread_count,
+          permissions: next.permissions,
+        }).eq('user_id', supabaseUserId).then(({ error }) => {
+          if (error) console.error('Profile sync failed:', error.message);
+        });
+      }
+      return next;
+    });
     setProfiles(prev =>
       prev.map(p => (p.id === currentUser.id ? { ...p, ...updates } : p))
     );
@@ -944,6 +1020,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (currentUser.id === id) setCurrentUser(prev => ({ ...prev, ...updates }));
   };
 
+  const getInvitation = useCallback(async (token: string): Promise<Record<string, any> | null> => {
+    const { data, error } = await supabase.rpc('eagle_get_invitation', { p_token: token });
+    if (error) {
+      console.error('Invitation lookup failed:', error.message);
+      return null;
+    }
+    return (data || null) as Record<string, any> | null;
+  }, []);
+
+  const acceptInvitation = useCallback(async (token: string) => {
+    const { data, error } = await supabase.rpc('eagle_accept_invitation', { p_token: token });
+    if (error) return { error: error.message };
+    const result = (data || {}) as { error?: string; startup_id?: string };
+    if (result.error) return { error: result.error };
+    return { startup_id: result.startup_id };
+  }, []);
+
   const inviteMember = (data: {
     email: string;
     full_name: string;
@@ -955,7 +1048,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }): Profile => {
     const hierarchy = `${data.full_name} > Trackaa > ${data.role} > ${data.department || 'Operations'}`;
     const newMember: Profile = {
-      id: `p-${Date.now()}`,
+      id: `invite-${Date.now()}`,
       full_name: data.full_name,
       email: data.email,
       role: data.role,
@@ -966,9 +1059,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       unread_count: 0,
       is_admin: false,
       permissions: data.permissions,
-      temporary_password: data.temporary_password || Math.random().toString(36).slice(-8),
       startup_ids: [data.startup_id],
     };
+
+    if (supabaseUserId) {
+      void supabase
+        .from('invitations')
+        .insert({
+          email: data.email,
+          full_name: data.full_name,
+          startup_id: data.startup_id,
+          role: data.role,
+          permissions: data.permissions,
+          invited_by: supabaseUserId,
+        })
+        .select('*')
+        .single()
+        .then(({ data: row, error }) => {
+          if (error) {
+            console.error('Invitation failed:', error.message);
+            return;
+          }
+          if (row) setInvitations(prev => [...prev, row as PendingInvitation]);
+        });
+    }
+
     setProfiles(prev => [...prev, newMember]);
     return newMember;
   };
@@ -1053,6 +1168,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         roadmapItems,
         taskColumns,
         calendarEvents,
+        invitations,
         addCalendarEvent,
         deleteCalendarEvent,
         integrations,
@@ -1117,6 +1233,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clearUnreadForUser,
         inviteMember,
         updateMember,
+        getInvitation,
+        acceptInvitation,
         getTotalCapitalIn,
         getTotalExpenses,
         getNetCash,

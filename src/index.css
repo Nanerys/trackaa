@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-400.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-600.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-400.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-500.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-600.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     /* Light canvas — contrast tuned for small UI text (AA+) */
@@ -39,11 +79,22 @@
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    /* IBM Plex Sans for working text, Newsreader for the few display lines.
+       Both are self-hosted so the page does not depend on a font CDN. */
+    font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background: var(--bg-primary);
     color: var(--text-primary);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, blockquote {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
@@ -52,9 +103,12 @@
   }
 
   :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.22);
-    border-radius: 6px;
+    outline: 2px solid #047857;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #34D399;
   }
 
   /* Apple-like easing for every interactive change */
@@ -272,60 +326,37 @@ input[type="range"]::-moz-range-thumb {
   100% { transform: translateX(200%); }
 }
 
-/* Faint drifting founder words on the landing page */
-.float-word {
-  position: absolute;
-  animation-name: word-drift;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-  animation-timing-function: ease-in-out;
+/* Landing-page type. One display face, one working face. */
+.font-display {
+  font-family: 'Newsreader', Georgia, serif;
 }
 
-.float-word.word-pop {
-  animation: word-pop 0.65s cubic-bezier(0.34, 1.2, 0.64, 1) 1 forwards !important;
-  color: rgba(4, 120, 87, 0.7) !important;
-  z-index: 5;
+/* A founder's tick mark: the one highlight idea on the page. */
+.founder-mark {
+  position: relative;
+  white-space: nowrap;
 }
-
-.float-word.word-respawn {
-  animation: word-respawn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 1 !important;
-}
-
-.burst-particle {
+.founder-mark::after {
+  content: '';
   position: absolute;
   left: 0;
-  top: 0;
-  width: var(--size, 6px);
-  height: var(--size, 6px);
-  border-radius: 9999px;
-  animation: particle-burst 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  right: 0;
+  bottom: -0.05em;
+  height: 3px;
+  border-radius: 2px;
+  background: #047857;
+}
+.dark .founder-mark::after {
+  background: #34D399;
 }
 
-@keyframes particle-burst {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
-}
-
-@keyframes word-drift {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  100% { transform: translate3d(18px, -14px, 0) rotate(9deg); }
-}
-
-@keyframes word-pop {
-  0% { transform: scale(1) rotate(0deg); opacity: 1; }
-  45% { transform: scale(2.2) rotate(-12deg); opacity: 1; }
-  100% { transform: scale(3.2) rotate(10deg); opacity: 0; }
-}
-
-@keyframes word-respawn {
-  0% { transform: scale(0.3); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.quiet-grid {
-  background-image: radial-gradient(rgba(120, 119, 116, 0.12) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-.dark .quiet-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

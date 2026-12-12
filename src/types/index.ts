@@ -272,3 +272,20 @@ export interface ChatChannel {
   created_by: string;
   member_ids: string[];
 }
+
+// Bachs subscription state, written by the bachs-webhook Edge Function.
+export interface BachsSubscription {
+  user_id: string;
+  customer_id: string | null;
+  subscription_id: string | null;
+  product_id: string | null;
+  plan: string | null;
+  cycle: string | null;
+  status: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  checkout_id: string | null;
+  last_event_at: string | null;
+  last_payment_failed_at: string | null;
+  updated_at: string;
+}

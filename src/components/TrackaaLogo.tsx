@@ -34,11 +34,15 @@ export const TrackaaLogo: React.FC<TrackaaLogoProps> = ({
               <img
                 src="/trackaa-logo-light.png"
                 alt="Trackaa Logo"
+                width={380}
+                height={115}
                 className={`w-auto object-contain transition-opacity duration-200 dark:hidden ${heightClasses[size]}`}
               />
               <img
                 src="/trackaa-logo-dark.png"
                 alt="Trackaa Logo"
+                width={380}
+                height={115}
                 className={`w-auto object-contain transition-opacity duration-200 hidden dark:block ${heightClasses[size]}`}
               />
             </div>
@@ -47,12 +51,16 @@ export const TrackaaLogo: React.FC<TrackaaLogoProps> = ({
           <img
             src="/trackaa-logo-dark.png"
             alt="Trackaa Logo"
+            width={380}
+            height={115}
             className={`w-auto object-contain ${heightClasses[size]}`}
           />
         ) : (
           <img
             src="/trackaa-logo-light.png"
             alt="Trackaa Logo"
+            width={380}
+            height={115}
             className={`w-auto object-contain ${heightClasses[size]}`}
           />
         )}
@@ -73,11 +81,15 @@ export const TrackaaMark: React.FC<{ size?: number; className?: string }> = ({
       <img
         src="/trackaa-mark-light.png"
         alt="Trackaa Mark"
+        width={105}
+        height={105}
         className="w-full h-full object-cover dark:hidden"
       />
       <img
         src="/trackaa-mark-dark.png"
         alt="Trackaa Mark"
+        width={105}
+        height={105}
         className="w-full h-full object-cover hidden dark:block"
       />
     </div>

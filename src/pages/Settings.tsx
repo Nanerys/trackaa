@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import {
   RotateCcw,
@@ -14,6 +15,7 @@ import {
   CheckCircle2,
   Camera,
   Plug,
+  CreditCard,
 } from 'lucide-react';
 
 export const Settings: React.FC = () => {
@@ -301,8 +303,31 @@ export const Settings: React.FC = () => {
           </form>
         </div>
 
-        {/* Integrations */}
+        {/* Billing */}
         <div className="glass-panel p-6 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-[#EAF4F0] dark:bg-[#123B31] text-[#047857] dark:text-[#34D399] flex items-center justify-center">
+                <CreditCard className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#191919] dark:text-white">Billing & Subscription</h2>
+                <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                  Choose a plan, check your status or manage payments (powered by Bachs)
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/billing"
+              className="btn-press px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold hover:bg-[#065F46]"
+            >
+              Open billing
+            </Link>
+          </div>
+        </div>
+
+        {/* Integrations */}
+        <div className="glass-panel relative overflow-hidden p-6 sm:p-7">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-[#EAF0F8] dark:bg-[#1B2B45] text-[#2F4D7A] dark:text-[#A8C0E0] flex items-center justify-center">
               <Plug className="w-4 h-4" />
@@ -337,6 +362,15 @@ export const Settings: React.FC = () => {
                 <span>{integrations[tool.key] ? 'Connected' : 'Connect'}</span>
               </button>
             ))}
+          </div>
+
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl bg-white/75 dark:bg-[#202020]/80 backdrop-blur-[2px]">
+            <span className="px-3 py-1 rounded-full bg-[#EAF0F8] dark:bg-[#1B2B45] border border-[#CBD6E6] dark:border-[#2B4368] text-[11px] font-semibold uppercase tracking-wider text-[#2F4D7A] dark:text-[#A8C0E0]">
+              Coming soon
+            </span>
+            <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+              External connections are being prepared
+            </p>
           </div>
         </div>
 

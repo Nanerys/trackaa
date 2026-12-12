@@ -6,6 +6,7 @@ import { SupportModal } from './SupportModal';
 import { supabase } from '../lib/supabase';
 import {
   Plus,
+  Check,
   Bell,
   HelpCircle,
   Sun,
@@ -45,6 +46,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
   const [supportTickets, setSupportTickets] = useState<
     Array<{ id: string; subject: string; reply: string | null; conversation: Array<{ sender: string }> }>
   >([]);
+  const [viewedNotifications, setViewedNotifications] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('trackaa_viewed_notifications') || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -62,6 +70,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
       (t.assigned_to === currentUser.id ||
         (t.visibility === 'personal' && t.project_id === currentStartupId))
   ).length;
+  useEffect(() => {
+    localStorage.setItem('trackaa_viewed_notifications', JSON.stringify(viewedNotifications));
+  }, [viewedNotifications]);
+
   const upcomingEvents = calendarEvents.filter(
     e => e.event_date >= new Date().toISOString().split('T')[0]
   ).length;
@@ -80,9 +92,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
       Boolean(ticket.reply) ||
       (ticket.conversation || []).some(entry => entry.sender === 'admin')
   );
-  const hasNotifications =
-    totalUnread > 0 || assignedTasks > 0 || upcomingEvents > 0 || supportReplies.length > 0;
-
   const notifications: Array<{ id: string; label: string; path: string; ticketId?: string }> = [
     ...profiles
       .filter(p => (p.unread_count || 0) > 0)
@@ -112,6 +121,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
       ticketId: ticket.id,
     })),
   ];
+
+  const unviewedNotifications = notifications.filter(
+    notification => !viewedNotifications.includes(notification.id)
+  );
+  const hasNotifications = unviewedNotifications.length > 0;
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -314,11 +328,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                       You're all caught up.
                     </p>
                   ) : (
-                    notifications.map(item => (
+                    notifications.map(item => {
+                      const isViewed = viewedNotifications.includes(item.id);
+                      return (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => {
+                          setViewedNotifications(prev =>
+                            prev.includes(item.id) ? prev : [...prev, item.id]
+                          );
                           setNotificationsOpen(false);
                           if (item.path === '__support__') {
                             setSupportTab('message');
@@ -328,11 +347,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewStartup }) => {
                           }
                           navigate(item.path);
                         }}
-                        className="w-full text-left px-2.5 py-2 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                        className={`w-full text-left px-2.5 py-2 rounded-md text-[11px] flex items-center gap-2 hover:bg-[#F7F7F5] dark:hover:bg-[#252525] ${
+                          isViewed
+                            ? 'text-[#9B9B99] dark:text-[#7A7A7A]'
+                            : 'font-semibold text-[#37352F] dark:text-[#D4D4D2]'
+                        }`}
                       >
-                        {item.label}
+                        {!isViewed && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#047857] flex-shrink-0" />
+                        )}
+                        <span className="flex-1">{item.label}</span>
+                        {isViewed && <Check className="w-3 h-3 flex-shrink-0" />}
                       </button>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               )}

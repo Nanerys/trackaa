@@ -1,0 +1,10 @@
+project_id = "hvylegtalkhukreydfyo"
+
+[functions.bachs-checkout]
+verify_jwt = true
+
+[functions.bachs-portal]
+verify_jwt = true
+
+[functions.bachs-webhook]
+verify_jwt = false

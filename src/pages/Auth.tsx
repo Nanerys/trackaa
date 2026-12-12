@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
+import { createCheckoutUrl, type BillingCycle, type PlanKey } from '../lib/bachs';
 import { TrackaaLogo } from '../components/TrackaaLogo';
 import {
   Mail,
@@ -44,6 +45,23 @@ export const Auth: React.FC = () => {
   const navigate = useNavigate();
   const [authError, setAuthError] = useState('');
 
+  // A pricing CTA can send the user here first. After auth, continue to checkout.
+  const finishAuth = async () => {
+    const plan = searchParams.get('plan');
+    const cycle = searchParams.get('cycle');
+    const validPlans = ['solo', 'core', 'venture', 'squad', 'studio'];
+    if (plan && validPlans.includes(plan) && (cycle === 'monthly' || cycle === 'yearly')) {
+      try {
+        const url = await createCheckoutUrl(plan as PlanKey, cycle as BillingCycle);
+        window.location.assign(url);
+        return;
+      } catch {
+        // Fall back to the workspace if checkout could not be started.
+      }
+    }
+    navigate('/dashboard');
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
@@ -56,7 +74,7 @@ export const Auth: React.FC = () => {
       setAuthError(error);
       return;
     }
-    navigate('/dashboard');
+    await finishAuth();
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -80,7 +98,7 @@ export const Auth: React.FC = () => {
       setMode('signin');
       return;
     }
-    navigate('/dashboard');
+    await finishAuth();
   };
 
   const handleGoogleSelect = (_userEmail?: string, _userName?: string) => {
