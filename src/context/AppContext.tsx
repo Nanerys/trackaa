@@ -95,7 +95,7 @@ interface AppContextType {
   signUp: (email: string, password: string, name?: string) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   logout: () => void;
   updateProfile: (updates: Partial<Profile>) => void;
-  resetAdminPassword: (newPass: string) => void;
+  resetAdminPassword: (newPass: string) => Promise<{ error: string | null }>;
 
   // Startup Actions
   addStartup: (startup: Omit<Startup, 'id' | 'created_at'>) => string;
@@ -637,14 +637,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void supabase.auth.signOut();
   };
 
-  const resetAdminPassword = (newPass: string) => {
-    setCurrentUser(prev => ({
-      ...prev,
-      temporary_password: newPass,
-    }));
-    setProfiles(prev =>
-      prev.map(p => (p.id === currentUser.id ? { ...p, temporary_password: newPass } : p))
-    );
+  const resetAdminPassword = async (newPass: string) => {
+    const { error } = await supabase.auth.updateUser({ password: newPass });
+    return { error: error?.message || null };
   };
 
   // Startup actions

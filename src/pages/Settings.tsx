@@ -36,7 +36,7 @@ export const Settings: React.FC = () => {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarError, setAvatarError] = useState('');
 
-  const handleResetPassword = (e: React.FormEvent) => {
+  const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordError('');
     setPasswordSuccess('');
@@ -45,8 +45,8 @@ export const Settings: React.FC = () => {
       setPasswordError('Please enter a new password.');
       return;
     }
-    if (newPassword.length < 6) {
-      setPasswordError('Password must be at least 6 characters.');
+    if (newPassword.length < 8) {
+      setPasswordError('Password must be at least 8 characters.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -54,7 +54,11 @@ export const Settings: React.FC = () => {
       return;
     }
 
-    resetAdminPassword(newPassword);
+    const { error } = await resetAdminPassword(newPassword);
+    if (error) {
+      setPasswordError(error);
+      return;
+    }
     setPasswordSuccess('Password updated successfully.');
     setNewPassword('');
     setConfirmPassword('');

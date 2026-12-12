@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
@@ -32,10 +32,19 @@ export const Auth: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   // Forgot password states
-  const [forgotStep, setForgotStep] = useState<'request' | 'reset' | 'success'>('request');
+  const [forgotStep, setForgotStep] = useState<'request' | 'sent' | 'reset' | 'success'>('request');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [forgotError, setForgotError] = useState('');
+
+  // Supabase puts the recovery token in the URL fragment. Show the new-password
+  // form when the user returns from the reset email.
+  useEffect(() => {
+    if (window.location.hash.includes('type=recovery')) {
+      setMode('forgot');
+      setForgotStep('reset');
+    }
+  }, []);
 
   // Google OAuth popup modal simulation
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
@@ -126,16 +135,21 @@ export const Auth: React.FC = () => {
       return;
     }
     setForgotError('');
-    setForgotStep('success');
+    setForgotStep('sent');
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 6) {
-      setForgotError('Password must be at least 6 characters.');
+    if (newPassword.length < 8) {
+      setForgotError('Password must be at least 8 characters.');
       return;
     }
-    resetAdminPassword(newPassword);
+    setForgotError('');
+    const { error } = await resetAdminPassword(newPassword);
+    if (error) {
+      setForgotError(error);
+      return;
+    }
     setForgotStep('success');
   };
 
@@ -483,7 +497,7 @@ export const Auth: React.FC = () => {
                 {forgotStep === 'reset' && (
                   <form onSubmit={handleForgotSubmit} className="space-y-3.5 animate-slide-up">
                     <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400">
-                      Verification code auto-verified for <strong>{email || 'founder@mail.com'}</strong>.
+                      Reset link verified for <strong>{email || 'your account'}</strong>.
                     </div>
 
                     <div>
@@ -513,26 +527,40 @@ export const Auth: React.FC = () => {
                   </form>
                 )}
 
+                {forgotStep === 'sent' && (
+                  <div className="text-center py-4 space-y-3 animate-fade-in">
+                    <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+                      <Mail className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">Check your email</h4>
+                    <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
+                      We sent a reset link to {email || 'your inbox'}. Open it to choose a new password.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => { setMode('signin'); setForgotStep('request'); }}
+                      className="w-full py-2.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
+                    >
+                      Back to sign in
+                    </button>
+                  </div>
+                )}
+
                 {forgotStep === 'success' && (
                   <div className="text-center py-4 space-y-3 animate-fade-in">
                     <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                      Password Reset Successfully!
-                    </h4>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">Password updated</h4>
                     <p className="text-xs text-[#5F5E5B] dark:text-[#B8B8B6]">
-                      Your password has been updated across Trackaa OS. You can now sign in with your new credentials.
+                      You can now sign in with your new password.
                     </p>
                     <button
                       type="button"
-                      onClick={() => {
-                        setMode('signin');
-                        setForgotStep('request');
-                      }}
+                      onClick={() => { setMode('signin'); setForgotStep('request'); }}
                       className="w-full py-2.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all"
                     >
-                      Proceed to Sign In
+                      Proceed to sign in
                     </button>
                   </div>
                 )}
