@@ -369,6 +369,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   } as EagleSnapshot;
   const persistedRef = useRef<EagleSnapshot>(emptySnapshot());
 
+  const refreshEntities = useCallback(async (uid: string) => {
+    const { entities, profiles: storedProfiles, invitations: inviteRows } = await loadEntities();
+    setStartups(entities.startups as Startup[]);
+    setTasks(entities.tasks as Task[]);
+    setBlockers(entities.blockers as Blocker[]);
+    setMilestones(entities.milestones as RoadmapMilestone[]);
+    setInteractions(entities.interactions as CustomerInteraction[]);
+    setAssets(entities.assets as StartupAsset[]);
+    setFinances(entities.finances as StartupFinance[]);
+    setChannels(entities.channels as ChatChannel[]);
+    setMessages(entities.messages as ChatMessage[]);
+    setStatusReports(entities.statusReports as StatusReport[]);
+    setRoadmapItems(entities.roadmapItems as RoadmapItem[]);
+    setTaskColumns(entities.taskColumns as TaskColumn[]);
+    setCalendarEvents(entities.calendarEvents as CalendarEvent[]);
+
+    const pending = (inviteRows || []).filter(
+      (row: PendingInvitation) => !row.accepted_at
+    ) as PendingInvitation[];
+    setInvitations(pending);
+    const pendingProfiles = pending.map(row => ({
+      id: `invite-${row.id}`,
+      full_name: row.full_name || row.email.split('@')[0],
+      email: row.email,
+      role: row.role || 'Member',
+      department: 'Team',
+      hierarchy_path: `${row.full_name || row.email} > Trackaa > ${row.role || 'Member'}`,
+      active_status: 'offline' as ActiveStatus,
+      unread_count: 0,
+      is_admin: false,
+      permissions: row.permissions,
+      startup_ids: [row.startup_id],
+    })) as Profile[];
+    setProfiles([...(storedProfiles as Profile[]), ...pendingProfiles]);
+
+    const ownProfile = storedProfiles.find((p: any) => p.user_id === uid);
+    if (ownProfile) setCurrentUser({ ...ownProfile, id: uid } as Profile);
+
+    persistedRef.current = entities;
+  }, []);
+
   const applySession = useCallback(async (session: Session | null) => {
     if (!session?.user) {
       setIsAuthenticated(false);
@@ -395,44 +436,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     await ensureProfile(session.user);
 
-    const { entities, profiles: storedProfiles, invitations: inviteRows } = await loadEntities();
-    setStartups(entities.startups as Startup[]);
-    setTasks(entities.tasks as Task[]);
-    setBlockers(entities.blockers as Blocker[]);
-    setMilestones(entities.milestones as RoadmapMilestone[]);
-    setInteractions(entities.interactions as CustomerInteraction[]);
-    setAssets(entities.assets as StartupAsset[]);
-    setFinances(entities.finances as StartupFinance[]);
-    setChannels(entities.channels as ChatChannel[]);
-    setMessages(entities.messages as ChatMessage[]);
-    setStatusReports(entities.statusReports as StatusReport[]);
-    setRoadmapItems(entities.roadmapItems as RoadmapItem[]);
-    setTaskColumns(entities.taskColumns as TaskColumn[]);
-    setCalendarEvents(entities.calendarEvents as CalendarEvent[]);
-    const pending = (inviteRows || []).filter(
-      (row: PendingInvitation) => !row.accepted_at
-    ) as PendingInvitation[];
-    setInvitations(pending);
-
-    const pendingProfiles = pending.map(row => ({
-      id: `invite-${row.id}`,
-      full_name: row.full_name || row.email.split('@')[0],
-      email: row.email,
-      role: row.role || 'Member',
-      department: 'Team',
-      hierarchy_path: `${row.full_name || row.email} > Trackaa > ${row.role || 'Member'}`,
-      active_status: 'offline' as ActiveStatus,
-      unread_count: 0,
-      is_admin: false,
-      permissions: row.permissions,
-      startup_ids: [row.startup_id],
-    })) as Profile[];
-    setProfiles([...(storedProfiles as Profile[]), ...pendingProfiles]);
-
-    const ownProfile = storedProfiles.find((p: any) => p.user_id === uid);
-    if (ownProfile) setCurrentUser({ ...ownProfile, id: uid } as Profile);
-
-    persistedRef.current = entities;
+    await refreshEntities(uid);
 
     // UI preferences stay in the blob while EAGLE rolls out.
     const { data: pref } = await supabase
@@ -451,7 +455,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await supabase.from('trackaa_workspaces').upsert({ user_id: uid, state: preferencesRef.current });
     }
     setAuthReady(true);
-  }, []);
+  }, [refreshEntities]);
 
   useEffect(() => {
     let active = true;
@@ -467,6 +471,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [applySession]);
 
+  // Realtime: teammate changes appear without a manual refresh.
+  useEffect(() => {
+    if (!supabaseUserId || !authReady) return;
+    let timer: number | undefined;
+    const scheduleRefresh = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => void refreshEntities(supabaseUserId), 250);
+    };
+
+    const channel = supabase
+      .channel(`trackaa-workspace-${supabaseUserId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'channels' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'blockers' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'assets' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'status_reports' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'startup_memberships' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invitations' }, scheduleRefresh)
+      .subscribe();
+
+    const onFocus = () => scheduleRefresh();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      window.removeEventListener('focus', onFocus);
+      void supabase.removeChannel(channel);
+    };
+  }, [supabaseUserId, authReady, refreshEntities]);
+
   useEffect(() => {
     if (!supabaseUserId || !authReady) return;
     const timer = window.setTimeout(() => {
@@ -474,11 +508,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await syncEntities(persistedRef.current, entityRef.current);
         persistedRef.current = JSON.parse(JSON.stringify(entityRef.current)) as EagleSnapshot;
 
-        // The blob is kept as a compatibility mirror for the admin dashboard
-        // and as a rollback copy. EAGLE reads and enforces via normalized tables.
+        // The blob now holds UI preferences only. Product data lives in EAGLE.
         const { error } = await supabase.from('trackaa_workspaces').upsert({
           user_id: supabaseUserId,
-          state: { ...preferencesRef.current, ...entityRef.current },
+          state: preferencesRef.current,
         });
         if (error) console.error('Preference sync failed:', error.message);
       })();
@@ -1047,8 +1080,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     startup_id: string;
   }): Profile => {
     const hierarchy = `${data.full_name} > Trackaa > ${data.role} > ${data.department || 'Operations'}`;
+    const inviteToken = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
     const newMember: Profile = {
       id: `invite-${Date.now()}`,
+      invite_token: inviteToken,
       full_name: data.full_name,
       email: data.email,
       role: data.role,
@@ -1072,6 +1107,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           role: data.role,
           permissions: data.permissions,
           invited_by: supabaseUserId,
+          token: inviteToken,
         })
         .select('*')
         .single()

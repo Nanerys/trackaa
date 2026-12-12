@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { supabase } from '../lib/supabase';
 import { UserPermissions } from '../types';
 import {
   X,
@@ -22,7 +23,7 @@ interface InviteMemberModalProps {
 }
 
 export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, onClose, startupId }) => {
-  const { inviteMember } = useApp();
+  const { inviteMember, startups } = useApp();
 
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
@@ -30,6 +31,9 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
   const [department, setDepartment] = useState('Dev team');
   const [tempPassword, setTempPassword] = useState('Trackaa2026!');
   const [autoGen, setAutoGen] = useState(false);
+  const [inviteLink, setInviteLink] = useState('');
+  const [emailStatus, setEmailStatus] = useState('');
+  const [sendingInvite, setSendingInvite] = useState(false);
 
   // Granular RBAC Permissions
   const [permissions, setPermissions] = useState<UserPermissions>({
@@ -62,11 +66,11 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
     setPermissions(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !fullName.trim()) return;
 
-    inviteMember({
+    const member = inviteMember({
       email: email.trim(),
       full_name: fullName.trim(),
       role: role.trim(),
@@ -76,7 +80,33 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
       startup_id: startupId,
     });
 
-    onClose();
+    const link = `${window.location.origin}/invite?token=${member.invite_token || ''}`;
+    setInviteLink(link);
+    setEmailStatus('Sending invitation email…');
+    setSendingInvite(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('eagle-invite-email', {
+        body: {
+          email: email.trim(),
+          full_name: fullName.trim(),
+          startup_name: startups.find(s => s.id === startupId)?.name,
+          token: member.invite_token,
+          origin: window.location.origin,
+        },
+      });
+      if (error) throw new Error(error.message);
+      setEmailStatus(
+        data?.sent
+          ? `Invitation email sent to ${email.trim()}.`
+          : 'Email is not configured yet. Copy the link below and send it yourself.'
+      );
+    } catch (err) {
+      setEmailStatus(
+        `Could not send the email: ${err instanceof Error ? err.message : 'unknown error'}. Copy the link below instead.`
+      );
+    } finally {
+      setSendingInvite(false);
+    }
   };
 
   return (
@@ -100,6 +130,36 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {inviteLink && (
+          <div className="mt-4 rounded-xl border border-[#047857]/30 dark:border-[#34D399]/30 bg-[#EAF4F0]/60 dark:bg-[#123B31]/40 p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#047857] dark:text-[#34D399]">
+              <Check className="w-4 h-4" />
+              Invitation created
+            </div>
+            <p className="mt-2 text-[11px] text-[#37352F] dark:text-[#D4D4D2]">
+              {sendingInvite ? 'Sending invitation email…' : emailStatus}
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                readOnly
+                value={inviteLink}
+                aria-label="Invitation link"
+                className="field flex-1 px-3 py-2 text-[11px]"
+              />
+              <button
+                type="button"
+                onClick={() => void navigator.clipboard.writeText(inviteLink)}
+                className="px-3 py-2 rounded-lg bg-[#047857] text-white text-[11px] font-semibold hover:bg-[#065F46] transition-colors"
+              >
+                Copy link
+              </button>
+            </div>
+            <p className="mt-2 text-[10px] text-[#5F5E5B] dark:text-[#9B9B99]">
+              The link expires in seven days and can only be used once.
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Email & Full Name */}

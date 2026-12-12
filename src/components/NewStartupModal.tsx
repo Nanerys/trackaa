@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { StartupStage, PriorityLevel } from '../types';
+import { uploadProfileFile } from '../lib/storage';
 import { X, Upload, Globe, Calendar, Rocket } from 'lucide-react';
 
 interface NewStartupModalProps {
@@ -9,7 +10,7 @@ interface NewStartupModalProps {
 }
 
 export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClose }) => {
-  const { addStartup } = useApp();
+  const { addStartup, currentUser } = useApp();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -18,17 +19,23 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
   const [dueDate, setDueDate] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setLogoUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      setLogoUrl(await uploadProfileFile(currentUser.id, file));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Could not upload the logo.');
+      setLogoUrl('');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -199,6 +206,7 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
             </div>
           </div>
 
+          {uploadError && <p className="mt-3 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{uploadError}</p>}
           {/* Actions */}
           <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
@@ -210,9 +218,10 @@ export const NewStartupModal: React.FC<NewStartupModalProps> = ({ isOpen, onClos
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors"
+              disabled={uploading}
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors disabled:opacity-60"
             >
-              <span>Create Startup</span>
+              <span>{uploading ? 'Uploading…' : 'Create Startup'}</span>
             </button>
           </div>
         </form>

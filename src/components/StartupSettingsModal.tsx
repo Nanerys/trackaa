@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Startup } from '../types';
+import { uploadProfileFile } from '../lib/storage';
 import {
   X,
   Settings,
@@ -35,6 +36,22 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
     startup.settings_access_user_ids || [currentUser.id]
   );
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
+
+  const handleLogoPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      setLogoUrl(await uploadProfileFile(currentUser.id, file));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Could not upload the logo.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   useEffect(() => {
     if (startup) {
@@ -167,15 +184,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={e => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        if (typeof reader.result === 'string') setLogoUrl(reader.result);
-                      };
-                      reader.readAsDataURL(file);
-                    }}
+                    onChange={handleLogoPick}
                   />
                 </label>
                 {logoUrl && (
@@ -260,6 +269,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
             <span className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
               {settingsAccessIds.length} member{settingsAccessIds.length === 1 ? '' : 's'} with settings access
             </span>
+            {uploadError && <p className="mb-2 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{uploadError}</p>}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -270,7 +280,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={savedSuccess}
+                disabled={savedSuccess || uploading}
                 className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-all flex items-center gap-1.5"
               >
                 {savedSuccess ? (
@@ -279,7 +289,7 @@ export const StartupSettingsModal: React.FC<StartupSettingsModalProps> = ({
                     <span>Saved!</span>
                   </>
                 ) : (
-                  <span>Save Settings</span>
+                  <span>{uploading ? 'Uploading…' : 'Save Settings'}</span>
                 )}
               </button>
             </div>

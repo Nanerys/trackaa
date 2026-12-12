@@ -54,6 +54,7 @@ export interface Profile {
   unread_count?: number;
   permissions?: UserPermissions;
   temporary_password?: string;
+  invite_token?: string;
   is_admin?: boolean;
   startup_ids?: string[];
 }

@@ -14,10 +14,18 @@ import {
   X,
 } from 'lucide-react';
 
-type WorkspaceRow = {
+type AdminRow = {
   user_id: string;
-  state: Record<string, any>;
+  email: string;
+  full_name: string;
   updated_at: string;
+  startups: Array<{ id: string; name: string; stage: string }>;
+  task_count: number;
+  task_completed: number;
+  blocker_count: number;
+  blocker_resolved: number;
+  feedback_count: number;
+  event_count: number;
 };
 
 type Ticket = {
@@ -33,7 +41,6 @@ type Ticket = {
 };
 
 const countArray = (value: unknown) => (Array.isArray(value) ? value.length : 0);
-const asArray = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 
 export const Admin: React.FC = () => {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -42,22 +49,20 @@ export const Admin: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [workspaces, setWorkspaces] = useState<WorkspaceRow[]>([]);
+  const [workspaces, setWorkspaces] = useState<AdminRow[]>([]);
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<WorkspaceRow | null>(null);
+  const [selected, setSelected] = useState<AdminRow | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [chatTicket, setChatTicket] = useState<Ticket | null>(null);
   const [chatReply, setChatReply] = useState('');
 
   const loadWorkspaces = async () => {
-    const { data, error: fetchError } = await supabase
-      .from('trackaa_workspaces')
-      .select('user_id,state,updated_at');
+    const { data, error: fetchError } = await supabase.rpc('eagle_admin_overview');
     if (fetchError) {
       setError(fetchError.message);
       return;
     }
-    setWorkspaces((data || []) as WorkspaceRow[]);
+    setWorkspaces((data || []) as AdminRow[]);
   };
 
   const loadTickets = async () => {
@@ -111,7 +116,7 @@ export const Admin: React.FC = () => {
 
   const userNameForTicket = (ticket: Ticket) => {
     const match = workspaces.find(row => row.user_id === ticket.user_id);
-    return match?.state?.currentUser?.full_name || 'Trackaa user';
+    return match?.full_name || 'Trackaa user';
   };
 
   useEffect(() => {
@@ -161,16 +166,24 @@ export const Admin: React.FC = () => {
     setSelected(null);
   };
 
-  const handleRemove = async (row: WorkspaceRow) => {
-    if (!window.confirm(`Remove the workspace of ${row.state?.currentUser?.email || row.user_id}?`)) {
+  const handleRemove = async (row: AdminRow) => {
+    if (!window.confirm(`Remove ${row.email} from all startups and clear their workspace mirror? Their content stays in the database.`)) {
       return;
     }
-    const { error: deleteError } = await supabase
+    const membershipDelete = await supabase
+      .from('startup_memberships')
+      .delete()
+      .eq('user_id', row.user_id);
+    if (membershipDelete.error) {
+      setError(membershipDelete.error.message);
+      return;
+    }
+    const mirrorDelete = await supabase
       .from('trackaa_workspaces')
       .delete()
       .eq('user_id', row.user_id);
-    if (deleteError) {
-      setError(deleteError.message);
+    if (mirrorDelete.error) {
+      setError(mirrorDelete.error.message);
       return;
     }
     setSelected(null);
@@ -239,24 +252,15 @@ export const Admin: React.FC = () => {
     );
   }
 
-  const completedTasks = workspaces.reduce(
-    (sum, row) => sum + asArray(row.state?.tasks).filter(t => t.completed).length,
-    0
-  );
-  const resolvedBlockers = workspaces.reduce(
-    (sum, row) => sum + asArray(row.state?.blockers).filter(b => b.resolved).length,
-    0
-  );
-  const totalFeedback = workspaces.reduce((sum, row) => sum + countArray(row.state?.interactions), 0);
-  const totalEvents = workspaces.reduce((sum, row) => sum + countArray(row.state?.calendarEvents), 0);
-  const totalVentures = workspaces.reduce((sum, row) => sum + countArray(row.state?.startups), 0);
+  const completedTasks = workspaces.reduce((sum, row) => sum + (row.task_completed || 0), 0);
+  const resolvedBlockers = workspaces.reduce((sum, row) => sum + (row.blocker_resolved || 0), 0);
+  const totalFeedback = workspaces.reduce((sum, row) => sum + (row.feedback_count || 0), 0);
+  const totalEvents = workspaces.reduce((sum, row) => sum + (row.event_count || 0), 0);
+  const totalVentures = workspaces.reduce((sum, row) => sum + countArray(row.startups), 0);
 
-  const filtered = workspaces.filter(row => {
-    const user = row.state?.currentUser || {};
-    return `${user.full_name || ''} ${user.email || ''}`
-      .toLowerCase()
-      .includes(search.toLowerCase());
-  });
+  const filtered = workspaces.filter(row =>
+    `${row.full_name || ''} ${row.email || ''}`.toLowerCase().includes(search.toLowerCase())
+  );
 
   const stats = [
     ['Users', workspaces.length, Users],
@@ -338,16 +342,13 @@ export const Admin: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-[#047857]/15">
                 {filtered.map(row => {
-                  const user = row.state?.currentUser || {};
                   return (
                     <tr key={row.user_id} className="hover:bg-[#F7F7F5] dark:hover:bg-[#252525]">
-                      <td className="py-3 font-semibold text-[#191919] dark:text-white">{user.full_name || 'Founder'}</td>
-                      <td className="py-3 text-[#5F5E5B] dark:text-[#B8B8B6]">{user.email || 'Unknown'}</td>
-                      <td className="py-3">{countArray(row.state?.startups)}</td>
-                      <td className="py-3">
-                        {asArray(row.state?.tasks).filter(t => t.completed).length}/{countArray(row.state?.tasks)}
-                      </td>
-                      <td className="py-3">{countArray(row.state?.interactions)}</td>
+                      <td className="py-3 font-semibold text-[#191919] dark:text-white">{row.full_name || 'Founder'}</td>
+                      <td className="py-3 text-[#5F5E5B] dark:text-[#B8B8B6]">{row.email || 'Unknown'}</td>
+                      <td className="py-3">{countArray(row.startups)}</td>
+                      <td className="py-3">{row.task_completed || 0}/{row.task_count || 0}</td>
+                      <td className="py-3">{row.feedback_count || 0}</td>
                       <td className="py-3 text-[#7A7976]">
                         {new Date(row.updated_at).toLocaleDateString('en-US', {
                           month: 'short', day: 'numeric', year: 'numeric',
@@ -437,10 +438,10 @@ export const Admin: React.FC = () => {
             <div className="flex items-start justify-between pb-3 border-b border-[#047857]/25">
               <div>
                 <h2 className="text-sm font-semibold text-[#191919] dark:text-white">
-                  {selected.state?.currentUser?.full_name || 'Founder'}
+                  {selected.full_name || 'Founder'}
                 </h2>
                 <p className="text-[11px] text-[#5F5E5B] dark:text-[#B8B8B6]">
-                  {selected.state?.currentUser?.email || 'Unknown'}
+                  {selected.email || 'Unknown'}
                 </p>
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="text-[#5F5E5B] hover:text-[#191919]">
@@ -452,7 +453,7 @@ export const Admin: React.FC = () => {
               <div>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7A7976]">Ventures</span>
                 <div className="mt-1 space-y-1">
-                  {asArray(selected.state?.startups).map((startup, idx) => (
+                  {selected.startups.map((startup, idx) => (
                     <div key={idx} className="text-xs px-2 py-1.5 rounded-md inset text-[#37352F] dark:text-[#D4D4D2]">
                       {startup.name} ({startup.stage})
                     </div>
@@ -461,9 +462,9 @@ export const Admin: React.FC = () => {
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 {[
-                  ['Tasks', countArray(selected.state?.tasks)],
-                  ['Blockers', countArray(selected.state?.blockers)],
-                  ['Events', countArray(selected.state?.calendarEvents)],
+                  ['Tasks', selected.task_count || 0],
+                  ['Blockers', selected.blocker_count || 0],
+                  ['Events', selected.event_count || 0],
                 ].map(([label, value]) => (
                   <div key={String(label)} className="p-2 rounded-lg inset">
                     <div className="text-sm font-semibold text-[#0F1E36] dark:text-[#A8C0E0]">{value}</div>
@@ -477,7 +478,7 @@ export const Admin: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#FEF2F2] dark:bg-[#3A1D1D] text-[#B91C1C] dark:text-[#FCA5A5] text-xs font-semibold border border-[#FECACA] dark:border-[#5A2A2A]"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Remove workspace
+                Remove access
               </button>
             </div>
           </div>

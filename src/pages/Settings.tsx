@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { uploadProfileFile } from '../lib/storage';
 import {
   RotateCcw,
   Shield,
@@ -33,6 +34,7 @@ export const Settings: React.FC = () => {
     () => localStorage.getItem('trackaa_google_connected') === 'true'
   );
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarError, setAvatarError] = useState('');
 
   const handleResetPassword = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,16 +74,15 @@ export const Settings: React.FC = () => {
     setTimeout(() => setEmailMessage(''), 4000);
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateProfile({ avatar_url: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
+    setAvatarError('');
+    try {
+      updateProfile({ avatar_url: await uploadProfileFile(currentUser.id, file) });
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : 'Could not upload the photo.');
+    }
     e.target.value = '';
   };
 
@@ -154,6 +155,7 @@ export const Settings: React.FC = () => {
                     onChange={handleAvatarChange}
                   />
                 </div>
+                {avatarError && <p className="mt-2 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{avatarError}</p>}
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-[#191919] dark:text-white truncate">
                     {currentUser.full_name}

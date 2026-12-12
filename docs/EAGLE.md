@@ -21,6 +21,10 @@ production rollout over a development branch):
   founders can delete their own startups, invitations carry `full_name`.
 - `20261211_eagle_load_rpc.sql` - one RLS-scoped RPC returns the whole workspace
   in a single request instead of 14 concurrent PostgREST calls.
+- `20261212_eagle_storage_and_realtime.sql` - private profile-assets bucket and
+  realtime publication for every entity table.
+- `20261212_eagle_admin_overview.sql` - admin-only aggregate RPC over normalized
+  tables.
 
 Tables now in place: `startups`, `startup_memberships`, `profiles`, `tasks`,
 `blockers`, `milestones`, `roadmap_items`, `calendar_events`, `interactions`,
@@ -52,16 +56,24 @@ Tables now in place: `startups`, `startup_memberships`, `profiles`, `tasks`,
 - Realtime is published for all entity tables. The client does not subscribe to
   them yet. Payments use their own subscription channel.
 
+## Fixed after the first rollout
+
+- Admin dashboard reads `eagle_admin_overview()` instead of the blob, and the
+  blob now stores UI preferences only.
+- All seven upload paths use Supabase Storage (`startup-assets` or
+  `profile-assets`) with long-lived signed URLs. No new base64 data URLs are
+  written into records.
+- AppContext subscribes to Realtime for messages, channels, tasks, blockers,
+  assets, status reports, memberships and invitations, with a focus refresh.
+- `eagle-invite-email` Edge Function sends through Resend when
+  `RESEND_API_KEY` is set. Without it, the invite modal shows a copyable link.
+- Comms and the status/stage badges now hide controls using the member's
+  permissions, while RLS still blocks unauthorized writes.
+
 ## Still to do
 
-1. Rewrite the admin dashboard to read normalized tables instead of the blob
-   mirror, then stop writing entities to `trackaa_workspaces`.
-2. Move file uploads from base64 data URLs into `startup-assets` with signed
-   URLs. The bucket and policies exist; upload code does not use them yet.
-3. Add Realtime subscriptions for messages, channels and notifications.
-4. Replace the diff-sync with per-action mutations backed by React Query. The
+1. Refresh stored signed URLs before they expire (one year from upload).
+2. Replace the diff-sync with per-action mutations backed by React Query. The
    dependency is installed but unused.
-5. Send invitation emails from an Edge Function (Resend or SendGrid) and show
-   the invite link in the UI when email is not configured.
-6. Enforce permissions in Comms and status badges. Several actions still rely
-   on client-side checks only, though RLS blocks unauthorized writes.
+3. Add a Realtime notification feed so support replies appear instantly rather
+   than only on load or focus.

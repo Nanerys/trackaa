@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { TransactionType, FinanceCategory } from '../types';
+import { uploadStartupFile } from '../lib/storage';
 import { X, DollarSign, TrendingUp, TrendingDown, Calendar, Receipt, FileText } from 'lucide-react';
 
 interface NewFinanceModalProps {
@@ -30,17 +31,23 @@ export const NewFinanceModal: React.FC<NewFinanceModalProps> = ({ projectId, isO
   const [transactionDate, setTransactionDate] = useState(new Date().toISOString().split('T')[0]);
   const [description, setDescription] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleReceiptUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setReceiptUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      setReceiptUrl(await uploadStartupFile(projectId, file));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Could not upload the receipt.');
+      setReceiptUrl('');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -241,6 +248,7 @@ export const NewFinanceModal: React.FC<NewFinanceModalProps> = ({ projectId, isO
             </label>
           </div>
 
+          {uploadError && <p className="mt-3 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{uploadError}</p>}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
@@ -251,13 +259,10 @@ export const NewFinanceModal: React.FC<NewFinanceModalProps> = ({ projectId, isO
             </button>
             <button
               type="submit"
-              className={`px-4 py-1.5 rounded-xl font-bold text-xs shadow-md transition-all ${
-                transactionType === 'income'
-                  ? 'bg-[#047857] text-slate-950 hover:bg-[#00DDA0]'
-                  : 'bg-rose-500 text-white hover:bg-rose-600'
-              }`}
+              disabled={uploading}
+              className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors disabled:opacity-60"
             >
-              Log {transactionType === 'income' ? 'Income' : 'Expense'}
+              {uploading ? 'Uploading…' : `Log ${transactionType === 'income' ? 'Income' : 'Expense'}`}
             </button>
           </div>
         </form>

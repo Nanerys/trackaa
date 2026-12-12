@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { AssetCategory, AssetType } from '../types';
+import { uploadStartupFile } from '../lib/storage';
 import { X, FolderLock, Upload, Link as LinkIcon, FileText, Tag } from 'lucide-react';
 
 interface NewAssetModalProps {
@@ -23,22 +24,26 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
   const [tagsInput, setTagsInput] = useState('');
   const [visibleTo, setVisibleTo] = useState<'team' | 'selected'>('team');
   const [allowedMembers, setAllowedMembers] = useState<string[]>([]);
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFilePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
-      setFileSize(file.size);
-      const ext = file.name.split('.').pop()?.toUpperCase() || 'FILE';
-      setFileExtension(ext);
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        setFileUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setFileName(file.name);
+    setFileSize(file.size);
+    setFileExtension(file.name.split('.').pop()?.toUpperCase() || 'FILE');
+    setUploadError('');
+    setUploading(true);
+    try {
+      setFileUrl(await uploadStartupFile(projectId, file));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Could not upload the file.');
+      setFileUrl('');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -257,6 +262,7 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
             )}
           </div>
 
+          {uploadError && <p className="mt-3 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{uploadError}</p>}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
@@ -267,9 +273,10 @@ export const NewAssetModal: React.FC<NewAssetModalProps> = ({ projectId, isOpen,
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs hover:bg-cyan-400 shadow-md transition-all"
+              disabled={uploading}
+              className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors disabled:opacity-60"
             >
-              Save Asset
+              {uploading ? 'Uploading…' : 'Save Asset'}
             </button>
           </div>
         </form>

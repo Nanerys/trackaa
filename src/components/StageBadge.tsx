@@ -110,9 +110,10 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
   interactive = true,
   alignRight = false,
 }) => {
-  const { updateStartupStage } = useApp();
+  const { updateStartupStage, currentUser } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const canEdit = interactive && Boolean(startupId) && Boolean(currentUser.permissions?.canManageStartupSettings);
 
   const config = stageConfig[stage] || stageConfig.idea;
   const Icon = config.icon;
@@ -139,7 +140,7 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
   };
 
   const toggleDropdown = (e: React.MouseEvent) => {
-    if (!interactive || !startupId) return;
+    if (!canEdit) return;
     e.stopPropagation();
     e.preventDefault();
     setIsOpen(prev => !prev);
@@ -150,19 +151,15 @@ export const StageBadge: React.FC<StageBadgeProps> = ({
       <button
         type="button"
         onClick={toggleDropdown}
-        disabled={!interactive || !startupId}
-        title={interactive && startupId ? 'Click to change venture stage' : undefined}
+        disabled={!canEdit}
+        title={canEdit ? 'Click to change venture stage' : undefined}
         className={`inline-flex items-center gap-1.5 font-medium rounded-full border transition-colors ${config.badgeClass} ${
           size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
-        } ${
-          interactive && startupId
-            ? 'cursor-pointer hover:opacity-80'
-            : 'cursor-default'
-        }`}
+        } ${canEdit ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${config.dotClass}`} />
         <span className="font-medium">{config.label}</span>
-        {interactive && startupId && (
+        {canEdit && (
           <ChevronDown
             className={`w-3 h-3 opacity-60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />

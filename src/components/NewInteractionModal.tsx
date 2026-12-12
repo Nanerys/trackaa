@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { X, MessageSquare, Upload, Trash2, Calendar, User, FileText, Image as ImageIcon } from 'lucide-react';
+import { uploadStartupFile } from '../lib/storage';
 
 interface NewInteractionModalProps {
   projectId: string;
@@ -20,27 +21,30 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
   const [clientNotes, setClientNotes] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
   const [eventId, setEventId] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
 
     if (attachments.length + files.length > 5) {
-      alert('You can attach up to 5 documents or screenshots per interaction.');
+      setUploadError('You can attach up to 5 documents or screenshots per interaction.');
       return;
     }
 
-    Array.from(files).forEach(file => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (reader.result) {
-          setAttachments(prev => [...prev.slice(0, 4), reader.result as string]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    setUploading(true);
+    setUploadError('');
+    try {
+      const urls = await Promise.all(Array.from(files).map(file => uploadStartupFile(projectId, file)));
+      setAttachments(prev => [...prev, ...urls].slice(0, 5));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Could not upload the files.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const removeAttachment = (index: number) => {
@@ -258,6 +262,7 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
             </div>
           </div>
 
+          {uploadError && <p className="mt-3 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{uploadError}</p>}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
@@ -268,9 +273,10 @@ export const NewInteractionModal: React.FC<NewInteractionModalProps> = ({ projec
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-xl bg-purple-500 text-white font-bold text-xs hover:bg-purple-600 shadow-md transition-all"
+              disabled={uploading}
+              className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors disabled:opacity-60"
             >
-              Log Session
+              {uploading ? 'Uploading…' : 'Log Session'}
             </button>
           </div>
         </form>

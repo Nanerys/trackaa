@@ -54,6 +54,11 @@ export const Comms: React.FC = () => {
     calendarEvents,
   } = useApp();
 
+  const permissions = currentUser.permissions;
+  const canManageStartup = Boolean(permissions?.canManageStartupSettings);
+  const canCreateSubgroups = Boolean(permissions?.canCreateSubgroups);
+  const canDirectMessage = Boolean(permissions?.canDirectMessage);
+
   const activeStartup = currentStartup || startups[0];
   const startupChannels = channels.filter(
     c => c.startup_id === (activeStartup?.id || 'startup-trackaa')
@@ -258,14 +263,16 @@ export const Comms: React.FC = () => {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsInviteModalOpen(true)}
-            className="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
-          >
-            <UserPlus className="w-3.5 h-3.5 stroke-[2.25]" />
-            <span>Invite member</span>
-          </button>
+          {canManageStartup && (
+            <button
+              type="button"
+              onClick={() => setIsInviteModalOpen(true)}
+              className="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46]"
+            >
+              <UserPlus className="w-3.5 h-3.5 stroke-[2.25]" />
+              <span>Invite member</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -286,16 +293,18 @@ export const Comms: React.FC = () => {
             </div>
 
             <div>
-              <div className="flex items-center justify-end mb-2">
-                <button
-                  type="button"
-                  onClick={() => setIsNewSubgroupOpen(true)}
-                  className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Sub room</span>
-                </button>
-              </div>
+              {canCreateSubgroups && (
+                <div className="flex items-center justify-end mb-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsNewSubgroupOpen(true)}
+                    className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399] hover:underline flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Sub room</span>
+                  </button>
+                </div>
+              )}
 
               <div className="space-y-0.5">
                 {startupChannels.map(chan => {
@@ -322,7 +331,7 @@ export const Comms: React.FC = () => {
                           {chan.is_common_room ? 'Common Room' : chan.name}
                         </span>
                       </button>
-                      {!chan.is_common_room && (
+                      {canCreateSubgroups && !chan.is_common_room && (
                         <>
                           <button
                             type="button"
@@ -371,6 +380,7 @@ export const Comms: React.FC = () => {
               </div>
             </div>
 
+            {canDirectMessage && (
             <div className="inset overflow-hidden">
               <button
                 type="button"
@@ -451,17 +461,19 @@ export const Comms: React.FC = () => {
                     </button>
                     {openMemberMenuId === member.id && (
                       <div className="absolute right-1.5 top-8 w-36 glass-dropdown p-1 z-40">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingMember(member);
-                            setIsEditMemberOpen(true);
-                            setOpenMemberMenuId(null);
-                          }}
-                          className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
-                        >
-                          Edit member
-                        </button>
+                        {canManageStartup && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingMember(member);
+                              setIsEditMemberOpen(true);
+                              setOpenMemberMenuId(null);
+                            }}
+                            className="w-full text-left px-2 py-1.5 rounded-md text-[11px] text-[#37352F] dark:text-[#D4D4D2] hover:bg-[#F7F7F5] dark:hover:bg-[#252525]"
+                          >
+                            Edit member
+                          </button>
+                        )}
                       </div>
                     )}
                     </div>
@@ -470,6 +482,7 @@ export const Comms: React.FC = () => {
               </div>
               )}
             </div>
+            )}
           </div>
 
           <div className="pt-3 mt-2 border-t border-[#E7E7E4] dark:border-[#303030] flex items-center justify-between">

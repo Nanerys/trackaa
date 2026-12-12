@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { X, AlertOctagon, Paperclip, FileText } from 'lucide-react';
+import { uploadStartupFile } from '../lib/storage';
 
 interface NewBlockerModalProps {
   projectId: string;
@@ -14,19 +15,22 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
   const [severity, setSeverity] = useState<'low' | 'medium' | 'high'>('high');
   const [attachments, setAttachments] = useState<string[]>([]);
   const [eventId, setEventId] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
   const projectAssets = assets.filter(a => a.project_id === projectId);
 
-  const handleFiles = (files: FileList | null) => {
+  const handleFiles = async (files: FileList | null) => {
     if (!files) return;
-    Array.from(files).forEach(file => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setAttachments(prev => [...prev, reader.result as string]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    setUploading(true);
+    setUploadError('');
+    try {
+      const urls = await Promise.all(Array.from(files).map(file => uploadStartupFile(projectId, file)));
+      setAttachments(prev => [...prev, ...urls]);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Could not upload the files.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -169,6 +173,7 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
             )}
           </div>
 
+          {uploadError && <p className="mt-3 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]">{uploadError}</p>}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E7E4] dark:border-[#303030]">
             <button
               type="button"
@@ -179,9 +184,10 @@ export const NewBlockerModal: React.FC<NewBlockerModalProps> = ({ projectId, isO
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-xl bg-rose-500 text-white font-bold text-xs hover:bg-rose-600 shadow-md transition-all"
+              disabled={uploading}
+              className="px-4 py-1.5 rounded-xl bg-[#047857] text-white font-semibold text-xs hover:bg-[#065F46] transition-colors disabled:opacity-60"
             >
-              Log Blocker
+              {uploading ? 'Uploading…' : 'Log Blocker'}
             </button>
           </div>
         </form>

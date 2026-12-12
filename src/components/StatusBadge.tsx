@@ -91,8 +91,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   size = 'md',
   interactive = true,
 }) => {
-  const { quickUpdateStatus } = useApp();
+  const { quickUpdateStatus, currentUser } = useApp();
   const [isOpen, setIsOpen] = useState(false);
+  const canEdit = interactive && Boolean(currentUser.permissions?.canManageStartupSettings);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const rungKey = normalizeStatus(status);
@@ -119,7 +120,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   };
 
   const toggleDropdown = (e: React.MouseEvent) => {
-    if (!interactive) return;
+    if (!canEdit) return;
     e.stopPropagation();
     e.preventDefault();
     setIsOpen(prev => !prev);
@@ -130,15 +131,15 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       <button
         type="button"
         onClick={toggleDropdown}
-        disabled={!interactive}
-        title={interactive ? 'Click to adjust the momentum ladder' : undefined}
+        disabled={!canEdit}
+        title={canEdit ? 'Click to adjust the momentum ladder' : undefined}
         className={`inline-flex items-center gap-1.5 font-medium rounded-full border transition-colors ${current.badgeClass} ${
           size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
-        } ${interactive ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
+        } ${canEdit ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${current.dotClass}`} />
         <span className="font-medium">{current.shortLabel}</span>
-        {interactive && (
+        {canEdit && (
           <ChevronDown
             className={`w-3 h-3 opacity-60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />
