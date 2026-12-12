@@ -93,6 +93,10 @@ export const Auth: React.FC = () => {
       setAuthError('Enter your email and password.');
       return;
     }
+    if (password.length < 8) {
+      setAuthError('Use at least 8 characters.');
+      return;
+    }
     if (password !== confirmPassword) {
       setAuthError('Passwords do not match.');
       return;
@@ -353,7 +357,7 @@ export const Auth: React.FC = () => {
                         <input
                           type="text"
                           required
-                          placeholder="e.g. Triumph Ugoji"
+                          placeholder="Your full name"
                           value={fullName}
                           onChange={e => setFullName(e.target.value)}
                           className="w-full pl-9 pr-3.5 py-2.5 rounded-lg text-xs bg-[#F7F7F5] dark:bg-[#191919] border border-[#E9E9E7] dark:border-[#2F2F2F] text-slate-900 dark:text-white placeholder:text-[#5F5E5B] dark:text-[#B8B8B6] focus:outline-none focus:ring-2 focus:ring-[#047857]/30"
@@ -388,7 +392,7 @@ export const Auth: React.FC = () => {
                           <input
                             type={showPassword ? 'text' : 'password'}
                             required
-                            placeholder="Min 6 chars"
+                            placeholder="At least 8 characters"
                             value={password}
                             onChange={e => setPassword(e.target.value)}
                             className="w-full px-3 pr-9 py-2 rounded-xl text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#047857]/30"

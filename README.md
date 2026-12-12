@@ -29,6 +29,14 @@ Typechecks with `tsc` and bundles for production via `vite`.
 npm run preview
 ```
 
+### 4. Installable app (PWA)
+Trackaa has a web app manifest and a service worker. On HTTPS or localhost, use
+your browser's "Install app" action to add it to the home screen or desktop.
+The app shell is cached for offline opening. Supabase auth, data, storage and
+realtime requests are never cached, so live data still needs a connection.
+App icons live in `public/icons`, the manifest in `public/manifest.webmanifest`,
+and the service worker in `public/sw.js`.
+
 ---
 
 ## Supabase
